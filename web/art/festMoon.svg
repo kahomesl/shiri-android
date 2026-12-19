@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="night" x1=".25" y1=".04" x2=".7" y2="1"><stop stop-color="#132653"/><stop offset=".58" stop-color="#18457b"/><stop offset="1" stop-color="#2789a3"/></linearGradient>
+  <radialGradient id="aura"><stop stop-color="#fff7bc" stop-opacity=".9"/><stop offset=".63" stop-color="#ffea92" stop-opacity=".34"/><stop offset="1" stop-color="#fff3a4" stop-opacity="0"/></radialGradient>
+  <linearGradient id="moon" x1=".35" y1=".03" x2=".55" y2=".99"><stop stop-color="#fffde1"/><stop offset=".42" stop-color="#ffefae"/><stop offset="1" stop-color="#ffc658"/></linearGradient>
+  <linearGradient id="fur" x2=".46" y2="1"><stop stop-color="#fffef1"/><stop offset=".52" stop-color="#fffffa"/><stop offset="1" stop-color="#dbe5ff"/></linearGradient>
+  <linearGradient id="jade" x2=".08" y2=".87"><stop stop-color="#4fa798"/><stop offset="1" stop-color="#135869"/></linearGradient>
+  <linearGradient id="cloud" x1=".65" y1=".04" x2=".45" y2="1"><stop stop-color="#5fbacd"/><stop offset="1" stop-color="#257096"/></linearGradient>
+  <linearGradient id="crust" x1=".2" y1="0" x2=".3" y2=".96"><stop stop-color="#ffd77c"/><stop offset=".54" stop-color="#e8842d"/><stop offset="1" stop-color="#b34d23"/></linearGradient>
+  <g id="leaf"><path d="M0 0Q13-34 81-29Q46 16 0 0" fill="url(#jade)"/><path fill="#95c780" d="M0 0L81-29Q18-1 0 0"/></g>
+  <g id="osmanthus">
+   <path fill="#ffcf55" d="M0-3Q-9-10-2-14Q6-17 4-4Q13-10 15-3Q16 5 4 3Q11 11 3 14Q-5 18-4 4Q-13 10-15 2Q-16-5 0-3"/>
+   <circle fill="#ec8c24" r="4.5"/><circle fill="#fff6bb" r="2"/>
+  </g>
+  <g id="spray"><use href="#osmanthus" transform="translate(-18 0) rotate(-18) scale(.63)"/><use href="#osmanthus" transform="translate(-2 -15) scale(.72)"/><use href="#osmanthus" transform="translate(17 -7) rotate(32) scale(.69)"/><use href="#osmanthus" transform="translate(0 7) rotate(11) scale(.91)"/></g>
+  <g id="star"><path d="M0-12Q1-1 8 0Q1 1 0 12Q-1 1-8 0Q-1-1 0-12" fill="#ffe494"/></g>
+  <g id="ribbon" fill="none" stroke="#ffdb82" stroke-width="2.8" stroke-linecap="round">
+   <path d="M-111 12h41q18-1 22-18q8-22 29-12q13 7 4 21q-8 7-14 1q-4-7 2-10M-4-13q6-16 27-14q22 2 25 22Q49 9 60 10h72"/>
+   <path d="M-71 23q41 0 54-3q17-3 24-15q8-18 22-12q9 4 6 12q-3 7-10 3M45 23h40"/>
+  </g>
+  <path id="scallop" d="M-74 0Q-81-17-64-21Q-65-37-48-38Q-43-53-26-49Q-15-61 0-54Q15-61 26-49Q43-53 48-38Q65-37 64-21Q81-17 74 0Q81 17 64 21Q65 37 48 38Q43 53 26 49Q15 61 0 54Q-15 61-26 49Q-43 53-48 38Q-65 37-64 21Q-81 17-74 0"/>
+  <g id="lotus">
+   <path d="M0 0q-21-25 0-40Q21-25 0 0" fill="#ee8f2c" stroke="#ffdb74" stroke-width="3"/>
+   <path d="M0-10v-18" stroke="#bb521a" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g id="cake">
+   <use href="#scallop" y="35" fill="#a54119" stroke="#913d19" stroke-width="2"/>
+   <path fill="url(#crust)" d="M-76 0h152v42q-2 11-13 12q0 15-16 18q-6 15-21 11q-11 11-26 6q-15 5-26-6q-15 4-21-11q-16-3-16-18q-11-1-13-12z"/>
+   <path d="M-64 20v31M-48 38v33M-26 49v33M0 54v33M26 49v33M48 38v33M64 20v31" stroke="#a6441b" stroke-width="5"/>
+   <use href="#scallop" fill="#ffbb52" stroke="#a54314" stroke-width="3"/>
+   <use href="#scallop" transform="scale(.88 .84)" fill="#d35e1d" stroke="#ef8c27" stroke-width="3"/>
+   <g transform="scale(1.36 .99)">
+    <use href="#lotus"/><use href="#lotus" transform="rotate(45)"/><use href="#lotus" transform="rotate(90)"/><use href="#lotus" transform="rotate(135)"/>
+    <use href="#lotus" transform="rotate(180)"/><use href="#lotus" transform="rotate(225)"/><use href="#lotus" transform="rotate(270)"/><use href="#lotus" transform="rotate(315)"/>
+    <circle r="13" fill="#ffe48c" stroke="#be5916" stroke-width="3"/><circle r="7" fill="#e7801d"/>
+   </g>
+  </g>
+ </defs>
+ <path fill="url(#night)" d="M0 0h720v440H0z"/>
+ <circle cx="559" cy="179" r="221" fill="url(#aura)"/>
+ <circle cx="559" cy="179" r="155" fill="none" stroke="#ffe895" stroke-width="1.3" opacity=".48"/>
+ <circle cx="559" cy="179" r="139" fill="url(#moon)" stroke="#fffcd7" stroke-width="4"/>
+ <path fill="#ffd883" opacity=".55" d="M430 170q7-71 65-98q-10 23-38 31q28 6 22 25q-7 18-25 9q-5 24-24 33M488 87q3-20 32-19q-1 21-32 19M635 124q19-11 30 3q25 34 14 72q-27-29-11-44q-31 0-33-31"/>
+ <path fill="#ffe6a0" opacity=".56" d="M454 182q20-14 53-4q36-25 86-18l13 90-148 24z"/>
+ <g fill="#ffe99f"><circle cx="409" cy="81" r="2.6"/><circle cx="450" cy="43" r="3"/><circle cx="398" cy="283" r="2.4"/><circle cx="185" cy="26" r="2.3"/><circle cx="347" cy="359" r="3"/><circle cx="201" cy="361" r="2.4"/><circle cx="401" cy="184" r="2"/></g>
+ <use href="#star" x="406" y="107"/><use href="#star" transform="translate(358 35) scale(.69)"/><use href="#star" x="692" y="198"/>
+ <path fill="#376e98" d="M0 395q63-60 116-30q60-32 112-8q78-38 130-33q27-32 61-25q20-56 81-46q50-3 93-25q79-59 127-49v261H0z"/>
+ <use href="#ribbon" transform="translate(459 238) scale(.56)"/>
+ <use href="#ribbon" transform="translate(669 207) scale(.81)"/>
+ <path fill="url(#cloud)" stroke="#ffe197" stroke-width="2.6" d="M-5 336q60-19 102 30q50-6 88 24q36-22 72-8q60-23 87-16q16-49 70-47q10-56 72-56q32 5 66-10q41-9 71 11q64-47 104-18v204H-5z"/>
+ <g stroke="#bea071" stroke-width="2.5" fill="url(#fur)">
+  <circle cx="655" cy="314" r="27"/>
+  <path d="M561 315Q533 268 565 216Q585 185 622 229Q657 267 648 309Q643 361 569 348z"/>
+  <path d="M588 218q-26-24-42-20q-25 3-45-14q-13-9-3-24q17-24 36-29q-27-21-34-44q-4-16 13-12q26 6 46 48Q552 71 569 60q15-9 20 11q4 29-9 58q35 14 31 45q-1 23-23 44z"/>
+  <path d="M599 315q-11-30 15-34q27-2 27 34q0 23-32 35l-40 3q-16-1-10-15q7-11 40-23z"/>
+ </g>
+ <path d="M545 125q-26-8-37-42q16 3 37 42M566 121q-3-43 10-55q8 12-3 54z" fill="#ffa790"/>
+ <ellipse cx="535" cy="156" rx="6.5" ry="8" fill="#332945"/><circle cx="533" cy="153" r="2.6" fill="white"/>
+ <path fill="#de6d65" d="M494 164l9 1-6 7z"/><ellipse cx="551" cy="174" rx="11" ry="6.5" fill="#ffbd9d"/>
+ <path fill="#e25136" d="M562 199q33 4 45-13q4 7-1 10q23 31 60 27q-29 21-61-8q23 34 65 34q-23 18-53 1q-15-12-24-43l-29 3z"/>
+ <use href="#osmanthus" transform="translate(588 205) rotate(-18) scale(.86)"/>
+ <use href="#cake" transform="translate(488 289) rotate(-12) scale(1.06)"/>
+ <path fill="url(#fur)" stroke="#bea071" stroke-width="2.5" d="M588 220q23 16 4 39q-29 26-57 14q-10-3-6-12q4-9 22-9q18-4 20-19"/>
+ <path fill="#123e67" d="M0 386q81-19 141 11q58-12 110 36q32-26 93-19q26-44 86-30q41-39 85-10q38-18 76 3q38-38 69-27q29-37 60-24v114H0z"/>
+ <use href="#ribbon" transform="translate(451 404) scale(1.04)"/>
+ <path d="M742-6Q694 27 638 77l-30 42 39-31 38-30-7 52 20-62 22-10zM646 80l-20-31-37-18 25 20 24 38zM0 350l65 33 49 5 91 52h-29l-69-40-72-17-35-20z" fill="#634430"/>
+ <use href="#leaf" transform="translate(679 51) rotate(215) scale(.98)"/><use href="#leaf" transform="translate(623 52) rotate(239) scale(.76)"/>
+ <use href="#leaf" transform="translate(634 88) rotate(165) scale(.63)"/><use href="#leaf" transform="translate(674 95) rotate(133) scale(1.12)"/>
+ <use href="#leaf" transform="translate(676 90) rotate(86) scale(.97)"/><use href="#leaf" transform="translate(653 63) rotate(19) scale(1.07)"/>
+ <use href="#spray" transform="translate(651 74) scale(.77)"/><use href="#spray" transform="translate(608 49) rotate(13) scale(.6)"/>
+ <use href="#spray" transform="translate(688 109) rotate(24) scale(.87)"/>
+ <use href="#osmanthus" transform="translate(605 117) rotate(22) scale(.7)"/><use href="#osmanthus" transform="translate(431 193) rotate(-23) scale(.59)"/>
+ <use href="#leaf" transform="translate(89 391) rotate(-12)"/><use href="#leaf" transform="translate(72 388) rotate(139) scale(.92)"/>
+ <use href="#leaf" transform="translate(136 406) rotate(10) scale(.95)"/><use href="#leaf" transform="translate(692 424) rotate(226) scale(1.14)"/>
+ <use href="#leaf" transform="translate(712 395) rotate(171) scale(1.3)"/>
+ <use href="#spray" transform="translate(54 372) scale(1.04)"/><use href="#spray" transform="translate(116 402) scale(.81)"/>
+ <use href="#spray" transform="translate(641 400) rotate(-25)"/><use href="#osmanthus" transform="translate(262 404) rotate(20) scale(.81)"/>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="paper" x2=".8" y2="1"><stop stop-color="#f9f7ed"/><stop offset=".62" stop-color="#f7f5eb"/><stop offset="1" stop-color="#e5ece4"/></linearGradient>
+  <linearGradient id="wash" x1=".5" y1=".12" x2=".46" y2="1"><stop stop-color="#5f706e" stop-opacity=".73"/><stop offset=".56" stop-color="#809088" stop-opacity=".46"/><stop offset="1" stop-color="#a0b4a9" stop-opacity="0"/></linearGradient>
+  <linearGradient id="dark" x1=".66" x2=".4" y2="1"><stop stop-color="#162b2a"/><stop offset=".53" stop-color="#38504e" stop-opacity=".78"/><stop offset="1" stop-color="#668582" stop-opacity=".08"/></linearGradient>
+  <linearGradient id="film" x2="0" y2="1"><stop stop-color="#f6f5eb" stop-opacity="0"/><stop offset=".5" stop-color="#f6f5eb" stop-opacity=".96"/><stop offset="1" stop-color="#f6f5eb" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sun" x2=".2" y2="1"><stop stop-color="#d54226"/><stop offset="1" stop-color="#ed7950"/></linearGradient>
+  <filter id="bleed" x="-5%" y="-10%" width="110%" height="120%">
+   <feTurbulence type="fractalNoise" baseFrequency=".06 .11" numOctaves="3" seed="7" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="13" xChannelSelector="R" yChannelSelector="B"/>
+  </filter>
+  <pattern id="papergrain" width="111" height="91" patternUnits="userSpaceOnUse">
+   <path d="M20 6l9 8M87 23l-16 4M53 58l2 9M4 72l18-3M38 89l9-3M104 52l-7 1M42 22l-5 1M21 48l-2-5" stroke="#8e875c" stroke-width="1" opacity=".09"/>
+   <path d="M62 34l-5 12M20 11l12 5M74 77l10 5M78 58l4-2M9 44l4-6" stroke="white" opacity=".34"/>
+  </pattern>
+  <g id="pine">
+   <path d="M0 0l-2-22 3-15-2-13 3-15 2 16-1 16 1 13L3 0zM1-10l-13-13 12 9 13-18-10 21z"/>
+   <path d="M2-70l-8 13 5-1-10 11 10-4-11 15 7-2-13 14 12-6-6 10 11-8 7 5 12 2-13-11 6 1-9-14 9 4-9-15 4 1z"/>
+  </g>
+  <g id="trees">
+   <use href="#pine" transform="scale(.48 .75)"/><use href="#pine" transform="translate(11 2) scale(.56)"/><use href="#pine" transform="translate(23 -4) scale(.48 .98)"/><use href="#pine" transform="translate(33 0) scale(.31 .63)"/><use href="#pine" transform="translate(42 2) scale(.39 .8)"/>
+  </g>
+  <g id="goose"><path fill="#344242" d="M0 0Q9-3 18 4Q23-6 35-6Q24-1 20 9L16 8Q10 2 0 0"/></g>
+ </defs>
+ <path fill="url(#paper)" d="M0 0h720v440H0z"/>
+ <circle fill="url(#sun)" cx="503" cy="113" r="44"/>
+ <path fill="#f9f7ee" opacity=".75" d="M405 143l75-6 42-1-64 7zM475 151l115-12-21 7zM517 121l60-7-4 4z"/>
+ <g filter="url(#bleed)">
+  <path fill="url(#wash)" opacity=".45" d="M280 271l51-21 37-31 11 4 12-11 22-5 26-38 20 11 26-12 33-9 17-20 38-28 10-33 23-13 11 1 5 18 18 21 28 3 62-34v207z"/>
+  <path fill="url(#wash)" d="M413 244l30-19 13-26 11-3 15-16 21 15 11-9 16-38 14 1 24-21 19-8 16 12 14 3 26-49 18-18 14 16 11 1 9-24 21-9 14-21v232z"/>
+  <path fill="url(#dark)" opacity=".68" d="M475 283l66-55 18-25 7-30 13-10 11-18 12-5 11 8 14 24 26-20 13-41 11-7 8 10 18-58 27-26v223z"/>
+  <path fill="url(#dark)" opacity=".52" d="M560 268l31-46 7-52 10-21 3 34 12 14 6 31 21-36 29-35 6-36 19-42 26 7v214z"/>
+  <path fill="url(#dark)" d="M588 279l37-30 15-35 19-8 11-37 13 7 10-17 9-31 23-31 12 178z"/>
+  <path fill="#f7f5eb" opacity=".43" d="M577 212l14-44 13-26-7 30zM613 125l24-39-16 34-1 18zM650 240l22-70-7 42zM687 161l19-47-17 23zM531 239l26-43-9 20zM638 179l29-63-3 30z"/>
+  <path fill="url(#film)" d="M289 177l424-6v91l-353 19z"/>
+  <path fill="url(#wash)" opacity=".56" d="M268 307q86-16 133-46l31-40 11-2 9 11 11 2 10 23 21 5 27 19 19 10 31-18 14-5 12-21 26-14 13-23 13 13 9-2 17-20 39 15v81z"/>
+ </g>
+ <g fill="#566965" opacity=".56">
+  <use href="#trees" transform="translate(412 271) scale(.52 .44)"/><use href="#trees" transform="translate(434 268) scale(.69 .62)"/><use href="#trees" transform="translate(460 273) scale(.51 .39)"/>
+  <use href="#trees" transform="translate(586 271) scale(.63 .66)"/><use href="#trees" transform="translate(614 270) scale(.67 .93)"/>
+ </g>
+ <path fill="#687f78" opacity=".22" d="M273 299l45-10 55-3 44-18 20-4 34 7 40 10 32 1 78-23 99 11v9l-130 2-78 7-73-4-68 11z"/>
+ <path fill="url(#film)" d="M251 251l469-16v72H251z"/>
+ <path fill="#63796f" opacity=".26" d="M238 318l217-12-54 5 92-1-51 6-122 3zM409 303l190-14-133 13zM110 365l101-12 135-4-53 6-123 4zM7 413l195-28 122-2-104 12-93 3zM344 403l214-13-127 13zM320 334l79-4-52 5z"/>
+ <path fill="#fffefa" d="M208 377l93-14 97-6-114 13zM228 408l107-10-28 6zM471 382l149-14-71 10zM464 297l45-1-13 2z"/>
+ <g fill="#405754">
+  <use href="#trees" transform="translate(616 292) scale(.86 .83)"/>
+  <use href="#trees" transform="translate(653 289) scale(1.1 1.23)"/>
+  <use href="#trees" transform="translate(684 270) scale(1.04 1.44)"/>
+  <path d="M720 264l-58 3-36 17-26 1-20 8-39 3 21 4-42 3 79 2 73-14 48 12z"/>
+  <path opacity=".22" d="M720 298l-110-3-72 12 98-1-14 2 68 6-56 1-30 8 116 8z"/>
+ </g>
+ <path fill="#1b3330" d="M720 271l-18-2-24 5-18 12-26 4-14 7-41 6 30 2-14 4 66-5 59-6z"/>
+ <use href="#goose" transform="translate(386 141) rotate(8) scale(.84)"/>
+ <use href="#goose" transform="translate(420 121) rotate(-7) scale(.56)"/>
+ <use href="#goose" transform="translate(418 156) scale(.42)"/>
+ <g transform="translate(434 342)" fill="#1e302f">
+  <path opacity=".28" d="M-33 14l72-6 96 2-44 5 13 2-36 1-32 7-54 3 81-11-43 3 9-6zM44 31l74-14-30 10z"/>
+  <path d="M-35-10Q6 3 120-10l20-7q-7 14-31 20Q43 10-18 1z"/>
+  <path d="M34-6q0-28 16-31l32-3q14-1 20 30z"/>
+  <path fill="#ede6cb" d="M37-7q2-27 12-26q12 0 14 24z"/>
+  <path d="M39-6q3-24 10-24q9 0 11 22z"/>
+  <path d="M49-33l35-4 9 8-35 1z" fill="#8e9182"/>
+  <path d="M10-8l3-16q-8-7-1-11l11 3-4 9 3 17zM5-32l10-9 13 8zM17-23L0-19l6 2 10-1z"/>
+  <path stroke="#233430" stroke-width="2.2" d="M-66 24L25-33M108-7v-42l-12 1"/>
+  <ellipse fill="#cf3920" cx="102" cy="-39" rx="6" ry="8"/>
+  <path fill="#c6c9b2" d="M-15-1l91-4-65 6z"/>
+ </g>
+ <path fill="#c94a32" opacity=".64" d="M503 366l40-4-13 5 9 2-33 4 16-6z"/>
+ <g fill="#1b3232" filter="url(#bleed)">
+  <path d="M720 329l-43 18-16-2-51 31-24 4-21 17-34 11-24 16-75 16h288z"/>
+  <path d="M705 374l-11-36-32-14-3-24-32-13-11-20 2 19 32 19 1 28 26 15-15 34z"/>
+  <path d="M718 319l-22 8-14-2-6 8-31-3 8-14 14-4 23 1 18-5zM650 298l-21 3-26-7-36 4 8-10 19-5 10 2 8-10 14-1 32 16zM705 280l-18-3-22 6-35-4-5-7-26 2 10-9 9-9h20l17-6 21 8 22 2z"/>
+ </g>
+ <path fill="#859388" opacity=".69" d="M524 426l67-31 42-15-19 16-37 11zM639 384l28-28 33-9-43 30zM622 413l55-38-27 27zM530 433l42-14-27 12z"/>
+ <g fill="#2b4140"><circle cx="550" cy="402" r="4"/><circle cx="524" cy="414" r="2"/><circle cx="594" cy="371" r="3"/><circle cx="577" cy="383" r="2"/><circle cx="469" cy="434" r="4"/><circle cx="498" cy="424" r="3"/></g>
+ <path fill="url(#papergrain)" d="M0 0h720v440H0z"/>
+</svg>

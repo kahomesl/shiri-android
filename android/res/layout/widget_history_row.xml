@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/history_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical">
+    <TextView android:id="@+id/history_year" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="wrap_content" android:includeFontPadding="false" android:textStyle="bold"/>
+    <TextView android:id="@+id/history_body" android:layout_width="0dp" android:layout_weight="4.3"
+        android:layout_height="wrap_content" android:breakStrategy="balanced"
+        android:lineSpacingMultiplier="1.06" android:includeFontPadding="false"/>
+</LinearLayout>

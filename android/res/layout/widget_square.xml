@@ -1,0 +1,18 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_sand" android:clipToOutline="true">
+    <ImageView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:adjustViewBounds="true" android:scaleType="centerCrop" android:src="@drawable/widget_hills" android:importantForAccessibility="no"/>
+    <LinearLayout android:id="@+id/widget_body" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:padding="13dp" android:orientation="vertical">
+        <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:textSize="15dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textColor="#642D20" android:text="@string/sample_first_date"/>
+        <TextView android:id="@+id/widget_count" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:includeFontPadding="false" android:textSize="32dp" android:textStyle="bold"
+            android:textColor="#B33B25" android:text="@string/sample_count"/>
+        <TextView android:id="@+id/widget_date" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:includeFontPadding="false" android:textSize="11dp"
+            android:textColor="#814434" android:text="@string/sample_date"/>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x1=".2" y1=".45" x2=".9" y2=".97"><stop stop-color="#f1eeff"/><stop offset="1" stop-color="#adbbff"/></linearGradient>
+<linearGradient id="violet" x1=".2" y1=".3" x2=".8" y2="1"><stop stop-color="#c0b5ff"/><stop offset=".5" stop-color="#9386ff"/><stop offset="1" stop-color="#666af5"/></linearGradient>
+<linearGradient id="ice" x1="0" x2=".9" y1=".1" y2=".92"><stop stop-color="#fff"/><stop offset="1" stop-color="#d1ebff"/></linearGradient>
+<linearGradient id="side"><stop stop-color="#938bf3"/><stop offset=".55" stop-color="#595bcb"/><stop offset="1" stop-color="#969bff"/></linearGradient>
+<path id="cloud" d="M353 296a75 75 0 0 1 49-144 117 117 0 0 1 225 14 70 70 0 0 1 15 136z"/>
+<g id="base"><ellipse cx="529" cy="0" rx="139" ry="38" fill="url(#side)"/><ellipse cx="529" cy="-10" rx="139" ry="38" fill="url(#ice)"/><ellipse cx="529" cy="-10" rx="113" ry="26" fill="url(#violet)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h720v440H0z"/>
+<circle cx="519" cy="199" r="174" stroke="white" stroke-width="1.6" opacity=".55" fill="none"/>
+<circle cx="524" cy="210" r="195" stroke="#867bfc" stroke-width="3" fill="none" stroke-dasharray="2 17" opacity=".42"/>
+<path d="M0 440v-34q68-77 156-16 75-17 98-3 30-87 136-39 76 32 179-4 95-112 151-53v149" fill="url(#ice)"/>
+<g fill="#fff"><circle cx="627" cy="63" r="7"/><circle cx="362" cy="94" r="5"/><path d="m673 117 6 15 15 6-15 5-6 15-6-15-15-5 15-6zM360 315l4 14 15 4-15 6-4 14-5-14-14-6 14-4z"/></g>
+<use xlink:href="#base" y="373"/><use xlink:href="#base" y="347"/>
+<path d="M429 235v85m196-85v87m-101-91v101" fill="none" stroke="#8373ef" stroke-dasharray="5 7" stroke-width="3"/>
+<g transform="translate(102 33) scale(.84 .91)"><use xlink:href="#cloud" y="13" fill="url(#violet)"/><use xlink:href="#cloud" fill="url(#ice)" stroke="#fff" stroke-width="5"/></g>
+<g transform="translate(377 108) scale(1.34)">
+<path d="M37 85h20l13 33-12 20zm64 55H78l48-66 10 18zM119 114l10-18 23 39h-21z" fill="#7278fc"/>
+<path d="M61 140 96 78Q109 53 133 56q35 2 38 44 21 3 20 29h-6q-2-23-21-24-1-40-32-43-24-2-34 24l-31 54z" fill="#9094ff"/>
+</g>
+<path d="M0 440q115-37 225-19 94-48 183 19M591 440q36-39 64-30 15-34 65-35v65" fill="#f4f6ff"/>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x1=".3" y1=".33" x2=".99" y2="1"><stop offset="0%" stop-color="#083049"/><stop offset="50%" stop-color="#07686b"/><stop offset="100%" stop-color="#34ad85"/></linearGradient>
+  <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fcecc3"/><stop offset="50%" stop-color="#fdd462"/><stop offset="100%" stop-color="#f28b2d"/></linearGradient>
+  <radialGradient id="aura"><stop offset="0%" stop-color="#ffda65" stop-opacity=".91"/><stop offset="50%" stop-color="#ffcb64" stop-opacity=".49"/><stop offset="100%" stop-color="#ffd361" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x1=".17" y1=".03" x2=".88" y2=".83"><stop offset="0%" stop-color="#fff48d"/><stop offset="50%" stop-color="#ffc643"/><stop offset="100%" stop-color="#d9701f"/></linearGradient>
+  <linearGradient id="jade" x1=".38" y1="0" x2=".43" y2=".95"><stop offset="0%" stop-color="#79eed2"/><stop offset="50%" stop-color="#2bcba3"/><stop offset="100%" stop-color="#008987"/></linearGradient>
+  <linearGradient id="crest" x1=".3" y1=".32" x2=".78" y2="1"><stop offset="0%" stop-color="#fc9552"/><stop offset="50%" stop-color="#e73a30"/><stop offset="100%" stop-color="#9c2032"/></linearGradient>
+  <linearGradient id="aqua" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ca5a3"/><stop offset="50%" stop-color="#086573"/><stop offset="100%" stop-color="#083751"/></linearGradient>
+  <linearGradient id="foam" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2fbc8"/><stop offset="50%" stop-color="#8fe0a6"/><stop offset="100%" stop-color="#37a992"/></linearGradient>
+  <g id="glint"><path d="M0-10 Q1-1 8 0 Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="#fff9d6"/></g>
+  <g id="rain"><path d="M0 0C-16 35 19 30 0 0Z" fill="#bcf5dd"/></g>
+  <g id="cloud"><path d="M-120 3Q-94-19-79-19Q-72-46-34-42C-14-111 72-75 61-19Q92-32 108 0Z" fill="url(#aqua)"/><path d="M-120 3Q-94-19-79-19Q-72-46-34-42C-14-111 72-75 61-19Q92-32 108 0M-37-43Q-34-22-10-26M15-13C37-4 52-36 34-45Q20-54 11-41Q9-31 20-28M-86-4H-1M40 2H78" stroke="#ffd488" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+  <g id="horn"><path d="M-10 0Q-18-53-50-67Q-73-83-71-113L-60-103Q-55-85-43-84L-43-119Q-42-146-34-145Q-35-105-25-85L-20-79L-4-106L-1-126L3-118Q10-106-9-65L12-29L15-6Z" fill="url(#gold)"/><path d="M-38-134Q-34-86-24-72L-35-80Z" fill="#fff9ba"/></g>
+  <g id="scale"><path d="M0 0Q36 1 25 30Q0 25 0 0Z" fill="url(#jade)"/><path d="M0 0Q0 22 25 30Q35 3 0 0" stroke="#e2fbac" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" opacity="0.86"/></g>
+  <g id="orb"><circle cx="0" cy="0" r="22" fill="url(#gold)"/><circle cx="-5" cy="-7" r="9" fill="#fffaf3"/><circle cx="1" cy="1" r="19" fill="#ffae42" opacity="0.38"/></g>
+  <linearGradient id="mist" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#054453" stop-opacity=".98"/><stop offset=".53" stop-color="#054453" stop-opacity=".86"/><stop offset="100%" stop-color="#054453" stop-opacity="0"/></linearGradient>
+ </defs>
+ <path d="M0 0H720V440H0Z" fill="url(#sky)"/>
+ <circle cx="535" cy="203" r="243" fill="url(#aura)"/>
+ <circle cx="539" cy="196" r="145" fill="url(#sun)"/>
+ <path d="M539 39a157 157 0 1 1-1 0" stroke="#ffe3a1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ <use href="#cloud" transform="translate(697 116) rotate(0) scale(0.69)"/>
+ <use href="#cloud" transform="translate(367 176) rotate(0) scale(0.63)"/>
+ <use href="#horn" transform="translate(497 181) rotate(-17) scale(0.87)"/>
+ <path d="M454 174Q468 142 514 125Q499 120 498 99Q527 117 557 93Q581 79 622 101Q594 110 590 125Q641 107 684 139Q655 141 633 158Q689 153 708 209L679 201Q708 234 700 265L657 246L687 292Q640 279 595 310L485 247Z" fill="url(#crest)"/>
+ <path d="M486 169Q536 110 600 109L561 142L613 130L601 153Q635 151 662 174L620 173Q654 201 670 226Q626 195 590 237Z" fill="url(#gold)"/>
+ <use href="#horn" transform="translate(557 159) rotate(15) scale(-.96 .96)"/>
+ <path d="M540 261C576 321 497 354 552 420L720 440Q571 348 645 277Q658 242 626 192Z" fill="url(#aqua)"/>
+ <path d="M568 212Q655 225 607 324Q553 381 635 439H522Q480 373 532 320L533 258Z" fill="url(#jade)"/>
+ <path d="M502 300C508 358 430 396 498 440H574Q524 400 552 348L571 285Z" fill="url(#gold)"/>
+ <path d="M503 339L552 347M486 369L543 378M486 400L546 405" stroke="#b35a1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ <use href="#scale" transform="translate(576 284) rotate(-2) scale(0.92)"/>
+ <use href="#scale" transform="translate(600 284) rotate(-2) scale(0.92)"/>
+ <use href="#scale" transform="translate(570 306) rotate(-2) scale(0.92)"/>
+ <use href="#scale" transform="translate(594 306) rotate(-2) scale(0.92)"/>
+ <use href="#scale" transform="translate(564 328) rotate(-2) scale(0.92)"/>
+ <use href="#scale" transform="translate(588 328) rotate(-2) scale(0.92)"/>
+ <path d="M417 203Q457 206 474 167Q484 139 539 144Q597 147 611 194Q632 195 660 183Q651 216 627 222Q645 237 659 233Q654 254 614 267Q592 285 553 282L531 300L466 280L451 249L403 236Z" fill="url(#jade)"/>
+ <path d="M466 204Q515 148 582 177L553 200Q504 187 478 227Z" fill="#007b70"/>
+ <path d="M509 218Q532 210 556 214Q577 220 605 193Q588 229 557 227L573 239L523 236Z" fill="url(#gold)"/>
+ <path d="M476 230Q537 247 587 223Q570 245 523 259Z" fill="#173044"/>
+ <path d="M485 206C476 170 566 169 550 204C544 222 496 229 485 206Z" fill="#fffcee"/>
+ <circle cx="511" cy="198" r="23" fill="#093847"/>
+ <circle cx="508" cy="198" r="19" fill="#17243a"/>
+ <circle cx="515" cy="187" r="7" fill="#fff"/>
+ <circle cx="499" cy="205" r="3" fill="#fff"/>
+ <path d="M460 184Q514 130 564 159Q581 163 606 144Q597 170 557 180Q503 158 460 195Z" fill="url(#crest)"/>
+ <path d="M465 182Q523 135 562 162L571 163Q552 171 544 167Q508 156 465 182Z" fill="url(#gold)"/>
+ <path d="M415 224Q469 255 525 244L509 277Q443 291 415 224Z" fill="#923543"/>
+ <path d="M454 262Q473 249 511 256L495 281Z" fill="#f87863"/>
+ <path d="M427 230L440 260L452 240ZM474 248L478 269L488 246ZM494 247L502 261L511 245Z" fill="#fff4c4"/>
+ <path d="M420 252Q487 300 541 250Q538 268 512 284Q523 297 549 275Q548 295 513 300L543 321Q498 323 482 297Q450 299 420 252Z" fill="url(#foam)"/>
+ <path d="M394 195Q428 181 459 206Q496 214 503 231Q474 249 445 240L407 229Q390 219 394 195Z" fill="url(#jade)"/>
+ <ellipse cx="414" cy="206" rx="11" ry="8" fill="#13454c"/>
+ <path d="M393 201Q408 178 452 205Q416 191 393 201Z" fill="#fff5b5"/>
+ <path d="M461 230Q498 218 521 239C553 274 681 225 708 148M405 232Q383 275 346 251T322 207" stroke="#ffea91" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ <use href="#orb" transform="translate(391 159) rotate(0) scale(0.94)"/>
+ <use href="#cloud" transform="translate(617 444) rotate(0) scale(1.22)"/>
+ <use href="#cloud" transform="translate(418 399) rotate(0) scale(0.94)"/>
+ <use href="#cloud" transform="translate(702 345) rotate(0) scale(0.77)"/>
+ <use href="#glint" transform="translate(372 133) rotate(0) scale(0.85)"/>
+ <use href="#glint" transform="translate(423 121) rotate(0) scale(1.12)"/>
+ <use href="#glint" transform="translate(616 79) rotate(0) scale(0.78)"/>
+ <use href="#rain" transform="translate(308 326) rotate(21) scale(0.32)" opacity="0.53"/>
+ <use href="#rain" transform="translate(387 339) rotate(21) scale(0.44)" opacity="0.53"/>
+ <use href="#rain" transform="translate(466 352) rotate(21) scale(0.56)" opacity="0.53"/>
+ <use href="#rain" transform="translate(545 365) rotate(21) scale(0.32)" opacity="0.53"/>
+ <use href="#rain" transform="translate(624 378) rotate(21) scale(0.44)" opacity="0.53"/>
+ <use href="#rain" transform="translate(703 391) rotate(21) scale(0.56)" opacity="0.53"/>
+ <use href="#rain" transform="translate(379 404) rotate(21) scale(0.32)" opacity="0.53"/>
+ <use href="#rain" transform="translate(458 337) rotate(21) scale(0.44)" opacity="0.53"/>
+ <use href="#rain" transform="translate(537 350) rotate(21) scale(0.56)" opacity="0.53"/>
+ <use href="#rain" transform="translate(616 363) rotate(21) scale(0.32)" opacity="0.53"/>
+ <use href="#rain" transform="translate(695 376) rotate(21) scale(0.44)" opacity="0.53"/>
+ <use href="#rain" transform="translate(371 389) rotate(21) scale(0.56)" opacity="0.53"/>
+ <use href="#rain" transform="translate(450 402) rotate(21) scale(0.32)" opacity="0.53"/>
+ <use href="#rain" transform="translate(529 335) rotate(21) scale(0.44)" opacity="0.53"/>
+ <path d="M0 0H382V440H0Z" fill="url(#mist)"/>
+</svg>

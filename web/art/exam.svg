@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="1" y2=".4"><stop offset="0.00" stop-color="#fffde1"/><stop offset="0.50" stop-color="#cef6e4"/><stop offset="1.00" stop-color="#80e5d5"/></linearGradient>
+<linearGradient id="board" x2=".5" y2="1"><stop offset="0.00" stop-color="#1dafa3"/><stop offset="1.00" stop-color="#146494"/></linearGradient>
+<linearGradient id="paper" x2=".5" y2="1"><stop offset="0.00" stop-color="#fffefa"/><stop offset="1.00" stop-color="#fff4d7"/></linearGradient>
+<linearGradient id="gold" x2="1" y2=".4"><stop offset="0.00" stop-color="#ffffaa"/><stop offset="0.50" stop-color="#ffc428"/><stop offset="1.00" stop-color="#ff9917"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="720" height="440" fill="url(#sky)"/>
+<path fill="#4ca593" d="M431 127L596 76L692 321L517 390Z" opacity="0.2"/>
+<g transform="rotate(-12 527 212)"><rect x="423" y="89" width="205" height="263" rx="15" fill="#145670"/>
+<rect x="420" y="82" width="205" height="263" rx="15" fill="url(#board)"/>
+<rect x="434" y="102" width="177" height="228" rx="5" fill="url(#paper)"/>
+<path fill="#f0dfbe" d="M574 330L611 295L611 330Z"/>
+<rect x="465" y="75" width="114" height="48" rx="12" fill="#fffded"/>
+<rect x="471" y="76" width="102" height="37" rx="9" fill="#e58309"/>
+<rect x="470" y="69" width="102" height="37" rx="9" fill="url(#gold)"/>
+<circle cx="521" cy="71" r="23" fill="#feb028"/>
+<circle cx="521" cy="69" r="10" fill="#39abac"/>
+<path fill="none" stroke="#3b7687" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M474 135H565"/>
+<g transform="translate(466 163)"><rect x="0" y="0" width="30" height="30" rx="6" fill="#b7e3dc"/>
+<rect x="3" y="3" width="24" height="24" rx="4" fill="#fffef5"/>
+<path fill="none" stroke="#f25e3b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M7 13L15 23L36-3"/>
+<path fill="none" stroke="#9dd6cf" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M51 9H129M51 22H101"/></g>
+<g transform="translate(466 221)"><rect x="0" y="0" width="30" height="30" rx="6" fill="#b7e3dc"/>
+<rect x="3" y="3" width="24" height="24" rx="4" fill="#fffef5"/>
+<path fill="none" stroke="#f25e3b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M7 13L15 23L36-3"/>
+<path fill="none" stroke="#9dd6cf" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M51 9H129M51 22H101"/></g>
+<g transform="translate(466 279)"><rect x="0" y="0" width="30" height="30" rx="6" fill="#b7e3dc"/>
+<rect x="3" y="3" width="24" height="24" rx="4" fill="#fffef5"/>
+<path fill="none" stroke="#f25e3b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M7 13L15 23L36-3"/>
+<path fill="none" stroke="#9dd6cf" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M51 9H129M51 22H101"/></g></g>
+<g transform="translate(625 231) rotate(26)"><rect x="-14" y="-111" width="31" height="198" rx="4" fill="#feb632"/>
+<path fill="#f08118" d="M5-99H17V87L5 82Z"/>
+<path fill="#ffdf52" d="M-14-101H-3V85L-14 87Z"/>
+<rect x="-14" y="-126" width="31" height="34" rx="8" fill="#fc7964"/>
+<rect x="-15" y="-104" width="33" height="22" rx="3" fill="#538698"/>
+<path fill="none" stroke="#b2e1e1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M-13-96H15M-13-90H15"/>
+<path fill="#ffd797" d="M-14 87L-4 82L5 87L11 82L17 87L1 125Z"/>
+<path fill="#223c53" d="M-6 108H8L1 125Z"/></g>
+<path fill="#e49c1b" d="M378 199L395 222L427 222L409 245L413 276L382 266L358 282L357 253L330 233L360 226Z"/>
+<path fill="url(#gold)" d="M377 192L395 218L427 217L406 241L413 270L382 259L358 277L356 247L330 228L360 221Z"/>
+<path fill="none" stroke="#945423" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M370 230V235M390 226V231M377 239Q383 246 388 237"/>
+<g transform="translate(370 128) scale(15)"><path fill="#fff" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(450 71) scale(17)"><path fill="#fff" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(605 81) scale(8)"><path fill="#fff" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(685 238) scale(20)"><path fill="#fff" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(428 307) scale(14)"><path fill="#fff" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(621 354) scale(18)"><path fill="#fff" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(396 84) scale(13)"><path fill="#faa628" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(349 175) scale(7)"><path fill="#faa628" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(650 85) scale(12)"><path fill="#faa628" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(682 301) scale(9)"><path fill="#faa628" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(413 358) scale(17)"><path fill="#faa628" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(536 382) scale(12)"><path fill="#faa628" d="M0-1Q.07-.09 .77 0Q.1 .09 0 1Q-.08 .07-.77 0Q-.06-.07 0-1"/></g>
+<g transform="translate(404 164) scale(0.7) rotate(20)"><rect x="-5" y="-10" width="10" height="20" rx="2" fill="#1cafac"/></g>
+<g transform="translate(364 301) scale(0.67) rotate(-10)"><rect x="-5" y="-10" width="10" height="20" rx="2" fill="#ff7858"/></g>
+<g transform="translate(626 56) scale(0.7) rotate(-11)"><rect x="-5" y="-10" width="10" height="20" rx="2" fill="#1cafac"/></g>
+<g transform="translate(655 319) scale(0.82) rotate(42)"><rect x="-5" y="-10" width="10" height="20" rx="2" fill="#ff7858"/></g>
+<g transform="translate(589 364) scale(0.5) rotate(55)"><rect x="-5" y="-10" width="10" height="20" rx="2" fill="#1cafac"/></g>
+</svg>

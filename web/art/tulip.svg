@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe6eb"/><stop offset="50%" stop-color="#fff3df"/><stop offset="100%" stop-color="#ffcbbf"/></linearGradient>
+  <linearGradient id="red" x1="0" y1=".3" x2="1" y2=".48"><stop offset="0%" stop-color="#ffb1ad"/><stop offset="50%" stop-color="#ff4863"/><stop offset="100%" stop-color="#d41d51"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2=".84" y2=".75"><stop offset="0%" stop-color="#ffec8e"/><stop offset="50%" stop-color="#ffa42f"/><stop offset="100%" stop-color="#f05a25"/></linearGradient>
+  <linearGradient id="pink" x1="0" y1=".34" x2="1" y2=".48"><stop offset="0%" stop-color="#fffdf1"/><stop offset="50%" stop-color="#ffd4de"/><stop offset="100%" stop-color="#f88592"/></linearGradient>
+  <linearGradient id="green" x1=".05" y1=".3" x2=".73" y2=".88"><stop offset="0%" stop-color="#9bc744"/><stop offset="50%" stop-color="#439363"/><stop offset="100%" stop-color="#08695b"/></linearGradient>
+  <linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#248659"/><stop offset="100%" stop-color="#064c48"/></linearGradient>
+  <g id="leaf"><path d="M0 0C-65-45-78-123-73-213Q-63-171-35-139C6-92-14-34 0 0Z" fill="url(#green)"/><path d="M0 0Q-74-78-73-213Q-69-91 0 0Z" fill="url(#fold)" opacity="0.61"/></g>
+  <g id="cup"><path d="M0 8C-42 7-68-58-25-107L-10-99L5-122L31-85L39-93Q79-14 0 8Z"/><path d="M-9-99L6-120Q44-82 34-33Q28-62-9-99Z" fill="#ffe788" opacity="0.35"/><path d="M1 9C-13-7-16-61 46-103Q63-8 1 9Z"/><path d="M1 9Q14-29 47-102Q62-13 1 9Z" fill="#a90d3b" opacity="0.18"/><path d="M10 12C-49 12-58-42-50-107Q21-56 10 12Z"/><path d="M-50-107Q4-74 9 10Q-1-50-50-107Z" fill="#fffcdf" opacity="0.59"/></g>
+  <g id="glint"><path d="M0-10 Q1-1 8 0 Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="#fff9d6"/></g>
+  <linearGradient id="mist" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff1ef" stop-opacity=".98"/><stop offset=".53" stop-color="#fff1ef" stop-opacity=".86"/><stop offset="100%" stop-color="#fff1ef" stop-opacity="0"/></linearGradient>
+ </defs>
+ <path d="M0 0H720V440H0Z" fill="url(#sky)"/>
+ <path d="M379 440C284 377 357 259 367 202C398 42 518-12 659 41Q746 70 749 194V440Z" fill="#ffd7da"/>
+ <circle cx="551" cy="184" r="141" fill="#fff5ca" opacity="0.55"/>
+ <path d="M543 445Q540 300 424 235M539 439Q523 220 545 172M512 440Q567 278 641 226" stroke="#559657" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ <use href="#leaf" transform="translate(542 420) rotate(3) scale(0.92)"/>
+ <use href="#leaf" transform="translate(542 410) rotate(12) scale(-1 1)"/>
+ <g fill="url(#gold)"><use href="#cup" transform="translate(636 225) rotate(21) scale(0.94)"/></g>
+ <g fill="url(#red)"><use href="#cup" transform="translate(536 178) rotate(8) scale(1.05)"/></g>
+ <g fill="url(#pink)"><use href="#cup" transform="translate(427 240) rotate(-24) scale(0.98)"/></g>
+ <use href="#leaf" transform="translate(537 426) rotate(-21) scale(0.99)"/>
+ <use href="#leaf" transform="translate(531 454) rotate(24) scale(-1.3 1.3)"/>
+ <use href="#leaf" transform="translate(545 449) rotate(21) scale(1.02)"/>
+ <path d="M526 387C478 336 425 383 463 403C478 416 506 404 525 397L483 440L518 426L527 438L534 403L568 440L580 422L611 432L546 397C626 411 634 355 594 363Q563 363 535 387Z" fill="#f54a4e"/>
+ <path d="M518 394Q454 411 462 387Q474 375 518 394ZM553 392Q601 365 608 379Q611 398 553 392Z" fill="#af163c"/>
+ <ellipse cx="536" cy="394" rx="17" ry="14" fill="#ff7e66"/>
+ <use href="#glint" transform="translate(397 85) rotate(0) scale(1)"/>
+ <use href="#glint" transform="translate(694 272) rotate(0) scale(1)"/>
+ <use href="#glint" transform="translate(363 269) rotate(0) scale(1.41)"/>
+ <use href="#glint" transform="translate(608 77) rotate(0) scale(1)"/>
+ <path d="M0 0H410V440H0Z" fill="url(#mist)"/>
+</svg>

@@ -1,0 +1,183 @@
+'use strict'
+
+const scenes={
+  sea:'海风',dusk:'暮色',mint:'青山',ink:'墨江',sakura:'樱花列车',paper:'月满',
+  garden:'柠檬花园',postcard:'阳光小镇',cake:'许愿时刻',aurora:'极光',orbit:'星际漫游',
+  whale:'鲸落星海',pixel:'像素之城',fireworks:'烟花夜',vinyl:'黑胶唱片',photo:'相册照片',
+  festNewYear:'跨年烟火',festSpring:'新春纳福',festLantern:'元宵花灯',festLabor:'劳动之光',
+  festDragon:'端午竞渡',festQixi:'七夕鹊桥',festMoon:'中秋望月',festNational:'金秋国庆',
+  festEve:'除夕团圆',festLaba:'暖冬腊八',festLittle:'糖瓜迎春',festSouth:'年糕迎福',
+  festLongtaitou:'二月龙吟',festQingming:'清明新绿',festChongyang:'重阳登高',festWinter:'冬至初雪',
+  festValentine:'心心相印',festWomen:'自在绽放',festTree:'春芽初生',festMother:'温暖怀抱',
+  festKids:'童心飞扬',festFather:'肩上的风',festTeacher:'桃李书香',festChristmas:'平安圣诞',
+  festStar:'伯利恒之星',festAshes:'圣灰',festPalms:'棕榈枝',festCross:'受难日',
+  festEaster:'复活之晨',festAscension:'升天节',festPentecost:'五旬节',festDomes:'金顶圣诞',
+  festTheophany:'主显节',festCleanMonday:'净周一',festPascha:'复活红蛋',festHijri:'伊历新年',
+  festAshura:'阿舒拉日',festRamadan:'斋月灯火',festFitr:'开斋节',festArafah:'阿拉法特日',
+  festAdha:'宰牲节',
+  bandwagon:'搬瓦工',racknerd:'RackNerd',vmiss:'VMISS',
+  letters:'纸短情长',grad:'毕业晴空',piggy:'存钱罐',exam:'逢考必过',boarding:'即刻启程',
+  sunCat:'猫与晴窗',latte:'一杯拿铁',bakery:'黄油晨光',headset:'私人电台',camp:'松林夜话',
+  cosmoCat:'星际来客',chateau:'云端城堡',railNight:'星夜列车',spaceman:'摘星之旅',medusa:'水母之梦',
+  biplane:'云端来信',summit:'雪峰初照',balloon:'彩球漫游',dunes:'大漠驼铃',lagoon:'椰影浅滩',
+  panda:'竹间小憩',koi:'双鲤戏水',crane:'松鹤流云',canal:'烟雨江南',plum:'寻梅踏雪',
+  tulip:'郁金香束',sunflower:'向阳而生',wisteria:'紫藤花雨',maple:'霜染红枫',lotus:'荷塘月色'
+}
+const sceneGroups={
+  '日光旅行':['sea','dusk','mint'],'东方画意':['ink','sakura','paper'],
+  '缤纷小品':['garden','postcard','cake'],'星空与海':['aurora','orbit','whale'],
+  '城市节拍':['pixel','fireworks','vinyl'],
+  'VPS 主机':['bandwagon','racknerd','vmiss'],
+  '人生时刻':['letters','grad','piggy','exam','boarding'],
+  '日常小确幸':['sunCat','latte','bakery','headset','camp'],
+  '奇幻星夜':['cosmoCat','chateau','railNight','spaceman','medusa'],
+  '山海旅行':['biplane','summit','balloon','dunes','lagoon'],
+  '中式雅韵':['panda','koi','crane','canal','plum'],
+  '四季花园':['tulip','sunflower','wisteria','maple','lotus'],
+  '岁时节日':['festNewYear','festSpring','festLantern','festLabor','festDragon','festQixi','festMoon','festNational',
+    'festEve','festLaba','festLittle','festSouth','festLongtaitou','festQingming','festChongyang','festWinter',
+    'festValentine','festWomen','festTree','festMother','festKids','festFather','festTeacher','festChristmas'],
+  '信仰节日':['festStar','festAshes','festPalms','festCross','festEaster','festAscension',
+  'festPentecost','festDomes','festTheophany','festCleanMonday','festPascha','festHijri',
+  'festAshura','festRamadan','festFitr','festArafah','festAdha']
+}
+const lightText=new Set(['photo','aurora','orbit','whale','pixel','fireworks','festSpring','festMoon','festNewYear','festQixi'])
+const coverInk={sea:'#16395f',dusk:'#683640',mint:'#13534d',ink:'#24383a',sakura:'#563744',paper:'#7d3636',
+  garden:'#3c5027',postcard:'#643d26',cake:'#7b3554',vinyl:'#493159',
+  festLabor:'#522d27',festNational:'#902828',festDragon:'#104c45',festLantern:'#74351f'}
+const textColor=scene=>lightText.has(scene)?'#fff':coverInk[scene]||widgetColors[scene][2]
+function coverSrc(e){
+  if(e.scene!=='photo')return 'art/'+e.scene+'.svg'
+  return e.photo.startsWith('data:')?e.photo:'covers/'+e.photo+'.jpg'
+}
+function validCover(e){
+  if(!Object.keys(scenes).includes(e.scene))return false
+  if(e.scene!=='photo')return e.photo===undefined
+  return typeof e.photo==='string'&&(host?/^[0-9a-f]{64}$/.test(e.photo):
+    /^data:image\/jpeg;base64,[a-zA-Z0-9+/]+={0,2}$/.test(e.photo))
+}
+function coverField(){
+  $('coverField').innerHTML=btn('covers',`<img src="${coverSrc(draft)}" alt=""><span>${tr("封面")}<small>${tr(scenes[draft.scene])}</small></span>`,'coverInfo',tr("选择封面"))+
+    btn('pickPhoto',icon('image',17)+tr("相册"),'album',tr("从相册选图"))+
+    btn('covers',tr("全部")+icon('right',14),'moreCovers',tr("全部封面"))
+}
+let choice='', candidate, returnScroll=0, crop, pickedIcon=false
+function openChoices(type,title,content,done=''){
+  if(!choice)returnScroll=$('sheet').scrollTop
+  choice=type
+  $('sheet').hidden=true
+  $('choices').hidden=false
+  $('choices').innerHTML=`<div class="sheetTop">${tool('left',tr("返回编辑"),'cancelChoice')}<h2>${title}</h2>
+    ${done?btn(done,tr("使用"),'save'):'<span></span>'}</div>`+content
+  $('choices').scrollTop=0
+}
+function closeChoices(){
+  if(!choice)return
+  choice='';crop=null;candidate=null
+  $('choices').hidden=true;$('choices').innerHTML=''
+  $('sheet').hidden=false;$('sheet').scrollTop=returnScroll
+}
+function iconPicker(){
+  openChoices('icons',tr("选择图标"),Object.entries(motifGroups).map(([title,keys])=>
+    `<h3>${tr(title)}</h3><div class="motifs">${keys.map(k=>btn('motif',badge(k),draft.motif===k?'chosen':'',tr(motifs[k][0]),k)).join('')}</div>`).join(''))
+  $('choices').querySelector('.chosen')?.scrollIntoView({block:'center'})
+}
+function liveCard(scene){
+  const e={...draft,scene,title:draft.title.trim()||tr("我的日子")}
+  return hero(row(e),true)
+}
+function coverPicker(){
+  candidate=draft.scene
+  openChoices('covers',tr("选择封面"),`<div class="liveCard" id="sample">${liveCard(candidate)}</div>
+    ${btn('pickPhoto',icon('image',20)+tr("从相册选图")+icon('right',16),'pickPhoto')}
+    ${Object.entries(sceneGroups).map(([title,keys])=>`<h3>${tr(title)}</h3>
+    <div class="scenes">${keys.map(k=>btn('scene',`<img alt="" src="art/${k}.svg"><span>${tr(scenes[k])}</span>`,
+      candidate===k?'chosen':'',tr(scenes[k]),k)).join('')}</div>`).join('')}`,'applyCover')
+}
+function selectScene(key){
+  candidate=key
+  $('choices').querySelectorAll('[data-do=scene]').forEach(b=>b.classList.toggle('chosen',b.dataset.value===key))
+  $('sample').innerHTML=liveCard(candidate)
+}
+function useCover(key,photo){
+  draft.scene=key
+  if(key==='photo')draft.photo=photo
+  else delete draft.photo
+  dirty=true
+  closeChoices();coverField()
+}
+function pickPhoto(){
+  if(host){host.pickPhoto();return}
+  const file=document.createElement('input')
+  file.type='file';file.accept='image/*'
+  file.onchange=async()=>{
+    if(!file.files.length)return
+    const url=URL.createObjectURL(file.files[0])
+    try{await cropPhoto(url)}finally{URL.revokeObjectURL(url)}
+  }
+  file.click()
+}
+function onPhoto(jpeg){
+  return cropPhoto('data:image/jpeg;base64,'+jpeg)
+}
+async function cropPhoto(src){
+  const id=draft?.id,img=new Image()
+  img.src=src
+  try {await img.decode()}catch{toast(tr("无法识别图片，请换一张"));return}
+  const background=sheet==='chooseWidget'&&widget.style.mode==='image'
+  if(!background&&(sheet!=='edit'||draft.id!==id))return
+  const preview=background?'<div class="hero"><img alt=""></div>':liveCard('sea')
+  openChoices('crop',tr("调整照片"),`
+    <div class="photoFrame">${preview}</div>
+    <p class="cropHint">${tr("拖动照片调整位置，滑动下方滑块缩放")}</p>
+    <label class="zoom"><span>${tr("缩放")}</span><input type="range" id="scalePhoto" aria-label="${tr("缩放")}" min="100" max="300" value="100"><span id="zoomValue">100%</span></label>
+    <div class="cropActions">${btn('pickPhoto',icon('image',18)+tr("重选照片"),'link')}${btn('resetCrop',tr("重置"),'link')}</div>`,'applyCrop')
+  const frame=$('choices').querySelector('.hero')
+  frame.className=background?'hero cropList '+widget.kind:'hero photo'
+  frame.style.color='#fff'
+  const canvas=document.createElement('canvas')
+  canvas.width=1440;canvas.height=880
+  if(background&&widget.history){
+    // Show the centered area the desktop will retain after a cover crop.
+    const ratio=widget.width/widget.height/(canvas.width/canvas.height)
+    const inset=ratio>1?`${50*(1-1/ratio)}% 0`:`0 ${50*(1-ratio)}%`
+    frame.style.setProperty('--history-inset',inset)
+  }
+  frame.querySelector('img').replaceWith(canvas)
+  const base=Math.max(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight)
+  crop={img,canvas,base,zoom:1,x:0,y:0}
+  const repaint=()=>{
+    const {x,y,zoom}=crop,w=img.naturalWidth*base*zoom,h=img.naturalHeight*base*zoom
+    const dx=Math.max(0,(w-canvas.width)/2),dy=Math.max(0,(h-canvas.height)/2)
+    crop.x=Math.min(dx,Math.max(-dx,x));crop.y=Math.min(dy,Math.max(-dy,y))
+    const g=canvas.getContext('2d')
+    g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height)
+    g.imageSmoothingQuality='high'
+    g.drawImage(img,crop.x-dx,crop.y-dy,w,h)
+  }
+  let drag
+  frame.onpointerdown=ev=>{
+    if(drag)return
+    frame.setPointerCapture(ev.pointerId)
+    drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,left:crop.x,top:crop.y}
+  }
+  frame.onpointermove=ev=>{
+    if(!drag||drag.id!==ev.pointerId)return
+    crop.x=drag.left+(ev.clientX-drag.x)*canvas.width/frame.clientWidth
+    crop.y=drag.top+(ev.clientY-drag.y)*canvas.height/frame.clientHeight
+    repaint()
+  }
+  frame.onlostpointercapture=()=>{drag=null}
+  $('scalePhoto').oninput=ev=>{
+    const zoom=Number(ev.target.value)/100
+    crop.x*=zoom/crop.zoom;crop.y*=zoom/crop.zoom;crop.zoom=zoom
+    $('zoomValue').textContent=ev.target.value+'%'
+    repaint()
+  }
+  repaint()
+}
+function resetCrop(){
+  $('scalePhoto').value=100
+  crop.x=0;crop.y=0
+  $('scalePhoto').dispatchEvent(new Event('input'))
+}

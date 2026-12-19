@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 142" width="156" height="142" fill="none">
+  <defs>
+    <radialGradient id="shadow"><stop stop-color="#365fc7" stop-opacity=".45"/><stop offset="1" stop-color="#365fc7" stop-opacity="0"/></radialGradient>
+    <radialGradient id="halo"><stop stop-color="white"/><stop offset=".54" stop-color="#bceeff" stop-opacity=".84"/><stop offset="1" stop-color="#85ccff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x2=".24" y2="1"><stop stop-color="#b6edff"/><stop offset=".36" stop-color="#5da8fc"/><stop offset="1" stop-color="#2250ba"/></linearGradient>
+    <linearGradient id="glass" x2=".85" y2="1"><stop stop-color="#c5f8ff"/><stop offset=".24" stop-color="#88d3ff"/><stop offset=".54" stop-color="#418bff"/><stop offset="1" stop-color="#334eee"/></linearGradient>
+    <linearGradient id="dial" x2=".3" y2="1"><stop stop-color="#e5f7ff"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="#c1daff"/></linearGradient>
+    <linearGradient id="binding" x2=".9" y2=".28"><stop stop-color="#498fff"/><stop offset=".48" stop-color="#204ab0"/><stop offset="1" stop-color="#366fe0"/></linearGradient>
+    <linearGradient id="paper"><stop stop-color="#e5f3ff"/><stop offset=".24" stop-color="#fff"/><stop offset=".81" stop-color="#f6fbff"/><stop offset="1" stop-color="#bdcff3"/></linearGradient>
+    <linearGradient id="page"><stop stop-color="#cedffa"/><stop offset=".25" stop-color="#fafcff"/><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#e8f4ff"/></linearGradient>
+    <linearGradient id="gold" x2=".36" y2="1"><stop stop-color="#fff1ad"/><stop offset=".38" stop-color="#ffbf3c"/><stop offset="1" stop-color="#fd7140"/></linearGradient>
+  </defs>
+  <ellipse cx="79" cy="125" rx="76" ry="13" fill="url(#shadow)"/>
+  <ellipse cx="87" cy="70" rx="78" ry="68" fill="url(#halo)"/>
+  <g transform="rotate(11 92 56)">
+    <circle cx="92" cy="59" r="43" fill="url(#metal)"/>
+    <circle cx="92" cy="55" r="42" fill="url(#glass)" stroke="#e4fcff" stroke-width="1.6"/>
+    <circle cx="92" cy="55" r="36" fill="#285ccb"/>
+    <circle cx="92" cy="56" r="35" fill="url(#dial)"/>
+    <path d="M63 36a35 35 0 0 1 59 2Q83 31 58 61Q56 47 63 36" fill="#fff" opacity=".53"/>
+    <path d="M92 26v4m15 0-2 3m13 7-3 2m7 14h-4M77 30l2 3m-13 7 3 2m-7 14h4m52 15-3-2m-49 2 3-2" stroke="#82a3df" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M76 46l16 10 16-19" stroke="#275090" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M89 50l13 23" stroke="#ff9950" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="92" cy="56" r="4.6" fill="url(#gold)" stroke="#fff" stroke-width="1.1"/>
+    <path d="M57 40q7-17 26-22" stroke="white" stroke-width="2.4" stroke-linecap="round" opacity=".88"/>
+  </g>
+  <g transform="rotate(-4 75 100)">
+    <path d="M18 74Q43 67 73 83Q105 67 133 74L148 116Q149 123 143 123H89Q76 133 64 123H9Q3 122 5 116Z" fill="url(#binding)"/>
+    <path d="M19 72Q47 65 74 80Q101 65 131 72L146 115Q107 112 75 123Q41 112 6 115Z" fill="#5798ff" stroke="#a3d9ff"/>
+    <path d="M21 68Q51 62 74 80Q98 62 129 68L140 111Q108 108 75 120Q43 109 11 111Z" fill="#b8d7ff"/>
+    <path d="M23 65Q50 61 74 79Q101 60 127 65L137 107Q107 103 75 117Q45 105 14 107Z" fill="#f7fbff"/>
+    <path d="M24 61Q53 55 74 77Q96 54 126 61L135 104Q105 98 75 115Q45 100 15 104Z" fill="#cae3ff"/>
+    <path d="M26 58Q51 54 74 76L75 114Q50 96 17 100Z" fill="url(#paper)" stroke="#fff" stroke-width="1"/>
+    <path d="M74 76Q95 54 124 58L133 100Q100 96 75 114Z" fill="url(#page)" stroke="#fff" stroke-width="1"/>
+    <path d="M34 69Q50 69 65 79M32 78Q50 78 64 87M30 87Q43 87 53 91M116 69Q99 69 84 79M117 78Q99 78 85 87M119 87Q108 87 94 92" stroke="#a6c7ef" stroke-linecap="round" stroke-width="2.8"/>
+    <path d="M74 76L75 113" stroke="#9cbfed" stroke-opacity=".73" stroke-width="1.5"/>
+    <path d="M100 99q7-3 15-3l6 33-9-4-6 7Z" fill="url(#gold)"/>
+    <path d="M101 99l5 32" stroke="#fff4ba" stroke-width="1.6"/>
+  </g>
+  <path d="M33 12Q34 27 48 28Q34 30 33 45Q31 30 18 28Q31 27 33 12" fill="url(#gold)"/>
+  <path d="M140 10Q141 18 149 20Q141 21 140 30Q138 21 131 20Q138 18 140 10" fill="#79b4ff"/>
+  <circle cx="15" cy="53" r="3.8" fill="#7cc5ff"/><circle cx="144" cy="65" r="3.3" fill="#ffbf4c"/>
+</svg>

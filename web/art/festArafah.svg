@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1">
+<stop offset="0.000" stop-color="#eea17b" stop-opacity="1"/>
+<stop offset="0.500" stop-color="#fffad9" stop-opacity="1"/>
+<stop offset="1.000" stop-color="#f8bc6e" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="g" x2=".4" y2="1">
+<stop offset="0.000" stop-color="#fffed4" stop-opacity="1"/>
+<stop offset="0.500" stop-color="#ffd875" stop-opacity="1"/>
+<stop offset="1.000" stop-color="#c87624" stop-opacity="1"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5">
+<stop offset="0.000" stop-color="#fffbee" stop-opacity=".89"/>
+<stop offset="0.500" stop-color="#ffde7b" stop-opacity=".42"/>
+<stop offset="1.000" stop-color="#ffda80" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="veil" x2="1" y2="0">
+<stop offset="0.000" stop-color="#ffefdf" stop-opacity="1"/>
+<stop offset="0.250" stop-color="#ffefdf" stop-opacity=".97"/>
+<stop offset="0.500" stop-color="#ffefdf" stop-opacity=".91"/>
+<stop offset="0.750" stop-color="#ffefdf" stop-opacity=".43"/>
+<stop offset="1.000" stop-color="#ffefdf" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="720" height="440" rx="0" fill="url(#sky)"/>
+<circle cx="609" cy="131" r="84" fill="#fffbcc"/>
+<path fill="#e29568" d="M0 299L246 227L388 280L440 214L545 287L667 239L720 222V440H0Z"/>
+<path fill="#c67555" d="M0 335L345 275L444 341L576 285L720 303V440H0Z"/>
+<circle cx="521" cy="178" r="143" fill="url(#glow)"/>
+<g transform="translate(532 210) scale(1.02) rotate(0)" opacity="1">
+<path fill="#fff8e8" d="M-16 0L-10 -93H9L14 0Z"/>
+<path fill="#dcc3ab" d="M-16 0L-10 -93H-2V0Z"/>
+<rect x="-19" y="-12" width="38" height="22" rx="1" fill="#fef0db"/>
+<rect x="-10" y="-99" width="20" height="8" rx="1" fill="#fff7e5"/>
+</g>
+<path fill="#b3674e" d="M243 420L283 375L362 352L408 288L462 260L489 213L540 197L580 225L612 258L665 300L720 321V440H243Z"/>
+<path fill="#e0996c" d="M540 197L523 261L575 307L543 322L625 390L676 364L720 390V321L665 300L612 258L580 225Z"/>
+<path fill="#8b4f42" d="M323 440L426 320L492 293L473 352L552 404L673 375L720 401V440Z"/>
+<path fill="#efb877" d="M0 363Q226 351 393 401T720 403V440H0Z"/>
+<path fill="none" d="M401 126Q413 125 423 134Q431 123 443 124M645 81Q655 78 663 85Q679 74 684 76" stroke="#8e5254" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="0" width="508" height="440" rx="0" fill="url(#veil)"/>
+</svg>

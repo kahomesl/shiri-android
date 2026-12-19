@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/history_gradient" android:padding="12dp" android:gravity="center_vertical" android:orientation="vertical">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/history_short" android:textSize="12dp" android:textStyle="bold" android:textColor="#FFFFFFFF"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/sample_date" android:textSize="10dp" android:textColor="#E0EBFF"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/sample_year" android:textStyle="bold" android:textSize="18dp" android:textColor="#FFFFFF"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/sample_history" android:textSize="11dp" android:textColor="#F2F6FF"/>
+</LinearLayout>

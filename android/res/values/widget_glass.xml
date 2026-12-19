@@ -1,0 +1,12 @@
+<resources>
+    <style name="WidgetDarkHalo">
+        <item name="android:shadowColor">#DB081521</item>
+        <item name="android:shadowRadius">2.7</item>
+        <item name="android:shadowDy">0.7</item>
+    </style>
+    <style name="WidgetLightHalo">
+        <item name="android:shadowColor">#ECFFFFFF</item>
+        <item name="android:shadowRadius">2.7</item>
+        <item name="android:shadowDy">0.7</item>
+    </style>
+</resources>

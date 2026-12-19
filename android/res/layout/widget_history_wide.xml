@@ -1,0 +1,12 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/widget_root" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitXY"/>
+    <FrameLayout android:id="@+id/history_window" android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <ListView android:id="@+id/history_feed" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scrollbars="none" android:divider="@null"
+            android:requiresFadingEdge="vertical" android:fadingEdgeLength="6dp"
+            android:dividerHeight="0dp" android:listSelector="@android:color/transparent"/>
+    </FrameLayout>
+</FrameLayout>

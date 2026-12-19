@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_mini_bg" android:paddingHorizontal="4dp"
+    android:orientation="vertical" android:gravity="center">
+    <TextView android:id="@+id/widget_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:ellipsize="end" android:maxLines="1" android:textColor="#F3FAFF" android:textSize="11dp"
+        android:includeFontPadding="false" android:text="@string/sample_weekday"/>
+    <TextView android:id="@+id/widget_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:maxLines="1" android:textSize="21dp" android:textStyle="bold" android:textColor="#FFFFFF"
+        android:includeFontPadding="false" android:text="3"/>
+</LinearLayout>

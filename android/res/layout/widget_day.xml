@@ -1,0 +1,16 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_background" android:clipToOutline="true">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitEnd" android:src="@drawable/widget_coast" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:paddingHorizontal="11dp" android:gravity="center_vertical" android:orientation="vertical">
+        <TextView android:id="@+id/widget_title" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"
+            android:textSize="13dp" android:textStyle="bold" android:includeFontPadding="false"
+            android:textColor="#163947" android:text="@string/sample_trip"/>
+        <TextView android:id="@+id/widget_count" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:maxLines="1" android:textColor="#245CCB" android:textSize="19dp"
+            android:includeFontPadding="false" android:textStyle="bold" android:text="@string/sample_count"/>
+    </LinearLayout>
+</FrameLayout>

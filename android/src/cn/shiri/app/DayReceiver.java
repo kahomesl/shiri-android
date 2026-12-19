@@ -1,0 +1,153 @@
+package cn.shiri.app;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+public final class DayReceiver extends BroadcastReceiver {
+    static final String CHANNEL = "reminders";
+
+    @Override public void onReceive(Context context, Intent intent) {
+        refresh(context);
+    }
+
+    static List<DayEvent> read(Context context) {
+        String json = context.getSharedPreferences("days", 0).getString("data", "{}");
+        JSONArray rows;
+        try {
+            rows = new JSONObject(json).optJSONArray("events");
+        } catch (JSONException invalid) {
+            return new ArrayList<>();
+        }
+        return eventsFrom(rows);
+    }
+
+    static List<DayEvent> eventsFrom(JSONArray rows) {
+        List<DayEvent> result = new ArrayList<>();
+        for (int i = 0; rows != null && i < rows.length(); i++) {
+            JSONObject row = rows.optJSONObject(i);
+            if (row == null || row.optBoolean("archived")) continue;
+            try {
+                String repeat = row.optString("repeat", "none");
+                String[] lunar = null;
+                if ("year".equals(repeat) && (row.optBoolean("lunar") || row.has("rule"))) {
+                    JSONArray dates = row.getJSONArray("lunarDates");
+                    lunar = new String[dates.length()];
+                    for (int j = 0; j < lunar.length; j++) lunar[j] = dates.getString(j);
+                }
+                result.add(new DayEvent(row.getString("id"), row.getString("title"),
+                        LocalDate.parse(row.getString("date")), repeat, lunar,
+                        row.optBoolean("pinned"), row.optInt("lead", -1),
+                        LocalTime.parse(row.optString("time", "09:00")),
+                        row.optString("scene", "sea"), row.optString("photo", ""), row.optString("festivalSet", "cn"),
+                        row.optString("shortEn", "")));
+            } catch (JSONException | DateTimeException invalid) {
+                // One invalid record should not suppress other reminders.
+            }
+        }
+        return result;
+    }
+
+    public static synchronized void refresh(Context context) {
+        ZonedDateTime clock = ZonedDateTime.now();
+        ZoneId zone = clock.getZone();
+        LocalDate today = clock.toLocalDate();
+        long now = clock.toInstant().toEpochMilli();
+        long tomorrow = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+        List<DayEvent> events = read(context);
+        NotificationManager notifications = context.getSystemService(NotificationManager.class);
+        notifications.createNotificationChannel(new NotificationChannel(
+                CHANNEL, AppText.get(context).text(R.string.reminders), NotificationManager.IMPORTANCE_DEFAULT));
+
+        SharedPreferences state = context.getSharedPreferences("day_alerts", 0);
+        Set<String> previousKeys = state.getAll().keySet();
+        SharedPreferences.Editor update = state.edit().clear();
+        long first = Long.MAX_VALUE;
+        for (DayEvent e : events) {
+            if (e.lead < 0) continue;
+            String sentKey = "sent:" + e.id;
+            String nextKey = "next:" + e.id;
+            String sent = state.getString(sentKey, "");
+            String pending = state.getString(nextKey, "");
+            LocalDate due = e.due(pending, today, now, zone);
+            if (due != null && !pending.equals(sent) && notifications.areNotificationsEnabled()) {
+                show(context, notifications, e, today, due, tomorrow - now);
+                sent = pending;
+            }
+            if (!sent.isEmpty()) update.putString(sentKey, sent);
+            LocalDate next = e.upcoming(today, now, zone, sent);
+            if (next != null) {
+                update.putString(nextKey, e.token(next));
+                first = Math.min(first, e.trigger(next, zone));
+            }
+        }
+        update.apply();
+        for (String key : previousKeys) {
+            if (key.startsWith("sent:") && !state.contains(key)) {
+                notifications.cancel(key.substring(5), 1);
+            }
+        }
+
+        // Use a single wake-up for all reminders. Widget rollover never wakes a sleeping phone.
+        AlarmManager alarms = context.getSystemService(AlarmManager.class);
+        Intent intent = new Intent(context, DayReceiver.class);
+        PendingIntent reminder = PendingIntent.getBroadcast(context, 1, intent, PendingIntent.FLAG_IMMUTABLE);
+        if (first == Long.MAX_VALUE) alarms.cancel(reminder);
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, first, reminder);
+
+        PendingIntent midnight = PendingIntent.getBroadcast(context, 2, intent, PendingIntent.FLAG_IMMUTABLE);
+        if (DayWidget.render(context, events, today)) alarms.set(AlarmManager.RTC, tomorrow, midnight);
+        else alarms.cancel(midnight);
+    }
+
+    static PendingIntent open(Context context, String id) {
+        Intent intent = new Intent(context, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (id != null) {
+            intent.putExtra("eventId", id);
+            intent.setData(Uri.fromParts("shiri", id, null));
+        }
+        return PendingIntent.getActivity(context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static void show(Context context, NotificationManager manager, DayEvent event,
+                             LocalDate today, LocalDate day, long timeout) {
+        long days = ChronoUnit.DAYS.between(today, day);
+        AppText strings = AppText.get(context);
+        String when = days == 0 ? strings.text(R.string.today_alert) : strings.relative(days);
+        String text = when + "  ·  " + strings.date(day,false);
+        Notification notification = new Notification.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setColor(0xff3069e6)
+                .setContentTitle(event.title)
+                .setContentText(text)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setContentIntent(open(context, event.id))
+                .setTimeoutAfter(timeout)
+                .setAutoCancel(true)
+                .build();
+        manager.notify(event.id, 1, notification);
+    }
+}

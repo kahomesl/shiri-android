@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x1=".19" y1=".59" x2=".88" y2=".04"><stop stop-color="#fff7ef"/><stop offset=".54" stop-color="#e6f6ff"/><stop offset="1" stop-color="#87cfe9"/></linearGradient>
+  <linearGradient id="air"><stop stop-color="#fff6ef" stop-opacity=".98"/><stop offset=".74" stop-color="#fff3ed" stop-opacity=".84"/><stop offset="1" stop-color="#fff4f0" stop-opacity="0"/></linearGradient>
+  <linearGradient id="water" x2=".85" y2=".3"><stop stop-color="#ffe5e2"/><stop offset=".5" stop-color="#b7e1ed"/><stop offset="1" stop-color="#72c6dc"/></linearGradient>
+  <linearGradient id="glass" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#315474"/><stop offset=".7" stop-color="#639daa"/><stop offset="1" stop-color="#a7d5c7"/></linearGradient>
+  <linearGradient id="tree" x1=".4" y1=".15" x2=".5" y2="1"><stop stop-color="#ffefef"/><stop offset=".4" stop-color="#ffb9cc"/><stop offset="1" stop-color="#d87ea4"/></linearGradient>
+  <filter id="wet" x="-7%" y="-12%" width="114%" height="124%">
+   <feTurbulence type="fractalNoise" baseFrequency=".085" numOctaves="3" seed="21" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="B"/>
+  </filter>
+  <g id="petal"><path d="M0 0Q-12-9-4-17l4 3 4-3Q12-8 0 0"/></g>
+  <g id="flower">
+   <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+   <circle fill="#fa8fa6" r="4.7"/><path d="M0-8V8M-8-4L8 4M-8 4L8-4" stroke="#ef8ba4" stroke-width="1.2"/><circle fill="#ffe3a4" r="2.8"/>
+  </g>
+  <g id="spray">
+   <use href="#flower" fill="#f78faa" transform="translate(-8 10) scale(.97)"/>
+   <use href="#flower" fill="#ffccdb" transform="translate(11 15) rotate(30) scale(.81)"/>
+   <use href="#flower" fill="#ffe5eb" transform="translate(22 -8) rotate(24) scale(1.1)"/>
+   <use href="#flower" fill="#fff7f5" transform="translate(-2 -9) rotate(-21)"/>
+   <use href="#flower" fill="#ffccdb" transform="translate(-26 -2) rotate(10) scale(.81)"/>
+   <use href="#flower" fill="#fff1ee" transform="translate(-21 19) rotate(-6) scale(.63)"/>
+   <use href="#flower" fill="#fff" transform="translate(32 13) scale(.54)"/>
+  </g>
+  <g id="bough">
+   <path fill="url(#tree)" filter="url(#wet)" d="M-79 12q-20-23 6-33q6-21 31-19q13-21 38-14q20-13 35 8q22-3 31 16q29-4 28 22q14 24-18 28q-12 21-33 15Q0 57-18 37q-25 14-38-4q-29 4-23-21"/>
+   <use href="#spray" transform="translate(-53 -7) scale(.77)"/><use href="#spray" transform="translate(-22 -23) scale(.7)"/><use href="#spray" transform="translate(8 -31) scale(.84)"/>
+   <use href="#spray" transform="translate(37 -13) scale(.78)"/><use href="#spray" transform="translate(65 4) scale(.66)"/>
+   <use href="#spray" transform="translate(-14 11) scale(.82)"/><use href="#spray" transform="translate(28 21) scale(.54)"/>
+  </g>
+  <g id="window"><rect width="22" height="35" rx="2" fill="#305573"/><path fill="url(#glass)" d="M2 2h18v30H2z"/><path fill="#e0f4ed" opacity=".56" d="M2 22L16 2h4v6L2 31z"/><path d="M0 20h21" stroke="#345b72" stroke-width="2"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h720v440H0z"/>
+ <path fill="#fffefa" filter="url(#wet)" d="M171 129q82-8 117-31q29-3 35-18q46-22 83-4q43-9 65 10l53 5-62 9-68 4-105 29zM314 179q70-25 105-17q49-29 98-12l85 16z"/>
+ <g filter="url(#wet)">
+  <path fill="#a3c0d7" d="M0 282l226-50 44-27 17-1 56-47 11-1 46 41 36 13 57 32 47-23 40-27 140-2v134H0z"/>
+  <path fill="#fffafa" opacity=".85" d="M288 205l53-49 16 1 47 43-39-21 4 12-17-10-8 8-2-9z"/>
+  <path fill="#8fb1bc" d="M0 298q133-23 241-14q52-43 130-37q23-20 45-19q30 5 63-8q89-18 178 5l63 2v104H0z"/>
+  <path fill="#fdbdd1" d="M0 307q111-48 217-17q28-35 73-20q35-29 74-7q22-26 50-15q33-40 85-8q89 8 137 30v56H0z"/>
+ </g>
+ <path fill="#a7ca78" d="M0 304q180 13 310-21q120-18 410-10v91H0z"/>
+ <path fill="url(#water)" d="M0 324l720-16v132H0z"/>
+ <g fill="#fffef3" opacity=".84">
+  <path d="M32 356l102-13 75 3-61 7zM149 392l87-18 111-5-61 13zM198 438l166-30 45 3-68 7zM410 375l79-11 52 2-51 5zM17 407l90-14-19 9zM367 390l91-12-55 11z"/>
+  <path d="M248 358l33-5 34 1-54 6zM392 356l58-4-23 4zM158 408l81-12-54 11z"/>
+ </g>
+ <g stroke="#62768b" fill="none">
+  <path d="M315 147Q572 169 720 112M347 137Q527 153 720 97" stroke-width="2.3"/>
+  <path d="M437 284V122m-18 17h63M445 161l24-21" stroke-width="4"/>
+  <path d="M403 269v-93m-11 17h28" stroke-width="3" opacity=".52"/>
+ </g>
+ <use href="#bough" transform="translate(430 245) scale(.56)"/>
+ <use href="#bough" transform="translate(359 276) scale(.48)"/>
+ <path fill="#486779" d="M277 303l443-29v55l-443-5z"/>
+ <path fill="#acc0bc" d="M272 302l448-30v13l-448 28z"/>
+ <path fill="#f6e5d5" d="M277 302l443-30v6l-443 28z"/>
+ <path fill="#8f938d" d="M345 325l31-1-3 17-26 1zM548 323h62l-3 52-57 5z"/>
+ <path fill="#718694" d="M366 323h12v18h-12zM588 325h20v56h-20z"/>
+ <path fill="#637f93" opacity=".56" d="M278 331l442 2-14 13-90-2-77 10 23-9-116-5-52 1-98-5z"/>
+ <g transform="translate(477 184)">
+  <path fill="#345466" d="M6 90l245-36v39L94 112 4 117z"/>
+  <g fill="#223e51"><circle cx="23" cy="108" r="10"/><circle cx="80" cy="105" r="10"/><circle cx="129" cy="99" r="10"/><circle cx="192" cy="93" r="10"/></g>
+  <path stroke="#456478" fill="none" stroke-width="3" d="M88-17l31-22 31 17-29 17zM101-39h34M115-11v11"/>
+  <path fill="#4c707e" d="M-3 9q0-15 11-16l79-4 159-19v19L99 12z"/>
+  <path fill="#f7efd7" d="M-4 8q0-9 9-9l80-4q10 0 10 9v90l-99 5z"/>
+  <path fill="#c6d5c0" d="M95 3l152-22v96L95 95z"/>
+  <path fill="#256658" d="M95 53l152-20v52L95 103z"/>
+  <path fill="#339174" d="M-4 58l99-5v50l-99 5z"/>
+  <path fill="#f3b654" d="M-4 62l99-6 152-20v4L95 61l-99 6z"/>
+  <g transform="translate(2 13) skewY(-3)">
+   <use href="#window" transform="scale(1.12)"/><use href="#window" transform="translate(62) scale(1.12)"/>
+   <rect x="30" y="-6" width="27" height="93" rx="3" stroke="#3e726b" stroke-width="2" fill="none"/>
+   <use href="#window" transform="translate(33 1) scale(.95 1.1)"/>
+  </g>
+  <g transform="translate(101 9) skewY(-8)">
+   <use href="#window"/><use href="#window" x="27"/><use href="#window" x="54"/><use href="#window" x="81"/><use href="#window" x="108"/><use href="#window" x="135"/>
+   <path fill="none" stroke="#3a645e" stroke-width="2" d="M25-4h53v89H25zM51-4v88"/>
+  </g>
+  <path fill="#f5e8c8" d="M-4 99l99-6 153-18v3L95 97l-99 5z"/>
+  <g fill="#fff4c3" stroke="#48616d" stroke-width="3"><circle cx="16" cy="80" r="7"/><circle cx="78" cy="77" r="7"/></g>
+  <path fill="#536875" d="M33 103h28v9H33zM36 114h20v8H36z"/>
+ </g>
+ <path fill="url(#air)" d="M0 0h481v333L0 324z"/>
+ <path fill="#a1bc70" d="M720 275q-38-4-53 21q-56-10-78 25q-53-2-68 42q-66-5-83 47l-108 30h390z"/>
+ <path fill="#4c947f" d="M720 296q-68-6-85 33q-45 7-58 38q-78-5-99 42q-54-6-98 31h340z"/>
+ <path fill="#704f66" d="M696 356q9-97-8-183l-57-78-81-50 71 30-44-62 56 59 58 64-21-59-1-44 10 31 41 80v197z"/>
+ <path fill="#895569" d="M696 199l-54-82-43-6-35-24 44 16 26 1-29-45 52 49z"/>
+ <use href="#bough" transform="translate(695 80) scale(1.42)"/>
+ <use href="#bough" transform="translate(570 20) scale(1.22)"/>
+ <use href="#bough" transform="translate(614 77) scale(.78)"/>
+ <use href="#bough" transform="translate(700 10) scale(1.1)"/>
+ <use href="#bough" transform="translate(698 363) scale(1.36)"/>
+ <use href="#bough" transform="translate(575 418) scale(1.16)"/>
+ <use href="#spray" transform="translate(667 423) scale(1.7)"/>
+ <use href="#spray" transform="translate(462 429) scale(1.05)"/>
+ <use href="#bough" transform="translate(11 443) scale(1.07)"/>
+ <use href="#spray" transform="translate(92 431) scale(.75)"/>
+ <g fill="#ff9cb5">
+  <use href="#petal" transform="translate(438 78) rotate(53) scale(.73)"/><use href="#petal" transform="translate(459 110) rotate(110) scale(.49)"/><use href="#petal" transform="translate(517 111) rotate(36) scale(.77)"/>
+  <use href="#petal" transform="translate(399 194) rotate(-117) scale(.67)"/><use href="#petal" transform="translate(143 367) rotate(-85) scale(.67)"/><use href="#petal" transform="translate(310 413) rotate(70) scale(.87)"/><use href="#petal" transform="translate(398 370) rotate(-117) scale(.99)"/>
+ </g>
+ <g fill="#ffeced">
+  <use href="#petal" transform="translate(534 152) rotate(31) scale(.7)"/><use href="#petal" transform="translate(661 175) rotate(65) scale(.83)"/><use href="#petal" transform="translate(589 246) rotate(-135) scale(1.1)"/>
+  <use href="#petal" transform="translate(483 313) rotate(-85) scale(.77)"/><use href="#petal" transform="translate(224 391) rotate(115) scale(1.2)"/><use href="#petal" transform="translate(353 347) rotate(-63) scale(.67)"/>
+ </g>
+</svg>

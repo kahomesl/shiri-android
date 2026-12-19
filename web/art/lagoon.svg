@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6fd7ec"/><stop offset="50%" stop-color="#d6fdff"/><stop offset="100%" stop-color="#ffffcc"/></linearGradient>
+  <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1895b7"/><stop offset="50%" stop-color="#2bc7c9"/><stop offset="100%" stop-color="#92e4d7"/></linearGradient>
+  <linearGradient id="palm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#589a39"/><stop offset="100%" stop-color="#007767"/></linearGradient>
+  <g id="puff"><path d="M-100 0Q-92-14-70-14Q-53-28-34-20C-26-56 28-65 39-27Q64-31 75-10Q93-10 102 0Z" fill="#ffffff"/></g>
+  <g id="wings"><path d="M-15-5Q-6-5 0 2Q6-5 15-5" stroke="#25465f" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+  <g id="glint"><path d="M0-10 Q1-1 8 0 Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="#fff9d6"/></g>
+  <g id="frond"><path d="M0 0Q45-55 114 11Q94 1 84 1L76-7L78 1L63-3L52-15L55-5L43-8L32-17L36-8Q15-9 0 0Z" fill="url(#palm)"/><path d="M0 0Q42-42 114 11Q46-35 0 0Z" fill="#adde54"/></g>
+  <g id="tree"><path d="M-12 8C15-35 18-90 0-155L6-154Q47-59 9 11Z" fill="#8e5736"/><path d="M-12 8C15-35 18-90 0-155L6-154Q34-63-2 10Z" fill="#d59149"/><path d="M3-31L21-28M10-59L23-56M12-88L22-85M7-115L17-114" stroke="#724128" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/><use href="#frond" transform="translate(2 -151) rotate(2) scale(-1 1)"/><use href="#frond" transform="translate(2 -151) rotate(-54) scale(0.89 0.89)"/><use href="#frond" transform="translate(2 -151) rotate(42) scale(-0.88 0.88)"/><use href="#frond" transform="translate(2 -151) rotate(18) scale(1 1)"/><use href="#frond" transform="translate(2 -151) rotate(62) scale(0.78 0.78)"/><use href="#frond" transform="translate(2 -151) rotate(-48) scale(-0.71 0.71)"/><use href="#frond" transform="translate(2 -151) rotate(-10) scale(1 1)"/><circle cx="0" cy="-142" r="10" fill="#885326"/><circle cx="14" cy="-143" r="9" fill="#bf7835"/><circle cx="1" cy="-134" r="8" fill="#ac6628"/></g>
+  <linearGradient id="mist" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#dcf9f2" stop-opacity=".98"/><stop offset=".53" stop-color="#dcf9f2" stop-opacity=".86"/><stop offset="100%" stop-color="#dcf9f2" stop-opacity="0"/></linearGradient>
+ </defs>
+ <path d="M0 0H720V440H0Z" fill="url(#sky)"/>
+ <circle cx="621" cy="103" r="57" fill="#fff8bc"/>
+ <use href="#puff" transform="translate(678 139) rotate(0) scale(1.1)"/>
+ <use href="#puff" transform="translate(401 89) rotate(0) scale(0.56)" opacity="0.63"/>
+ <use href="#puff" transform="translate(335 232) rotate(0) scale(0.79)" opacity="0.49"/>
+ <use href="#wings" transform="translate(375 144) rotate(11) scale(0.71)"/>
+ <use href="#wings" transform="translate(414 122) rotate(-11) scale(0.62)"/>
+ <path d="M55 306L425 228L513 273L678 175L720 211V440H180Z" fill="#86d6c2"/>
+ <path d="M0 260H720V440H0Z" fill="url(#water)"/>
+ <ellipse cx="537" cy="318" rx="165" ry="26" fill="#aff8de"/>
+ <ellipse cx="534" cy="315" rx="153" ry="22" fill="#fffbea"/>
+ <ellipse cx="537" cy="304" rx="147" ry="23" fill="#f8c465"/>
+ <ellipse cx="537" cy="300" rx="126" ry="17" fill="#ffedab"/>
+ <path d="M420 290Q438 256 463 276Q487 241 526 272Q561 227 591 265Q635 251 648 287Q537 319 420 290Z" fill="#319e59"/>
+ <use href="#tree" transform="translate(489 285) rotate(-16) scale(0.78)"/>
+ <use href="#tree" transform="translate(563 286) rotate(14) scale(1.05)"/>
+ <g transform="translate(591 290) rotate(9)"><path d="M0-57V12" stroke="#8b6338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M-54-39Q-36-73 0-71Q39-71 55-39Z" fill="#ff5c42"/><path d="M-29-39Q-22-67 0-71Q-10-55-9-39ZM28-39Q18-63 0-71Q9-55 9-39Z" fill="#fff9e5"/></g>
+ <path d="M380 331L608 350L580 355ZM319 390L539 364L386 391ZM603 386L702 361L680 374Z M153 317L348 300L301 317ZM650 409L719 393L720 410Z" fill="#defaee"/>
+ <use href="#glint" transform="translate(437 368) rotate(0) scale(1)"/>
+ <use href="#glint" transform="translate(658 352) rotate(0) scale(0.86)"/>
+ <use href="#glint" transform="translate(593 393) rotate(0) scale(0.66)"/>
+ <use href="#glint" transform="translate(379 274) rotate(0) scale(0.66)"/>
+ <use href="#frond" transform="translate(719 443) rotate(28) scale(-1 1)"/>
+ <use href="#frond" transform="translate(719 443) rotate(7) scale(-0.94 0.94)"/>
+ <use href="#frond" transform="translate(719 443) rotate(67) scale(-1.28 1.28)"/>
+ <use href="#frond" transform="translate(719 443) rotate(43) scale(-1.3 1.3)"/>
+ <use href="#frond" transform="translate(719 443) rotate(17) scale(-1.19 1.19)"/>
+ <path d="M0 0H497V440H0Z" fill="url(#mist)"/>
+</svg>

@@ -1,15 +1,84 @@
-# 拾日 · Android
+# 拾日 Shiri · Android 倒数日与纪念日
 
-轻量的倒数日和纪念日应用。支持农历、节日、提醒、相册封面和桌面小组件。日子和照片保存在设备上。
+**[下载 APK · Download](https://github.com/kahomesl/shiri-android/releases/latest)**　·　[English](#english)　·　[构建 Build](#build)　·　[MIT](LICENSE)　·　[版本记录](https://github.com/kahomesl/shiri-android/releases)
 
-**[下载最新版本](https://github.com/kahomesl/shiri-android/releases/latest)** · [查看版本说明](https://github.com/kahomesl/shiri-android/releases)
+![拾日 Shiri 2.1.0 for Android，中文倒数日首页与英文日历、历史上的今天](docs/shiri.png)
 
-适用于 Android 8.0 及以上。打开发行页，下载文件名以 `.apk` 结尾的安装包。
+拾日是一款开源、无广告的 Android 倒数日应用。记下生日、纪念日、考试和旅行，或在一块 2×2 桌面小组件上同时看六个日子。日常功能离线可用，无需注册。
 
-## 更新
+**Shiri** is an open-source, ad-free Android countdown app for birthdays, anniversaries and reminders. See six dates on one 2×2 home screen widget. Works offline without an account.
 
-- 1.5.0 及更早版本请先在「设置」里导出备份，然后直接安装新版，选择系统的「更新」。请保留现有应用和数据。
-- 从 1.6.0 开始，打开「设置 → 检查更新」即可从此仓库获取新版。下载完成后由系统确认安装。
-- 如果系统提示签名不一致，请停止安装并检查来源。卸载或清除存储会删除本机记录。
+## 桌面上的六个日子
 
-本仓库仅用于发布 Android 安装包与版本说明。
+![Android 17 模拟器实拍，2×2 中文和英文六行倒数日清单，繁體中文歷史上的今天。Six-row countdown widgets and On This Day](docs/widgets.png)
+
+长按桌面空白处，打开「小组件」，搜索「拾日」并拖到桌面。在「设置 → 桌面小组件」里可以重新配置每一张卡。
+
+| 小组件 | 尺寸 | 用法 |
+| --- | --- | --- |
+| 单日卡 | 1×1、2×1、2×2、4×2 | 显示指定日子的天数，跟随插画或相册封面 |
+| 日子清单 | 2×2、4×2 | 自选日子与顺序，每屏 4、5 或 6 行，超出可滚动，点一行看详情 |
+| 历史上的今天 | 2×2、4×2 | 每日自动换新，宽幅支持滚动阅读 |
+
+新建 2×2 清单默认六行。选择「外观 → 逐行封面」，每行中间是各自的渐变小图，两侧留给标题和天数。可调背景、颜色、透明度和字号。玻璃质感由本地绘制的高光和半透明边缘实现，不读取手机壁纸。实际可用宽度取决于桌面网格。
+
+## 日历与提醒
+
+- **倒数与正数**　按自然日显示还剩多少天、今天或已经过去多少天。支持置顶、分类、搜索、归档和日期计算。
+- **生日与节日**　支持公历、农历、按周／月／年重复和提前提醒。首次使用提醒请允许通知，系统省电可能延后送达。
+- **封面与图标**　内置 89 张插画和 60 枚图标，也可以从系统相册选图。
+- **历史上的今天**　在日历里点选任意日期，按事件、诞辰或逝世浏览。简繁中文共用 13,953 条内容，英文另有 14,140 条，均覆盖 2 月 29 日。
+
+![拾日三语界面，逐行封面设置、English holiday calendars 与繁體中文日曆](docs/languages.png)
+
+「设置 → 语言」提供简体中文、繁體中文和 English。两种中文沿用原有节日。选择 English 时会弹出四个选项，之后也可在 **Settings → Holidays** 切换。
+
+| 节日方案 | Calendar | 规则 |
+| --- | --- | --- |
+| 保留中国节日 | Keep Chinese holidays | 24 个传统及常用节日，含农历和节气 |
+| 西方基督教 | Western Christian | 8 个节日，采用西方复活节算法 |
+| 东正教 | Eastern Orthodox | 8 个节日，采用儒略历传统和东正教逾越节算法 |
+| 伊斯兰教 | Islamic | 6 个节日，按伊斯兰民用历估算，可能与当地观月日期不同 |
+
+切换只改变内置日历和界面。个人标题、照片、提醒、已保存的节日和小组件手选顺序都会保留。节日用于纪念和提醒，放假安排以当地公告为准。
+
+## 安装、更新与备份
+
+1. 支持 Android 8.0 及以上，请保持 Android 系统 WebView 更新。在[最新正式版](https://github.com/kahomesl/shiri-android/releases/latest)下载 `.apk`，按系统提示安装。
+2. 已安装 1.6.0 或更新版本时，点「设置 → 检查更新」。手机能访问 GitHub 即可。下载后由 Android 确认安装。更早版本请先导出备份，再直接覆盖安装。遇到签名不一致时请停止安装，卸载或清除存储会删除本机记录。
+3. 日子与相册封面副本存放在手机上。应用仅在主动检查或下载更新时联网，无广告、无统计服务。更新时会核对下载摘要、包名、版本和签名。
+4. 换机前从「设置」导出备份。无照片时为 JSON，含照片时为 ZIP，均可直接导入。备份未加密，请妥善保存。桌面组件配置和组件单独选取的图片只保存在当前设备上。
+
+## English
+
+Shiri counts down to a date or shows how many days have passed. Pin a trip, set an annual lunar birthday reminder or keep a photo from an anniversary on your Android home screen.
+
+- **Install and update.** Download the APK from [GitHub Releases](https://github.com/kahomesl/shiri-android/releases/latest) on Android 8.0 or later. Keep Android System WebView up to date. From version 1.6.0 onward, use **Settings → Check for updates**. Update in place to keep your data. Stop if Android reports a signature mismatch.
+- **Widgets.** Long-press the home screen and find Shiri under Widgets. Choose a 1×1, 2×1, 2×2 or 4×2 single date, a 2×2 or 4×2 countdown list, or an On This Day card. Pick the order, individual covers, colors, opacity and text size. Lists fit four to six rows per screen and scroll for more.
+- **Languages and holidays.** Go to **设置 → 语言 → English**. Keep Chinese holidays or select Western Christian, Eastern Orthodox (Julian tradition) or Islamic holidays. Islamic dates use civil estimates and may differ from local moon sightings. Change the choice later under **Settings → Holidays**. Simplified and Traditional Chinese keep the original holiday calendar. Personal dates and hand-picked widgets survive the switch.
+- **Calendar.** Set weekly, monthly or annual reminders, including annual Chinese lunar dates. Browse 14,140 English historical entries offline, with separate filters for events, births and deaths. Power saving may delay alerts.
+- **Privacy.** Dates and photo copies stay on the device. Shiri contacts GitHub only when you check for or download an update. There are no ads, analytics or accounts. Export an unencrypted JSON or ZIP backup before changing phones. Widget settings and widget-only photos stay on the original device.
+
+## Build
+
+源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.1.0 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
+
+Use JDK 21, Node.js 20.9+ with npm, Bash, zip, OpenSSL and the Android SDK. Set `ANDROID_HOME` to the SDK location. The script looks for Platform 37.0 or 37 and Build Tools 37.0.0, with a fallback to 36 and 36.0.0. Override `ANDROID_JAR` or `BUILD_TOOLS` for other paths.
+
+```sh
+git clone https://github.com/kahomesl/shiri-android.git
+cd shiri-android
+npm ci
+npm test
+./build.sh
+```
+
+The APK is written to `releases/`. The first build creates a local signing key outside the repository in `~/.local/share/shiri-android`. To choose a different location, set `SHIRI_KEYS_DIR` to a new private directory. Back up your key securely. Self-signed builds cannot replace an official installation. Use a separate device or emulator for development.
+
+自编译版本使用自己的签名，请在独立测试环境安装。不要提交密钥、个人备份或相册文件。应用代码见 [android](android) 和 [web](web)，测试见 [tests](tests)。
+
+## License
+
+自有应用代码采用 [MIT](LICENSE)。第三方库保留原许可，历史文字改编版按 CC BY-SA 4.0 共享，第三方商标归各自权利人所有。详见[来源与许可](NOTICE.md)。
+
+Original app code is MIT licensed. Historical adaptations are CC BY-SA 4.0. See [credits and third-party terms](NOTICE.md) for data sources, library licenses and brand marks. Screenshots use fictional personal dates on an Android 17 emulator.
