@@ -74,9 +74,10 @@ final class HistoryWidget {
         String description = new HistoryWidget(card,w,h,style).draw(c,feed,today,false);
         RemoteViews views = new RemoteViews(c.getPackageName(),wide ? R.layout.widget_history_wide : R.layout.widget_history);
         if (wide) feed.bind(c,views,id,w,h);
-        views.setImageViewBitmap(R.id.widget_root,card);
-        views.setContentDescription(R.id.widget_root,description);
-        views.setOnClickPendingIntent(R.id.widget_root,DayReceiver.open(c,"history"));
+        int image = wide ? R.id.widget_art : android.R.id.background;
+        views.setImageViewBitmap(image,card);
+        views.setContentDescription(image,description);
+        views.setOnClickPendingIntent(image,DayReceiver.open(c,"history"));
         return views;
     }
 
@@ -170,6 +171,9 @@ final class HistoryWidget {
 
     private void feature(Context c, AppText strings, String date, JSONArray event) {
         float pad = Math.min(17*dp,Math.min(w,h)*.092f)-tight*dp;
+        // Keep the illustration, first title and last line inside all four arcs.
+        float radius = WidgetArt.cardRadius(c,Math.round(w/dp),Math.round(h/dp));
+        pad = Math.max(pad, (radius*.293f+1)*dp);
         float inside = w-2*pad;
         float icon = Math.min(49*dp,Math.min(inside*.36f,h*.275f));
         float header = Math.min(42*dp,h*.236f);

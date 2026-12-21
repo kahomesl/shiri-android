@@ -211,16 +211,41 @@ test('2×2 窄高网格按实宽限制字号，六字名称完整，特长标题
   }
 })
 
-test('四边留白让 7dp 的清单圆角避开 32dp 的桌面裁切，留有抗锯齿余量',()=>{
-  const {listInsets,fitTitle}=vm.runInNewContext(styleSource+'\n;({listInsets,fitTitle})',{})
-  for (const h of [100,110,120,134,144,168,190,196,212,320]){
-    const {top,side}=listInsets(h)
-    assert(Math.hypot(25-side,25-top)<=24)
-    for (const w of [110,120,134,145,166]){
-      const width=w-2*side
-      const column=width*1.85/3.53-7
-      const font=fitTitle(Math.min(width/12.6,(h-2*top)/6*.48),width,column,6)
-      assert(font*6<column)
+test('桌面裁切以唯一的最外层背景为准，预览和运行时都不能在内层声明边界',()=>{
+  for(const name of ['list','card','history','history_wide','preview_list','preview_six',
+      'day','mini','square','wide','history_preview','history_preview_wide']){
+    const xml=readFileSync(require.resolve('../android/res/layout/widget_'+name+'.xml'),'utf8')
+    const root=xml.slice(0,xml.indexOf('>'))
+    assert.equal(xml.match(/android:id="@android:id\/background"/g)?.length,1,name)
+    assert.match(root,/android:id="@android:id\/background"/,name)
+    assert.match(root,/android:clipToOutline="true"/,name)
+    assert.match(root,/android:background="@drawable\//,name)
+    assert.match(root,/android:layout_width="match_parent"/,name)
+    assert.match(root,/android:layout_height="match_parent"/,name)
+  }
+})
+
+test('清单整块内容在圆角内，滚动到半行与设备像素取整时也不会裁四角',()=>{
+  const {listInsets,fitTitle,widgetTextWidth}=vm.runInNewContext(styleSource+'\n;({listInsets,fitTitle,widgetTextWidth})',{})
+  for(const h of [100,110,120,134,144,148,158,168,190,196,212,320]){
+    for(const w of [110,120,126,134,145,166,314]){
+      const radius=Math.min(48,Math.floor(Math.min(w,h)/2))
+      const {top,side}=listInsets(h,radius)
+      for(const r of [24,28,32,40,radius]){
+        // The first visible pixel of a scrolled strip can be a square corner.
+        for(const density of [1,1.5,2,2.625,3,3.5,4]){
+          const dx=Math.max(0,r*density-Math.round(side*density))
+          const dy=Math.max(0,r*density-Math.round(top*density))
+          assert(Math.hypot(dx,dy)<r*density)
+        }
+      }
+      const width=w-2*side, textWidth=widgetTextWidth(width), column=textWidth*1.85/3.53-5.5
+      for(const lines of [4,5,6]){
+        const row=(h-2*top)/lines
+        const size=fitTitle(Math.min(width/12.6,row*.48),textWidth,column,6)
+        assert(size*6<column)
+        if(w>=126&&h>=144) assert(size>=6.25)
+      }
     }
   }
 })

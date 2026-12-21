@@ -167,7 +167,7 @@ const phrases={
   "农历支持每年重复，已取消原重复周期":["Lunar dates can repeat yearly. Previous repeat interval removed.","農曆支持每年重複，已取消原重複週期"],
   "请在安卓应用中设置通知":["Manage notifications in the Android app.","請在Android應用中設定通知"],
   "请在安卓应用中检查更新":["Check for updates in the Android app.","請在Android應用中檢查更新"],
-  "拾日 2.1.0":["Shiri 2.1.0","拾日 2.1.0"],
+  "拾日 2.1.1":["Shiri 2.1.1","拾日 2.1.1"],
   "日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。":["Works offline, without ads or accounts. Only manual updates connect to GitHub. Supports dates from 1901 through 2099.","日常使用無需聯網，無廣告，無賬號。僅在手動檢查或下載更新時連接 GitHub。支持 1901 至 2099 年的公曆日期。"],
   "按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。":["Counts calendar days. For shorter months, a recurring date falls on the last day. Lunar leap months use the regular month in years without that leap month.","按自然日計算，今天顯示“今天”。每月或每年重複時，遇到短月取月末。農曆閏月在沒有對應閏月的年份按同名普通月計算。"],
   "农历换算使用 lunar-javascript 1.7.9":["Lunar dates use lunar-javascript 1.7.9","農曆換算使用 lunar-javascript 1.7.9"],

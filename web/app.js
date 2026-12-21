@@ -453,7 +453,7 @@ function settings(){
       ${tile('upload',tr("导出备份"),data.events.length+(english()&&data.events.length===1?' date':` ${tr("个日子")}`),'export')}
       ${tile('download',tr("导入备份"),tr("合并记录"),'import')}</div>
       <p class="help">${tr("换机或卸载前请先导出备份。有相册封面时会导出 ZIP 文件，恢复时直接选取，无需解压。备份未加密，请妥善保管。")}</p>
-      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.1.0')}</div>
+      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.1.1')}</div>
       <p class="help">${tr("点「检查更新」从 GitHub 获取新版。更新前会校验安装包和签名，日子和照片保存在手机里。")}</p>`
 }
 async function poster(e){
@@ -562,7 +562,7 @@ document.addEventListener('click',ev=>{
     case 'cancelWidget':host.cancelWidget();break
     case 'saveWidget':saveWidget();break
     case 'updates':if(host)host.checkUpdates();else toast(tr("请在安卓应用中检查更新"));break
-    case 'info':textSheet(tr("拾日 2.1.0"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p>`);break
+    case 'info':textSheet(tr("拾日 2.1.1"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p>`);break
     case 'export':{
       const json=JSON.stringify(data)
       if(host)host.exportBackup(json)

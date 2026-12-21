@@ -126,6 +126,7 @@ public class DayWidget extends AppWidgetProvider {
                 int label = LABELS[java.util.Arrays.asList(TYPES).indexOf(item.getValue())];
                 result.put(new JSONObject().put("id", id).put("title", strings.text(label))
                         .put("width", bounds[0]).put("height", bounds[1])
+                        .put("outerRadius", WidgetArt.outerRadius(c,bounds[0],bounds[1]))
                         .put("style", WidgetStyle.raw(c, id)).put("kind", item.getValue().getSimpleName())
                         .put("configured", prefs(c).contains(String.valueOf(id)))
                         .put("multi", multiple(item.getValue())).put("picks", selection(c, id)));
@@ -313,7 +314,7 @@ public class DayWidget extends AppWidgetProvider {
         view.setTextViewText(R.id.widget_title, WidgetArt.legible(c,title,style.ink,style.alpha));
         view.setTextViewText(R.id.widget_count, WidgetArt.legible(c,count,style.digits,style.alpha));
         float density = c.getResources().getDisplayMetrics().density;
-        float pad = mini ? 4 : big ? Math.min(wide ? 21 : 15, h * .105f) : Math.min(12, w * .08f);
+        float pad = mini ? Math.min(8,w*.13f) : big ? Math.min(wide ? 21 : 16, h * .13f) : Math.min(15,w*.10f);
         int side = Math.round(pad * density);
         view.setViewPadding(R.id.widget_body, side, 0, side, big ? side : 0);
         float titleSize = mini ? Math.min(13, Math.max(10, h/5f)) : big ? Math.min(wide ? 20 : 17, h/7f) : 13;
@@ -324,11 +325,11 @@ public class DayWidget extends AppWidgetProvider {
         measure.setTypeface(Typeface.DEFAULT_BOLD);
         measure.setTextSize(100);
         float units = (measure.measureText(number) + measure.measureText(suffix)*.48f) * .0105f;
-        float space = Math.max(20, w - 2*pad);
+        float space = Math.max(20, w - 2*pad - WidgetArt.HOST_TRIM);
         // At large sizes keep the title, number and date within the available line box.
-        float scale = Math.min(style.scale, (h - (big ? pad : 0)) / ((titleSize + size + dateSize)*1.29f));
+        float scale = Math.min(style.scale, (h - (big ? pad : 0) - Math.min(h*.2f,WidgetArt.HOST_TRIM)) / ((titleSize + size + dateSize)*1.29f));
         float fitTitle = space / Math.max(1,measure.measureText(title)*.0105f);
-        view.setTextViewTextSize(R.id.widget_title, DP, Math.min(titleSize * scale,Math.max(mini ? 9 : 11,fitTitle)));
+        view.setTextViewTextSize(R.id.widget_title, DP, Math.min(titleSize * scale,Math.max(mini ? 8 : 10,fitTitle)));
         view.setTextViewTextSize(R.id.widget_count, DP, Math.min(size * scale, (big && !wide && style.mode.equals("cover") ? w*.64f : space)/units));
         view.setViewVisibility(R.id.widget_date, big ? View.VISIBLE : View.GONE);
         if (big) {
@@ -338,8 +339,8 @@ public class DayWidget extends AppWidgetProvider {
             view.setTextViewTextSize(R.id.widget_date, DP, Math.min(dateSize * scale,
                     space / Math.max(1,measure.measureText(date)*.0105f)));
         }
-        view.setOnClickPendingIntent(R.id.widget_root, e == null ? configure(c, id) : DayReceiver.open(c, e.event.id));
-        view.setContentDescription(R.id.widget_root, e == null ? strings.text(R.string.choose_day) : e.description(strings));
+        view.setOnClickPendingIntent(android.R.id.background, e == null ? configure(c, id) : DayReceiver.open(c, e.event.id));
+        view.setContentDescription(android.R.id.background, e == null ? strings.text(R.string.choose_day) : e.description(strings));
         return view;
     }
 }

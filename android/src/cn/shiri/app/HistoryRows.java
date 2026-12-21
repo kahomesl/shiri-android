@@ -34,8 +34,8 @@ public final class HistoryRows extends RemoteViewsService {
             ink = style.historyColor("ink",style.ink);
             digits = style.historyColor("digits",style.digits);
             alpha = style.alpha;
-            pad = Math.min(21,w*.055f);
-            top = Math.min(15,h*.072f);
+            top = Math.min(16,h*.09f);
+            pad = Math.max(Math.min(21,w*.055f),WidgetArt.safeSide((int)Math.ceil(WidgetArt.cardRadius(c,w,h)),(int)top));
             header = Math.min(h*.19f,34);
             font = Math.min(14,Math.min(w/24f,h/12f))*style.scale;
             year = Math.min((w-2*pad)/13.5f, 16*style.scale);

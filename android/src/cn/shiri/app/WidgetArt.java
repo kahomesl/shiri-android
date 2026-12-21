@@ -20,10 +20,32 @@ import java.io.IOException;
 import java.io.InputStream;
 
 final class WidgetArt {
+    // Reserve room for launchers with a larger outer mask. 48dp is a test
+    // envelope, not a claim about any specific version of Samsung One UI.
+    static int outerRadius(Context c, int w, int h) {
+        float system = c.getResources().getDimension(R.dimen.widget_outline_radius)
+                / c.getResources().getDisplayMetrics().density;
+        return Math.min(Math.min(w,h) / 2, Math.max(48, (int)Math.ceil(system)));
+    }
+
+    // Hosts can inset the widget by another 8dp per edge after a package
+    // update. FIT_XY then scales down the bitmap but not the launcher mask.
+    static final int HOST_TRIM = 16;
+    static float cardRadius(Context c, int w, int h) {
+        int edge = Math.min(w,h);
+        return Math.min(edge*.5f, outerRadius(c,w,h)*edge/(float)Math.max(1,edge-HOST_TRIM));
+    }
+
+    static int safeSide(int radius, int top) {
+        int dy = Math.max(0, radius - top);
+        int span = Math.max(0, (radius - 1) * (radius - 1) - dy * dy);
+        return Math.max(3, (int)Math.ceil(radius - Math.sqrt(span)));
+    }
+
     // RemoteViews cannot sample a launcher's wallpaper. Paint the curved reflections
     // once, in the existing background bitmap. The host still draws all text above it.
     // Coordinates here are dp, even when a strip was rasterized at a capped resolution.
-    static void glass(Canvas canvas, float w, float h, float radius, int alpha) {
+    private static void glass(Canvas canvas, float w, float h, float radius, int alpha, float inset) {
         canvas.save();
         canvas.scale(canvas.getWidth()/w, canvas.getHeight()/h);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -41,26 +63,26 @@ final class WidgetArt {
 
         // Clear the outside with antialiasing instead of clipPath's hard stair steps.
         Path corners = new Path();
-        corners.addRoundRect(0,0,w,h,radius,radius,Path.Direction.CW);
+        corners.addRoundRect(inset,inset,w-inset,h-inset,radius-inset,radius-inset,Path.Direction.CW);
         corners.setFillType(Path.FillType.INVERSE_WINDING);
         p.setShader(null);
         p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
         canvas.drawPath(corners,p);
         p.setXfermode(null);
-        float stroke = Math.min(.9f, h*.05f), r = radius-stroke*.5f;
+        float stroke = Math.min(.9f, h*.05f), rim = inset + stroke*.5f, r = radius-rim;
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(stroke);
         // Opposing highlights give the rim a curved rather than uniformly outlined edge.
         p.setShader(new LinearGradient(0,0,w,h,
                 new int[]{0xe6ffffff,0x42ffffff,0x244776ae,0x54c5f2ff,0xe0ffffff},
                 new float[]{0,.25f,.55f,.81f,1},Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(stroke/2,stroke/2,w-stroke/2,h-stroke/2,r,r,p);
+        canvas.drawRoundRect(rim,rim,w-rim,h-rim,r,r,p);
         canvas.restore();
         if (alpha < 255) canvas.drawColor(alpha << 24,PorterDuff.Mode.DST_IN);
     }
 
     static void stripGlass(Canvas canvas, float w, float h, int alpha) {
-        glass(canvas,w,h,Math.min(14,h*.48f),alpha);
+        glass(canvas,w,h,Math.min(14,h*.48f),alpha,0);
     }
 
     static CharSequence legible(Context c, CharSequence text, int foreground, int alpha) {
@@ -140,7 +162,9 @@ final class WidgetArt {
         if (style.alpha == 0) return result;
         Canvas canvas = new Canvas(result);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        float radius = Math.min(mini ? 18 : 24, Math.min(w,h)*.35f);
+        // A shared list image already sits inside the safe viewport.
+        boolean list = style.lines > 0;
+        float radius = list ? Math.min(16,Math.min(w,h)*.35f) : cardRadius(c,w,h);
         canvas.drawColor(style.base);
         if (style.mode.equals("gradient")) {
             paint.setShader(new LinearGradient(0, 0, width, height, style.base, style.accent, Shader.TileMode.CLAMP));
@@ -152,7 +176,7 @@ final class WidgetArt {
                 image.recycle();
             }
         }
-        glass(canvas,w,h,radius,style.alpha);
+        glass(canvas,w,h,radius,style.alpha,list ? 0 : 1);
         return result;
     }
 

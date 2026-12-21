@@ -1,15 +1,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:background="@drawable/widget_outline" android:clipToOutline="true" android:paddingHorizontal="15dp" android:paddingVertical="15dp"
     android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:baselineAligned="false" android:paddingVertical="1dp" android:orientation="horizontal">
         <TextView android:layout_width="0dp" android:layout_weight="1.85" android:layout_height="match_parent"
             android:gravity="center_vertical" android:paddingStart="7dp" android:paddingEnd="3dp"
             android:background="@drawable/widget_left" android:maxLines="1" android:ellipsize="end"
-            android:textStyle="bold" android:textSize="13dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="9dp" android:includeFontPadding="false"
             android:textColor="#151D28" android:text="@string/sample_weekend"/>
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:gravity="center" android:background="@drawable/widget_right" android:maxLines="1"
-            android:textStyle="bold" android:textSize="14dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="10dp" android:includeFontPadding="false"
             android:textColor="#FFFFFF" android:text="1"/>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
@@ -17,11 +18,11 @@
         <TextView android:layout_width="0dp" android:layout_weight="1.85" android:layout_height="match_parent"
             android:gravity="center_vertical" android:paddingStart="7dp" android:paddingEnd="3dp"
             android:background="@drawable/widget_left" android:maxLines="1" android:ellipsize="end"
-            android:textStyle="bold" android:textSize="13dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="9dp" android:includeFontPadding="false"
             android:textColor="#151D28" android:text="@string/sample_payday"/>
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:gravity="center" android:background="@drawable/widget_right" android:maxLines="1"
-            android:textStyle="bold" android:textSize="14dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="10dp" android:includeFontPadding="false"
             android:textColor="#FFFFFF" android:text="5"/>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
@@ -29,11 +30,11 @@
         <TextView android:layout_width="0dp" android:layout_weight="1.85" android:layout_height="match_parent"
             android:gravity="center_vertical" android:paddingStart="7dp" android:paddingEnd="3dp"
             android:background="@drawable/widget_left" android:maxLines="1" android:ellipsize="end"
-            android:textStyle="bold" android:textSize="13dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="9dp" android:includeFontPadding="false"
             android:textColor="#151D28" android:text="@string/sample_birthday"/>
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:gravity="center" android:background="@drawable/widget_right" android:maxLines="1"
-            android:textStyle="bold" android:textSize="14dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="10dp" android:includeFontPadding="false"
             android:textColor="#FFFFFF" android:text="12"/>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
@@ -41,11 +42,11 @@
         <TextView android:layout_width="0dp" android:layout_weight="1.85" android:layout_height="match_parent"
             android:gravity="center_vertical" android:paddingStart="7dp" android:paddingEnd="3dp"
             android:background="@drawable/widget_left" android:maxLines="1" android:ellipsize="end"
-            android:textStyle="bold" android:textSize="13dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="9dp" android:includeFontPadding="false"
             android:textColor="#151D28" android:text="@string/sample_trip"/>
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:gravity="center" android:background="@drawable/widget_right" android:maxLines="1"
-            android:textStyle="bold" android:textSize="14dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="10dp" android:includeFontPadding="false"
             android:textColor="#FFFFFF" android:text="18"/>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
@@ -53,11 +54,11 @@
         <TextView android:layout_width="0dp" android:layout_weight="1.85" android:layout_height="match_parent"
             android:gravity="center_vertical" android:paddingStart="7dp" android:paddingEnd="3dp"
             android:background="@drawable/widget_left" android:maxLines="1" android:ellipsize="end"
-            android:textStyle="bold" android:textSize="13dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="9dp" android:includeFontPadding="false"
             android:textColor="#151D28" android:text="@string/sample_anniversary"/>
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:gravity="center" android:background="@drawable/widget_right" android:maxLines="1"
-            android:textStyle="bold" android:textSize="14dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="10dp" android:includeFontPadding="false"
             android:textColor="#FFFFFF" android:text="42"/>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
@@ -65,11 +66,11 @@
         <TextView android:layout_width="0dp" android:layout_weight="1.85" android:layout_height="match_parent"
             android:gravity="center_vertical" android:paddingStart="7dp" android:paddingEnd="3dp"
             android:background="@drawable/widget_left" android:maxLines="1" android:ellipsize="end"
-            android:textStyle="bold" android:textSize="13dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="9dp" android:includeFontPadding="false"
             android:textColor="#151D28" android:text="@string/sample_moon"/>
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:gravity="center" android:background="@drawable/widget_right" android:maxLines="1"
-            android:textStyle="bold" android:textSize="14dp" android:includeFontPadding="false"
+            android:textStyle="bold" android:textSize="10dp" android:includeFontPadding="false"
             android:textColor="#FFFFFF" android:text="93"/>
     </LinearLayout>
 </LinearLayout>

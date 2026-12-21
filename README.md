@@ -20,7 +20,7 @@
 | 日子清单 | 2×2、4×2 | 自选日子与顺序，每屏 4、5 或 6 行，超出可滚动，点一行看详情 |
 | 历史上的今天 | 2×2、4×2 | 每日自动换新，宽幅支持滚动阅读 |
 
-新建 2×2 清单默认六行。选择「外观 → 逐行封面」，每行中间是各自的渐变小图，两侧留给标题和天数。可调背景、颜色、透明度和字号。玻璃质感由本地绘制的高光和半透明边缘实现，不读取手机壁纸。实际可用宽度取决于桌面网格。
+新建 2×2 清单默认六行。选择「外观 → 逐行封面」，每行中间是各自的渐变小图，两侧留给标题和天数。可调背景、颜色、透明度和字号。玻璃质感由本地绘制的高光和半透明边缘实现，不读取手机壁纸。实际可用宽度取决于桌面网格。2.1.1 调整了圆角桌面上的四边留白，避免首尾两行的标题和天数被切掉。
 
 ## 日历与提醒
 
@@ -54,14 +54,14 @@
 Shiri counts down to a date or shows how many days have passed. Pin a trip, set an annual lunar birthday reminder or keep a photo from an anniversary on your Android home screen.
 
 - **Install and update.** Download the APK from [GitHub Releases](https://github.com/kahomesl/shiri-android/releases/latest) on Android 8.0 or later. Keep Android System WebView up to date. From version 1.6.0 onward, use **Settings → Check for updates**. Update in place to keep your data. Stop if Android reports a signature mismatch.
-- **Widgets.** Long-press the home screen and find Shiri under Widgets. Choose a 1×1, 2×1, 2×2 or 4×2 single date, a 2×2 or 4×2 countdown list, or an On This Day card. Pick the order, individual covers, colors, opacity and text size. Lists fit four to six rows per screen and scroll for more.
+- **Widgets.** Long-press the home screen and find Shiri under Widgets. Choose a 1×1, 2×1, 2×2 or 4×2 single date, a 2×2 or 4×2 countdown list, or an On This Day card. Pick the order, individual covers, colors, opacity and text size. Lists fit four to six rows per screen and scroll for more. Version 2.1.1 keeps the first and last rows inside rounded launcher boundaries.
 - **Languages and holidays.** Go to **设置 → 语言 → English**. Keep Chinese holidays or select Western Christian, Eastern Orthodox (Julian tradition) or Islamic holidays. Islamic dates use civil estimates and may differ from local moon sightings. Change the choice later under **Settings → Holidays**. Simplified and Traditional Chinese keep the original holiday calendar. Personal dates and hand-picked widgets survive the switch.
 - **Calendar.** Set weekly, monthly or annual reminders, including annual Chinese lunar dates. Browse 14,140 English historical entries offline, with separate filters for events, births and deaths. Power saving may delay alerts.
 - **Privacy.** Dates and photo copies stay on the device. Shiri contacts GitHub only when you check for or download an update. There are no ads, analytics or accounts. Export an unencrypted JSON or ZIP backup before changing phones. Widget settings and widget-only photos stay on the original device.
 
 ## Build
 
-源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.1.0 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
+源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.1.1 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
 
 Use JDK 21, Node.js 20.9+ with npm, Bash, zip, OpenSSL and the Android SDK. Set `ANDROID_HOME` to the SDK location. The script looks for Platform 37.0 or 37 and Build Tools 37.0.0, with a fallback to 36 and 36.0.0. Override `ANDROID_JAR` or `BUILD_TOOLS` for other paths.
 

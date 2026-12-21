@@ -30,13 +30,18 @@ public final class WidgetRows extends RemoteViewsService {
         RemoteViews list = new RemoteViews(c.getPackageName(), R.layout.widget_list);
         WidgetStyle style = WidgetStyle.read(c, id, true);
         boolean image = "image".equals(style.mode);
-        // Keep each 7dp strip inside a 32dp host mask, with a spare dp for antialiasing.
-        // Short hosts trade some width for height. Keep scrolling inside this same frame.
-        int top = Math.min(16, Math.round(h * .10f));
-        int side = Math.max(3, (int) Math.ceil(25 - Math.sqrt(Math.max(0, 24*24 - (25-top)*(25-top)))));
+        // A scrolling row can meet the mask halfway through its height, so
+        // protect the entire viewport rectangle, not just the rounded row tips.
+        int radius = WidgetArt.outerRadius(c,w,h);
+        int top = Math.min(22, Math.round(h * .14f));
+        int side = WidgetArt.safeSide(radius,top);
         float density = c.getResources().getDisplayMetrics().density;
         int x = Math.round(side * density), y = Math.round(top * density);
-        list.setViewPadding(R.id.widget_list_frame, x, y, x, y);
+        // Leave the list/slots themselves full-size. Otherwise a launcher that
+        // skips the transparent frame can apply its mask *inside* our padding.
+        list.setViewPadding(R.id.widget_slots, x, y, x, y);
+        list.setViewPadding(R.id.widget_rows, x, y, x, y);
+        list.setViewPadding(R.id.widget_list_bg, x, y, x, y);
         w = Math.max(24, w - 2 * side);
         h = Math.max(12, h - 2 * top);
         // A single stationary cover sits behind the scrolling collection.
@@ -101,7 +106,7 @@ public final class WidgetRows extends RemoteViewsService {
         final AppText strings;
         final int width, gap, height, inset, titlePad, titleEnd, countEnd, remainder;
         final float font, maxFont;
-        final float titleWidth;
+        final float textWidth, titleWidth;
         final Paint measure = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         final Bitmap background;
         final LruCache<String, Bitmap> covers;
@@ -114,10 +119,11 @@ public final class WidgetRows extends RemoteViewsService {
             covers = style.mode.equals("rowCover") ? new LruCache<>(10) : null;
             width = image ? w - 16 : w;
             inset = image ? Math.round(8 * density) : 0;
-            titlePad = image ? 0 : Math.round((covers != null ? 6 : 7) * density);
+            titlePad = image ? 0 : Math.round((covers != null ? 4.5f : 7) * density);
             titleEnd = Math.round((covers != null ? 1 : 3) * density);
             countEnd = covers == null ? 0 : Math.round(2 * density);
-            titleWidth = width * 1.85f / (covers == null ? 2.85f : 3.53f) - (titlePad + titleEnd) / density;
+            textWidth = Math.max(width * .8f,width-WidgetArt.HOST_TRIM);
+            titleWidth = textWidth * 1.85f / (covers == null ? 2.85f : 3.53f) - (titlePad + titleEnd) / density;
             measure.setTypeface(Typeface.DEFAULT_BOLD);
             measure.setTextLocale(strings.locale);
             measure.setTextSize(100);
@@ -197,7 +203,7 @@ public final class WidgetRows extends RemoteViewsService {
                 title = entry.event.compactTitle;
             float em = Math.max(1, measure.measureText(title) / 100f);
             float fit = (titleWidth - 1) / (em * 1.04f);
-            float floor = Math.min(9, width * .067f);
+            float floor = Math.min(9, textWidth * .067f);
             row.setTextViewTextSize(R.id.widget_title, dp, Math.min(font, Math.max(floor, fit)));
             CharSequence label = count;
             if (covers != null && entry.days < 0) {
@@ -205,7 +211,7 @@ public final class WidgetRows extends RemoteViewsService {
                 past.setSpan(new RelativeSizeSpan(.78f), number.length(), count.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 label = past;
             }
-            float digitsWidth = (covers == null ? width * .35f : width / 3.53f) - 5;
+            float digitsWidth = (covers == null ? textWidth * .35f : textWidth / 3.53f) - 3;
             float digitSize = Math.min(maxFont, Math.min(font + style.scale, digitsWidth / units));
             row.setTextViewTextSize(R.id.widget_count, dp, digitSize);
             row.setTextViewText(R.id.widget_title, WidgetArt.legible(c,title,colors.ink,colors.alpha));

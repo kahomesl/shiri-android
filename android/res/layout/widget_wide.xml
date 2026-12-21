@@ -1,5 +1,5 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_background" android:clipToOutline="true">
     <ImageView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_gravity="bottom" android:adjustViewBounds="true" android:scaleType="centerCrop" android:src="@drawable/widget_bay" android:importantForAccessibility="no"/>

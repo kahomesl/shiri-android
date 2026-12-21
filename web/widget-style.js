@@ -179,20 +179,24 @@ function coverStrip(e,n,s,w,h,font,maxFont,scale,gap,normal=font,pen){
   const src=host&&!photo?'widgets/art/'+e.scene+'.webp':coverSrc(e)
   const fade=`linear-gradient(90deg,${base} 52.4%,${base}00 56.5%,${base}00 67.5%,${base} 71.6%)`
   const {units,label}=widgetCount(n,'rowCover',pen)
-  const size=Math.min(maxFont,normal+scale,(w/3.53-5)/units)
+  const size=Math.min(maxFont,normal+scale,(widgetTextWidth(w)/3.53-3)/units)
   return `<div class="sampleStrip perDay" style="height:${h}px;top:${gap}px;margin-bottom:${2*gap}px;font-size:${font}px;color:${ink};--digits:${digits};--halo:${widgetHalo(ink,s.transparency)};--digit-halo:${widgetHalo(digits,s.transparency)}">
     <i style="background:${base}"><img alt="" src="${src}" style="left:${left}px;top:${(h-height)/2}px;width:${width}px;height:${height}px"><i style="background:${fade}"></i></i>
     <b>${esc(e.title)}</b><b style="font-size:${size}px">${label}</b></div>`
 }
 
+// Hosts may keep 8dp of padding on each side after a package update.
+const hostTrim=16
+const widgetTextWidth=w=>Math.max(w*.8,w-hostTrim)
 function fitTitle(normal,width,column,em){
   return Math.min(normal,Math.max(Math.min(9,width*.067),(column-1)/(1.04*Math.max(1,em))))
 }
 
-// Same clearance as WidgetRows, including the horizontal inset on narrow launchers.
-function listInsets(height){
-  const top=Math.min(16,Math.round(height*.10))
-  const side=Math.max(3,Math.ceil(25-Math.sqrt(Math.max(0,24*24-(25-top)**2))))
+// Use the outer mask and the full viewport, including partially scrolled rows.
+function listInsets(height,radius=48){
+  const top=Math.min(22,Math.round(height*.14))
+  const dy=Math.max(0,radius-top)
+  const side=Math.max(3,Math.ceil(radius-Math.sqrt(Math.max(0,(radius-1)**2-dy**2))))
   return {top,side}
 }
 
@@ -238,7 +242,10 @@ function drawWidgetPreview(){
   const sized=widget.multi||widget.history
   const outerW=widget.width||(widget.kind.endsWith('Wide')?316:sized?134:widget.kind==='Mini'?75:166)
   const outerH=widget.height||(sized||['Square','Wide'].includes(widget.kind)?144:72)
-  const {top,side}=widget.multi?listInsets(outerH):{top:0,side:0}
+  const radius=widget.outerRadius??Math.min(48,Math.floor(Math.min(outerW,outerH)/2))
+  const edge=Math.min(outerW,outerH)
+  const cardRadius=Math.min(edge/2,radius*edge/Math.max(1,edge-hostTrim))
+  const {top,side}=widget.multi?listInsets(outerH,radius):{top:0,side:0}
   const w=Math.max(24,outerW-2*side),h=Math.max(12,outerH-2*top)
   const mini=widget.kind==='Mini'||w<98
   const big=!mini&&h>=88&&(widget.kind!=='DayWidget'||w>=212)
@@ -246,7 +253,7 @@ function drawWidgetPreview(){
   const zoom=Math.min(1,avail/outerW,204/outerH)
   sample.parentElement.style.height=(outerH*zoom+32)+'px'
   widget.ink=ink
-  sample.style.cssText=`width:${w}px;height:${h}px;position:absolute;transform:scale(${zoom});color:${ink};--digits:${digits};--opacity:${1-(s.transparency??0)/100};--radius:${Math.min(mini?18:24,Math.min(w,h)*.35)}px;--halo:${widgetHalo(ink,s.transparency)};--digit-halo:${widgetHalo(digits,s.transparency)}`
+  sample.style.cssText=`width:${w}px;height:${h}px;position:absolute;transform:scale(${zoom});color:${ink};--digits:${digits};--opacity:${1-(s.transparency??0)/100};--radius:${widget.multi?Math.min(16,Math.min(w,h)*.35):cardRadius}px;--halo:${widgetHalo(ink,s.transparency)};--digit-halo:${widgetHalo(digits,s.transparency)}`
   if(widget.history)return drawHistoryPreview(sample,mode,colors)
   const pen=document.createElement('canvas').getContext('2d')
   pen.font='bold 100px sans-serif'
@@ -259,18 +266,19 @@ function drawWidgetPreview(){
     const gap=Math.min(4,rowHeight*(lines===4 ? .078 : .06))
     const maxFont=(rowHeight-2*gap)/1.32
     const normal=Math.min(maxFont,Math.min(16,w/12.6,rowHeight*.48)*scale)
-    const titleWidth=mode==='rowCover'?w*1.85/3.53-7:inside*1.85/2.85-(image?3:10)
+    const textWidth=widgetTextWidth(inside)
+    const titleWidth=mode==='rowCover'?textWidth*1.85/3.53-5.5:textWidth*1.85/2.85-(image?3:10)
     const src=!s.scene||s.scene==='first'?e:s
     const back=image?`<i class="sampleImage" style="background:${imageBackground(src,base)}"></i>`:''
     if(image)bg='transparent'
     sample.innerHTML=back+rows.slice(0,lines).map(({e,n})=>{
       const em=pen.measureText(e.title).width/100
       if(e.festival&&e.shortEn&&english()&&em*Math.min(9,normal)*1.04>titleWidth-1)e={...e,title:e.shortEn}
-      const font=fitTitle(normal,inside,titleWidth,pen.measureText(e.title).width/100)
+      const font=fitTitle(normal,textWidth,titleWidth,pen.measureText(e.title).width/100)
       if(mode==='rowCover')return coverStrip(e,n,s,w,rowHeight-2*gap,font,maxFont,scale,gap,normal,pen)
       const {units,label}=widgetCount(n,'list',pen)
       return `<div class="sampleStrip${image?' onImage':''}" style="height:${rowHeight-2*gap}px;top:${gap}px;margin-bottom:${2*gap}px;font-size:${font}px">
-        <i style="background:${bg}"></i><b>${esc(e.title)}</b><b style="font-size:${Math.min(maxFont,normal+scale,(inside*.35-5)/units)}px">${label}</b></div>`
+        <i style="background:${bg}"></i><b>${esc(e.title)}</b><b style="font-size:${Math.min(maxFont,normal+scale,(textWidth*.35-3)/units)}px">${label}</b></div>`
     }).join('')
     return
   }
@@ -280,14 +288,14 @@ function drawWidgetPreview(){
       '90deg,'+base+(fade?(w<h*1.4?' 20%':' 2.86%'):(e.scene==='photo'?'be':'80')+' 10%')+','+base+'00 '+(fade?(w<h*1.4?'91.43%':'71.43%'):'86%')
     bg=`linear-gradient(${shade}),url('${coverSrc(e)}') ${e.scene==='photo'?'center':'85% center'}/cover no-repeat`
   }
-  const pad=mini?4:big?Math.min(wide?21:15,h*.105):Math.min(12,w*.08)
+  const pad=mini?Math.min(8,w*.13):big?Math.min(wide?21:16,h*.13):Math.min(15,w*.10)
   const title=mini?Math.min(13,Math.max(10,h/5)):big?Math.min(wide?20:17,h/7):13
   const size=big?Math.min(wide?42:36,h*.265):Math.min(mini?27:22,h*.45)
   const small=big?Math.min(wide?13:12,h*.095):0
-  const fit=Math.min(scale,(h-(big?pad:0))/((title+size+small)*1.29))
+  const fit=Math.min(scale,(h-(big?pad:0)-Math.min(h*.2,hostTrim))/((title+size+small)*1.29))
   const {units,label}=widgetCount(n,mini?'mini':'single',pen)
-  const space=Math.max(20,w-2*pad)
-  const titleFit=Math.max(mini?9:11,space/Math.max(1,pen.measureText(e.title).width*.0105))
+  const space=Math.max(20,w-2*pad-hostTrim)
+  const titleFit=Math.max(mini?8:10,space/Math.max(1,pen.measureText(e.title).width*.0105))
   pen.font='100px sans-serif'
   const dateText=data.language==='en'?pretty(date):date.replaceAll('-','.')
   sample.innerHTML=`<div class="sampleSingle" style="padding:0 ${pad}px ${big?pad:0}px;text-align:${mini?'center':'left'}">

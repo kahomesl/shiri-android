@@ -442,7 +442,7 @@ textarea{border-top:1px solid var(--line);padding:14px 0;width:100%;resize:none}
 .cropList.HistorySmall:after,.cropList.HistoryWide:after{inset:var(--history-inset);box-shadow:0 0 0 100vw #0a162a90}
 .sampleStrip.perDay{justify-content:space-between}
 .sampleStrip.perDay img{position:absolute}
-.sampleStrip.perDay b:first-of-type{width:52.41%;padding:0 1px 0 6px}
+.sampleStrip.perDay b:first-of-type{width:52.41%;padding:0 1px 0 4.5px}
 .sampleStrip.perDay b:last-child{flex:0 0 28.33%;padding-right:2px}
 .sampleStrip.perDay span{font-size:.78em}
 
