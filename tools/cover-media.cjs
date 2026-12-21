@@ -1,0 +1,86 @@
+'use strict'
+
+// Keep the focal point inside the narrow crop used by the six-row list.
+const snow='#ffffff', dusk='#15223f', gold='#ffcb58'
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const box=(x,y,w,h,r,c,o=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" opacity="${o}"/>`
+const disk=(x,y,r,c,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`
+const fill=(d,c,o=1)=>`<path d="${d}" fill="${c}" opacity="${o}"/>`
+const line=(d,c,w,o=1)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="${o}"/>`
+const tilt=(v,s,x=550,y=216)=>`<g transform="rotate(${v} ${x} ${y})">${s}</g>`
+const glint=(x,y,r,c=snow)=>`<path transform="translate(${x} ${y}) scale(${r/20})" d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="${c}"/>`
+const ring=(x,y,r,c,w,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`
+const gleam='url(#mediaPearl)', shade='url(#mediaTint)'
+const art=(left,right,a,paint)=>[left,right,a,(badge,accent,ink)=>
+  `<defs><linearGradient id="mediaPearl" x2=".28" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity=".55"/></linearGradient>
+  <linearGradient id="mediaTint" x2=".25" y2="1"><stop stop-color="${accent}"/><stop offset="1" stop-color="${right}"/></linearGradient></defs>`+
+  `<ellipse cx="560" cy="218" rx="156" ry="157" fill="${accent}" opacity=".09"/>`+
+  paint(badge,accent,ink)+glint(420,94,16)+glint(683,334,17)+disk(398,118,4,accent)+disk(670,365,4,accent)]
+const feet=line('M458 306l-9 29M640 308l11 27',dusk,14)
+const music=(x,y,t,c)=>tilt(t,`<g transform="translate(${x} ${y})">`+fill('M0 0V-46l42-8v44h-7v-28l-28 6V0Z',c)+disk(-4,0,11,c)+disk(31,-9,11,c)+'</g>',x,y)
+const bars=(a,x=392,y=213)=>repeat(23,i=>{
+  const h=[46,79,147,111,58,216,153,92,167,126,271,146,198,92,174,88,205,123,80,174,129,65,30][i]
+  return box(x+i*14,y-h/2,8,h,4,i%3?a:snow,.65)
+})
+const strip=(a,angle)=>tilt(angle,box(364,116,418,202,12,a)+[126,296].map(y=>repeat(16,i=>box(374+25*i,y,14,12,3,snow,.7))).join('')+repeat(4,i=>box(329+i*148,148,137,137,6,snow,.12)))
+const track=a=>box(442,295,220,6,3,snow,.48)+box(442,295,137,6,3,a)+disk(579,298,9,snow)
+const cloud=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-83 42a39 39 0 0 1 2-78a56 56 0 0 1 107-9a39 39 0 0 1 60 13a37 37 0 0 1 0 74Z" fill="${c}"/>`
+const planet=(badge,a,style)=>{
+  const orbit=(y,r)=>tilt(-24,`<ellipse cx="550" cy="216" rx="${r}" ry="${y}" fill="none" stroke="${a}" stroke-width="3" opacity=".58"/>`)
+  return orbit(114,163)+orbit(155,192)+disk(550,216,101,shade)+disk(535,196,78,snow,.14)+
+    (style===1?line('M400 237C350 380 731 185 703 162',snow,8):line('M441 126l53-57 135 13 57 100-39 158',snow,2,.57)+glint(494,69,17,gold)+glint(647,340,21,gold))+
+    disk(628,81,22,style===1?gold:a)+disk(425,317,13,a)+disk(439,126,6,snow)+badge(550,216,134)
+}
+const phone=(badge,a,t,body)=>tilt(t,box(464,51,174,337,34,dusk,.25)+box(462,42,174,336,35,body)+box(472,52,154,316,28,a,.18)+box(517,61,64,12,6,dusk)+box(524,353,50,5,3,snow,.8)+badge(549,200,128)+line('M491 301h114',snow,4,.63)+disk(515,301,6,a)+fill('M538 318v25l24-13Z',snow))
+const book=(badge,a,bookmark)=>tilt(-6,
+  box(401,119,301,226,12,a)+box(412,108,280,227,13,snow,.82)+
+  fill('M418 102Q493 83 551 122Q619 85 684 103V314Q613 292 551 332Q489 291 418 314Z','#fff9e9')+
+  line('M551 125v192',dusk,3,.1)+repeat(7,i=>line(`M434 ${137+i*25}q45-10 95 11M570 ${148+i*25}q49-22 96-10`,dusk,4,.12))+
+  fill('M614 94l29-3v77l-14-13-15 13Z',bookmark)+badge(549,218,134,6))
+const reel=(x,y,r,a)=>disk(x,y,r,a)+ring(x,y,r-7,snow,2,.54)+repeat(5,i=>tilt(i*72,disk(x,y-r*.56,r*.245,dusk,.7),x,y))+disk(x,y,6,snow)
+const cans=(a)=>line('M428 240V196a122 122 0 1 1 244 0v44',dusk,25)+line('M428 202a122 122 0 1 1 244 0',a,12)+[413,642].map(x=>box(x,205,46,103,22,dusk)+box(x+8,212,30,86,15,a)+box(x+13,219,5,45,2,snow,.6)).join('')
+const envelope=(badge,a,t)=>tilt(t,box(411,155,278,183,18,dusk,.18)+box(411,145,278,183,18,a)+fill('M414 151L533 60q17-13 34 0l119 91-136 102Z',shade)+box(440,106,219,186,12,snow)+fill('M411 154l139 93 139-93v158q0 16-18 16H429q-18 0-18-16Z',gleam)+line('M424 317l88-71m75 0 89 71',a,3,.5)+badge(550,207,126,-t))
+const halo=(a,n)=>repeat(n,i=>ring(550,216,93+i*24,a,4,.58-i*.12))
+
+module.exports={
+  bilibili:art('#ffeaf3','#ffa4bf','#f76593',(b,a)=>tilt(-5,feet+
+    line('M549 118l-41-56m41 56 51-60',dusk,9)+disk(508,62,10,a)+disk(600,58,10,a)+
+    box(406,109,292,207,36,dusk)+box(406,102,292,202,36,snow)+box(418,114,225,177,27,shade)+
+    box(429,126,203,153,23,'#ffeaf3')+disk(669,155,17,dusk)+disk(669,152,12,a)+disk(669,201,12,a)+repeat(4,i=>line(`M660 ${232+i*11}h19`,dusk,5,.75))+b(533,201,132,5))),
+  iqiyi:art('#092d23','#128356','#8aff68',(b,a)=>tilt(6,
+    box(419,147,272,184,13,dusk)+box(419,137,272,38,5,'#071f26')+repeat(7,i=>fill(`M${428+i*38} 141h23l-17 30h-23Z`,a))+
+    tilt(-18,box(419,98,272,38,6,dusk)+repeat(7,i=>fill(`M${421+i*38} 102h22l17 30h-22Z`,snow)),419,136)+
+    disk(434,154,9,snow)+line('M439 212h228m-228 49h228m-228 44h228',snow,3,.4)+b(552,227,136,-6))),
+  tencentvideo:art('#083673','#14a8ed','#ffbd36',(b,a)=>
+    fill('M718 125L416 43v331l302-131Z',snow,.15)+reel(479,126,64,a)+reel(602,105,54,'#64effe')+
+    fill('M634 204l65-32v112l-65-33Z',dusk)+box(427,159,227,150,26,dusk)+line('M501 310l-39 61m136-61 42 61',snow,13,.76)+disk(452,185,7,a)+b(547,222,133,-6)),
+  youku:art('#e6faff','#4dcfff','#ff456f',(b,a)=>tilt(-10,box(419,110,274,216,38,a)+box(405,93,275,219,38,snow)+box(415,103,255,199,32,'#00a9f5')+fill('M459 118v169l182-86Z',gleam,.62)+b(544,205,137,10))+glint(658,92,29,a)),
+  neteasecloudmusic:art('#350e23','#d63b4d','#ff715b',(b,a)=>disk(546,220,146,dusk)+repeat(10,i=>ring(546,220,86+i*5.5,snow,1.3,.15))+fill('M546 220L445 121Q488 77 545 75ZM546 220l82 120q-42 26-87 25Z',snow,.17)+disk(546,220,82,a)+b(546,220,134)+line('M675 109v101l-36 66',snow,10)+disk(675,109,24,gleam)+tilt(30,box(626,258,22,48,5,gold),637,275)),
+  baidupan:art('#edf6ff','#7ab3ff','#3482ff',(b,a)=>cloud(559,143,1.04,gleam)+tilt(-5,
+    fill('M410 305V149q0-15 15-15h73l27 28h145q16 0 16 15v128Z',a)+box(433,152,230,126,12,snow)+fill('M399 188h303l-14 127q-2 16-17 16H430q-15 0-17-16Z',shade)+b(550,214,139,5))),
+  quark:art('#07234d','#1e7bec','#60fcef',(b,a)=>halo(a,3)+tilt(-7,line('M607 275l64 65',dusk,32)+line('M616 282l53 55',a,18)+disk(543,203,105,gleam)+ring(543,203,99,a,10)+b(543,203,133,7))+glint(639,106,24,gold)),
+  alipan:art('#f1ebff','#9d8bff','#6554fc',(b,a)=>repeat(3,i=>fill(`M419 ${246+i*35}l131-60 131 60-131 60Z`,i===0?snow:a,1-i*.21))+cloud(546,179,1.12,gleam)+b(550,213,145,-7)),
+  zhihu:art('#e5f3ff','#73b9ff','#1476d6',(b,a)=>book(b,a,gold)+glint(452,68,20,gold)),
+  taobao:art('#fff0dc','#ff9225','#fa4d13',(b,a)=>tilt(-8,
+    line('M488 165V130a63 63 0 1 1 126 0v35',a,17)+fill('M438 136H664l26 204H413Z',a)+fill('M453 136h191l16 204H438Z',gleam)+disk(487,159,10,a)+disk(613,159,10,a)+b(549,229,137,8))+glint(682,99,27,gold)),
+  wechat:art('#e3fff2','#70e7a5','#0fba76',(b,a)=>tilt(-11,box(404,91,204,161,70,a)+fill('M437 200l-26 77 86-52Z',a))+box(473,171,222,143,61,snow)+fill('M590 304l87 32-26-64Z',snow)+disk(658,236,9,a)+b(546,207,138,-5)),
+  qq:art('#dff7ff','#4fb9f9','#ff4f45',(b,a)=>envelope(b,a,-7)+glint(647,89,26,gold)),
+  douyin:art('#0c1126','#302850','#36f3ef',(b,a)=>bars('#ff2864')+phone(b,a,10,dusk)+music(411,155,-15,a)+music(668,339,16,'#ff2864')),
+  xiaohongshu:art('#ffe7eb','#ff8093','#ff2b4c',(b,a)=>tilt(-17,box(432,107,205,236,6,a))+tilt(8,box(447,94,219,250,6,snow)+box(458,106,197,185,3,shade)+box(489,81,123,38,1,gold,.84)+b(554,202,133,-8)+line('M495 314h107',a,6,.51))),
+  weibo:art('#fff3df','#ffac52','#ff4834',(b,a)=>halo(a,3)+tilt(-15,line('M480 243l13 87',dusk,33)+box(426,171,123,95,28,dusk)+fill('M477 179l161-75v230l-161-74Z',a)+box(626,96,22,244,10,snow)+line('M670 181l19-12m-16 51h23m-26 39 19 12',snow,10)+b(540,217,130,15))),
+  douban:art('#fff6d9','#aed486','#37a557',(b,a)=>strip('#164f3b',14)+book(b,a,'#e06547')),
+  keep:art('#211c43','#8163cd','#d4ff62',(b,a)=>tilt(14,disk(550,219,125,dusk)+ring(550,219,119,a,7)+box(535,53,30,49,6,dusk)+box(519,41,62,22,7,a)+repeat(24,i=>tilt(15*i,line('M550 110v11',snow,4,.72)))+b(550,218,137,-14))),
+  ximalaya:art('#fff0da','#ff994e','#f84927',(b,a)=>bars(a)+box(470,71,160,222,78,dusk)+line('M450 207v11a100 100 0 1 0 200 0v-11M550 318v49m-62 0h124',dusk,16)+repeat(3,i=>line(`M515 ${102+i*13}h70`,snow,5,.5))+b(550,210,130)),
+  xiaoyuzhou:art('#0f1a48','#1c5186','#51dcff',(b,a)=>planet(b,a,1)),
+  zsxq:art('#083d40','#07a591','#77ffda',(b,a)=>planet(b,a,2)),
+  dingtalk:art('#e7f6ff','#4aafff','#1970db',(b,a)=>cloud(610,317,.9,gleam)+fill('M390 198L690 56 584 349 519 261 455 282Z',snow)+fill('M390 198L690 56 516 256 455 282Z',a,.44)+fill('M455 282L690 56 519 261Z',a)+b(543,209,128,-13)),
+  feishu:art('#e0fff8','#73d7fc','#265cff',(b,a)=>envelope(b,a,7)+fill('M571 116l84-61-59 78 98-34-54 57Z','#1ccebb')),
+  caiyun:art('#e0f7ff','#5ba1fb','#307ae3',(b,a)=>repeat(4,i=>ring(553,235,129-i*13,['#ff7676',gold,'#56dba9',a][i],14))+disk(636,128,69,gold)+cloud(550,252,1.25,gleam)+b(549,217,135)+glint(439,304,21,gold)),
+  netflix:art('#120e18','#841420','#ff2534',(b,a)=>strip('#130e1d',-13)+reel(633,105,70,a)+reel(439,324,41,'#914954')+b(548,218,149,-8)),
+  youtube:art('#fff1ec','#ff6359','#ff142e',(b,a)=>box(407,99,286,229,23,dusk)+box(419,111,262,173,13,'#53223b')+track(a)+b(550,197,140)+glint(658,89,24,gold)),
+  spotify:art('#092823','#168044','#2dec82',(b,a)=>disk(550,213,111,dusk)+repeat(6,i=>ring(550,216,83+i*5,a,1.5,.5))+cans(a)+b(550,212,136)+music(592,363,13,snow)),
+  icloud:art('#eef9ff','#64baff','#2a8cf8',(b,a)=>cloud(608,128,.76,gleam)+cloud(534,257,1.19,snow)+cloud(645,320,.54,gleam)+b(546,215,144)+line('M467 191v-78m-18 20 18-20 18 20M644 191v78m-18-20 18 20 18-20',a,9)),
+  applemusic:art('#ffe5ec','#e581d0','#ff2861',(b,a)=>bars(a)+phone(b,a,-8,'#fff9fd')+music(654,173,16,a)+music(425,319,-14,snow)),
+  appletv:art('#111726','#4d617f','#c6ddff',(b,a)=>box(523,296,57,50,6,a)+box(464,338,171,10,5,snow)+box(395,102,310,202,17,'#101322')+box(404,111,292,184,10,shade)+fill('M404 112h165L425 295h-21Z',snow,.2)+b(550,204,141)),
+  youtubemusic:art('#271022','#972439','#ff404b',(b,a)=>bars(a)+cans(a)+ring(550,213,91,snow,4,.48)+b(550,214,131)+line('M436 286q-4 94 122 54t103 38',a,7))
+}

@@ -88,3 +88,8 @@ const serviceGroups = {
   "海外订阅": ["svcNetflix","svcYoutube","svcSpotify","svcIcloud","svcApplemusic","svcAppletv","svcYoutubemusic","svcMicrosoft","svcGoogle","svcGithub","svcDropbox","svcNotion","svcFigma","svcCanva","svcEvernote","svcDuolingo","svcTelegram","svcDiscord","svcTwitch","svcX","svcSteam","svcTidal","svcAudible","svcPlex","svcPatreon","svcBitwarden","svc1password","svcProtonmail"],
   "AI 与云服务": ["svcChatgpt","svcClaude","svcGemini","svcDeepseek","svcDoubao","svcKimi","svcQwen","svcGrok","svcPerplexity","svcCursor","svcCopilot","svcMidjourney","svcSuno","svcMinimax","svcHunyuan","svcMistral","svcZhipu","svcAlibaba","svcTencent","svcHuawei","svcGooglecloud","svcAzure","svcAws","svcDigitalocean","svcVultr","svcHetzner","svcCloudflare","svcNamecheap","svcBandwagon","svcRacknerd","svcVmiss"]
 };
+
+// Keep the existing VPS illustrations and use letter-only keys for Android widgets.
+const serviceCovers=Object.fromEntries(Object.keys(serviceIcons).map(key=>[key,
+  ({svcBandwagon:'bandwagon',svcRacknerd:'racknerd',svcVmiss:'vmiss',svc1password:'svcOnepassword'})[key]||key]))
+if(typeof module!=='undefined')module.exports={serviceIcons,serviceCovers}

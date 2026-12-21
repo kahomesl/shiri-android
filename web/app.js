@@ -89,6 +89,7 @@ function prepare(e){
     clean.subscription={amount,currency,auto,url,index}
   }
   if(e.alias?.trim())clean.alias=e.alias.trim()
+  if(e.followCover!==undefined)clean.followCover=e.followCover
   if(e.scene==='photo') clean.photo=e.photo
   if(e.extraLeads?.length) clean.extraLeads=e.extraLeads
   if(e.onceOn) clean.onceOn=e.onceOn
@@ -351,7 +352,9 @@ function tagFields(){
   const tags=[...new Set([...Object.keys(groups),...data.events.map(e=>e.group),draft.group])]
   $('tags').innerHTML=`<label class="line">${tr("分类")}<select id="group">${tags.map(k=>`<option ${draft.group===k?'selected':''} value="${esc(k)}">${esc(category(k))}</option>`).join('')}<option value="">${tr("＋ 自定义分类")}</option></select></label>`
 }
+let suggestedName=false
 function editor(e,adopt=false){
+  suggestedName=false
   draft=e?{...e}:blank()
   if(e?.subscription){
     draft.subscription={...e.subscription}
@@ -373,13 +376,14 @@ function editor(e,adopt=false){
     <div class="formBox">
       <div class="titleInput">${btn('motifs',badge(draft.motif),'iconField',tr("选择图标"))}<input type="text" id="title" maxlength="60" placeholder="${draft.subscription?tr("订阅名称"):tr("给这个日子起个名字")}" value="${esc(draft.title)}" aria-label="${tr("日子名称")}"></div>
       ${draft.subscription?btn('motifs',tr("选择服务图标")+icon('right',14),'link iconLink'):''}
+      ${draft.subscription?'<div id="coverField"></div>':''}
       <div id="dateFields"></div>
     </div>
     ${draft.subscription?subscriptionFields(draft):''}
     <div class="formBox"><div id="notify"></div><div id="tags"></div>
       <label class="line">${tr("置顶显示")}<input id="pinned" type="checkbox" ${draft.pinned?'checked':''}></label>
     </div>
-    <div class="formBox"><div id="coverField"></div>
+    <div class="formBox">${draft.subscription?'':'<div id="coverField"></div>'}
       <label class="line aliasField">${tr("桌面简称")}<input id="alias" type="text" maxlength="16" placeholder="${tr("选填，默认显示全名")}" value="${esc(draft.alias||'')}"></label>
       <textarea placeholder="${tr("添加备注")}" aria-label="${tr("备注")}" id="note" maxlength="500" rows="2">${esc(draft.note)}</textarea>
     </div>`)
@@ -390,7 +394,8 @@ function editInput(t){
   switch(t.id){
     case 'billAmount':case 'billCurrency':case 'billAuto':case 'billURL':chargeInput(t);break
     case 'alias':draft.alias=t.value;break
-    case 'title':case 'note':draft[t.id]=t.value;break
+    case 'title':suggestedName=false;draft.title=t.value;break
+    case 'note':draft.note=t.value;break
     case 'time':draft.time=t.value;skipOnce='';notifyFields();break
     case 'repeat':
       if(draft.repeat!==t.value){
@@ -431,10 +436,13 @@ function editInput(t){
   }
 }
 function setMotif(key){
-  if(draft.subscription&&key.startsWith('svc')&&!$('title').value.trim()){
+  if(draft.subscription&&linkedScene(key)&&(suggestedName||!$('title').value.trim())){
+    suggestedName=true
     $('title').value=draft.title=tr(motifs[key][0])
   }
+  matchIconCover(key)
   draft.motif=key;dirty=true
+  coverField()
   document.querySelector('[data-do="motifs"]').innerHTML=badge(key)
   closeChoices()
 }

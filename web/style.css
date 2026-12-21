@@ -282,6 +282,13 @@ textarea{border-top:1px solid var(--line);padding:14px 0;width:100%;resize:none}
 .liveCard{position:sticky;top:66px;background:var(--panel);padding:0 0 14px;z-index:1}
 .liveCard .hero,.photoFrame .hero{width:100%;height:auto;aspect-ratio:18/11;border-radius:18px;box-shadow:none}
 .liveCard .number b,.photoFrame .number b{font-size:calc(clamp(46px,16vw,75px)*var(--scale))}
+.autoCover{display:flex;width:100%;gap:12px;padding:9px 12px;margin:1px 0 10px;border-radius:15px;border:1px solid var(--line);text-align:left}
+.autoCover.chosen{color:var(--blue);background:var(--soft);border-color:var(--blue)}
+.autoCover img{width:74px;border-radius:9px;aspect-ratio:18/11}
+.autoCover span{flex:1;font-size:15px;font-weight:600}
+.autoCover small{display:block;color:var(--sub);font-size:12px;font-weight:400;margin-top:3px}
+.autoCover:not(.chosen) svg{visibility:hidden}
+.scenes button span{max-width:100%;overflow-wrap:anywhere}
 .pickPhoto{border-radius:14px;min-height:47px;width:100%;background:var(--soft);color:var(--blue);font-weight:550;margin:2px 0 8px;gap:8px}
 .photoFrame .hero{touch-action:none;cursor:move}
 .hero.photo:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#071326c4,#07132694 50%,#07132605)}

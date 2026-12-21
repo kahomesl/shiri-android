@@ -125,7 +125,7 @@ function widgetAppearance(){
 function widgetGallery(){
   openChoices('widgetGallery',widget.history?tr("选择历史背景"):tr("选择清单背景"),Object.entries(sceneGroups).map(([title,keys])=>
     `<h3>${tr(title)}</h3><div class="scenes">${keys.map(k=>btn('widgetImage',
-      '<img alt="" src="art/'+k+'.svg"><span>'+tr(scenes[k])+'</span>',widget.style.scene===k?'chosen':'',tr(scenes[k]),k)).join('')}</div>`).join(''))
+      '<img loading="lazy" alt="" src="art/'+k+'.svg"><span>'+tr(scenes[k])+'</span>',widget.style.scene===k?'chosen':'',tr(scenes[k]),k)).join('')}</div>`).join(''))
 }
 function widgetImage(scene,photo){
   if(choice)closeChoices()

@@ -544,3 +544,104 @@ test('从全年历史进入某日再返回时恢复查询、日期和滚动位�
   assert.equal(run('timeline.date'),'2027-01-18')
   assert.equal(get('sheet').scrollTop,193)
 })
+
+test('82 个图标分别匹配 82 张封面，原有插画和 VPS 封面仍然可选',()=>{
+  const {run,click,get}=app()
+  const covers=run('serviceCovers'), keys=Object.keys(run('serviceIcons'))
+  assert.equal(keys.length,82)
+  assert.equal(new Set(Object.values(covers)).size,82)
+  const gallery=Object.values(run('sceneGroups')).flat()
+  assert.equal(new Set(gallery).size,168)
+  assert.equal(gallery.length,168)
+  click('newBill')
+  for(const key of keys){
+    const scene=covers[key]
+    click('motifs');click('motif',key)
+    assert.match(scene,/^[a-zA-Z]{1,30}$/)
+    assert.ok(gallery.includes(scene))
+    assert.equal(run('draft.scene'),scene)
+    assert.ok(run('draft.followCover && validCover(draft)'))
+    assert.ok(get('coverField').innerHTML.includes('art/'+scene+'.svg'))
+    assert.match(run('textColor(draft.scene)'),/^#[0-9a-f]{6}$/)
+  }
+  assert.equal(covers.svcBandwagon,'bandwagon')
+  assert.equal(covers.svcRacknerd,'racknerd')
+  assert.equal(covers.svcVmiss,'vmiss')
+  click('motif','wallet')
+  assert.equal(run('draft.scene'),'piggy')
+  assert.ok(!run('draft.followCover'))
+})
+
+test('手选插画、相册封面不会随图标改变，预览后取消保留原图，能改回自动匹配',()=>{
+  const {click,get,run,change,state}=app()
+  click('newBill');click('motif','svcBilibili')
+  click('covers');click('scene','sea');click('applyCover')
+  click('motif','svcNetflix')
+  assert.equal(run('draft.scene'),'sea')
+  assert.equal(run('draft.followCover'),false)
+  run("useCover('photo','ab'.repeat(32))")
+  click('motif','svcBandwagon')
+  click('covers')
+  assert.match(get('choices').innerHTML,/跟随服务图标/)
+  click('scene','auto');click('cancelChoice')
+  assert.equal(run('draft.scene'),'photo')
+  assert.equal(run('draft.photo'),'ab'.repeat(32))
+  click('covers');click('scene','auto');click('applyCover')
+  assert.equal(run('draft.photo'),undefined)
+  assert.equal(run('draft.scene'),'bandwagon')
+  change('title','家庭订阅');change('billCurrency','CNY');change('billAmount','19');click('save')
+  const row=state.saved.events[0]
+  assert.equal(row.followCover,true)
+  click('detail',row.id);click('edit');click('motif','svcVmiss')
+  assert.equal(run('draft.scene'),'vmiss')
+  assert.equal(state.saved.events[0].scene,'bandwagon')
+})
+
+test('旧版订阅只在重新选图标时替换默认图，备份中明确指定的插画和照片始终优先',()=>{
+  for(const [scene,extra,want] of [['piggy',{},'svcSpotify'],['piggy',{followCover:false},'piggy'],
+    ['photo',{photo:'be'.repeat(32)},'photo'],['bandwagon',{},'bandwagon'],['sea',{},'sea']]){
+    const rec={...example,subscription,scene,...extra}
+    const {click,run,state}=app({...empty,events:[rec]})
+    click('detail',rec.id);click('edit')
+    assert.equal(run('draft.scene'),scene)
+    click('motif','svcSpotify')
+    assert.equal(run('draft.scene'),want)
+    assert.equal(state.saved.events[0].scene,scene)
+  }
+  const {run}=app()
+  assert.equal(run("validCover({scene:'sea',motif:'svcVmiss',followCover:true})"),false)
+  assert.equal(run("validCover({scene:'vmiss',motif:'svcVmiss',followCover:'true'})"),false)
+})
+
+test('新订阅的默认名称和封面一起切换，手写名称和已保存名称保留',()=>{
+  const {click,get,change,run}=app()
+  click('newBill')
+  click('motif','svcBilibili');click('motif','svcBandwagon')
+  assert.equal(get('title').value,'搬瓦工')
+  change('title','我的服务器')
+  click('motif','svcVmiss')
+  assert.equal(get('title').value,'我的服务器')
+  assert.equal(run('draft.scene'),'vmiss')
+  const saved=app({...empty,events:[{...example,subscription,title:'搬瓦工',motif:'svcBandwagon',scene:'bandwagon',followCover:true}]})
+  saved.click('detail',example.id);saved.click('edit')
+  saved.get('title').value='搬瓦工'
+  saved.click('motif','svcRacknerd')
+  assert.equal(saved.run('draft.title'),'搬瓦工')
+  assert.equal(saved.run('draft.scene'),'racknerd')
+})
+
+test('服务封面与选择方式可随备份和清单模板恢复，保留原编号、手选图和切换能力',()=>{
+  const {click,run,preview,state}=app()
+  const rows=[{...example,subscription,motif:'svc1password',scene:'svcOnepassword',followCover:true},
+    {...example,id:'b'.repeat(24),subscription,motif:'svcBandwagon',scene:'sea',followCover:false}]
+  const template={kind:'ListSmall',style:{mode:'image',scene:'svcOnepassword'},picks:rows.map(e=>e.id)}
+  preview({...empty,events:rows,widgetTemplates:[template]})
+  click('applyBackup')
+  assert.deepEqual(state.saved.events,rows)
+  assert.deepEqual(state.saved.widgetTemplates,[template])
+  for(const row of rows){
+    click('detail',row.id);click('edit');click('motif','svcNetflix')
+    assert.equal(run('draft.scene'),row.followCover?'svcNetflix':'sea')
+    run('dismiss(true)')
+  }
+})

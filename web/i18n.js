@@ -1,6 +1,8 @@
 'use strict'
 // Only interface strings are translated. Personal titles, notes and photos stay untouched.
 const phrases={
+  "跟随服务图标":["Match service icon","跟隨服務圖示"],
+  "自动匹配":["Automatic","自動配對"],
   "主题色":["Accent color","主題色"],
   "减少动态效果":["Reduce motion","減少動態效果"],
   "海湾蓝":["Bay","海灣藍"],

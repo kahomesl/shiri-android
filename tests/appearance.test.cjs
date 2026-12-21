@@ -92,3 +92,17 @@ test('三款 VPS 封面均有独立可保存的场景和配色',()=>{
     assert.equal(colors[key].length,4)
   }
 })
+
+test('新增服务封面与绘图源一致，静态图、配色与桌面组件素材齐备',()=>{
+  const generate=require('../tools/service-covers.cjs')
+  const palette=require('../web/widget-colors.js')
+  const seen=new Set()
+  for(const {scene,svg,colors} of generate()){
+    assert.equal(read('art/'+scene+'.svg'),svg)
+    assert.match(svg,/viewBox="0 0 720 440"/)
+    assert.doesNotMatch(svg,/undefined|NaN|<script|<image|<foreignObject|\bon\w+=|href=|url\((?!#)/i)
+    assert.deepEqual(palette[scene],colors)
+    seen.add(svg)
+  }
+  assert.equal(seen.size,79)
+})

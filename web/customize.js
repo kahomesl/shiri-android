@@ -41,6 +41,19 @@ const sceneGroups={
   'festPentecost','festDomes','festTheophany','festCleanMonday','festPascha','festHijri',
   'festAshura','festRamadan','festFitr','festArafah','festAdha']
 }
+if(typeof serviceCovers!=='undefined'){
+  for(const [group,keys] of Object.entries(serviceGroups)){
+    const added=[]
+    for(const key of keys){
+      const scene=serviceCovers[key]
+      if(Object.hasOwn(scenes,scene))continue
+      scenes[scene]=serviceIcons[key][0]
+      added.push(scene)
+    }
+    sceneGroups[group]=added
+  }
+}
+const linkedScene=motif=>typeof serviceCovers!=='undefined'&&Object.hasOwn(serviceCovers,motif)?serviceCovers[motif]:''
 const lightText=new Set(['photo','aurora','orbit','whale','pixel','fireworks','festSpring','festMoon','festNewYear','festQixi'])
 const coverInk={sea:'#16395f',dusk:'#683640',mint:'#13534d',ink:'#24383a',sakura:'#563744',paper:'#7d3636',
   garden:'#3c5027',postcard:'#643d26',cake:'#7b3554',vinyl:'#493159',
@@ -51,13 +64,15 @@ function coverSrc(e){
   return e.photo.startsWith('data:')?e.photo:'covers/'+e.photo+'.jpg'
 }
 function validCover(e){
-  if(!Object.keys(scenes).includes(e.scene))return false
+  if(typeof e.scene!=='string'||!Object.hasOwn(scenes,e.scene))return false
+  if(e.followCover!==undefined&&typeof e.followCover!=='boolean')return false
+  if(e.followCover&&(typeof e.motif!=='string'||e.scene!==linkedScene(e.motif)))return false
   if(e.scene!=='photo')return e.photo===undefined
   return typeof e.photo==='string'&&(host?/^[0-9a-f]{64}$/.test(e.photo):
     /^data:image\/jpeg;base64,[a-zA-Z0-9+/]+={0,2}$/.test(e.photo))
 }
 function coverField(){
-  $('coverField').innerHTML=btn('covers',`<img src="${coverSrc(draft)}" alt=""><span>${tr("封面")}<small>${tr(scenes[draft.scene])}</small></span>`,'coverInfo',tr("选择封面"))+
+  $('coverField').innerHTML=btn('covers',`<img src="${coverSrc(draft)}" alt=""><span>${tr(draft.followCover?"自动匹配":"封面")}<small>${tr(scenes[draft.scene])}</small></span>`,'coverInfo',tr("选择封面"))+
     btn('pickPhoto',icon('image',17)+tr("相册"),'album',tr("从相册选图"))+
     btn('covers',tr("全部")+icon('right',14),'moreCovers',tr("全部封面"))
 }
@@ -90,16 +105,33 @@ function iconPicker(){
   }).join(''))
   if(!draft.subscription||draft.motif.startsWith('svc'))$('choices').querySelector('.chosen')?.scrollIntoView({block:'center'})
 }
-function liveCard(scene){
+function matchIconCover(key){
+  const next=linkedScene(key)
+  // Older backups have no switch. Only the old subscription placeholder is replaceable.
+  const automatic=draft.followCover??(draft.subscription?draft.scene==='piggy':draft.scene==='sea'&&!data.events.some(e=>e.id===draft.id))
+  if(!automatic)return
+  if(next){
+    draft.scene=next
+    draft.followCover=true
+  }else if(draft.followCover){
+    draft.scene=draft.subscription?'piggy':'sea'
+    delete draft.followCover
+  }
+}
+const chosenScene=key=>key==='auto'?linkedScene(draft.motif):key
+function liveCard(key){
+  const scene=chosenScene(key)
   const e={...draft,scene,title:draft.title.trim()||tr("我的日子")}
   return hero(row(e),true)
 }
 function coverPicker(){
-  candidate=draft.scene
+  const match=linkedScene(draft.motif)
+  candidate=draft.followCover?'auto':draft.scene
   openChoices('covers',tr("选择封面"),`<div class="liveCard" id="sample">${liveCard(candidate)}</div>
+    ${match?btn('scene',`<img alt="" src="art/${match}.svg"><span>${tr("跟随服务图标")}<small>${esc(tr(scenes[match]))}</small></span>`+icon('ok',19),'autoCover'+(candidate==='auto'?' chosen':''),'','auto'):''}
     ${btn('pickPhoto',icon('image',20)+tr("从相册选图")+icon('right',16),'pickPhoto')}
     ${Object.entries(sceneGroups).map(([title,keys])=>`<h3>${tr(title)}</h3>
-    <div class="scenes">${keys.map(k=>btn('scene',`<img alt="" src="art/${k}.svg"><span>${tr(scenes[k])}</span>`,
+    <div class="scenes">${keys.map(k=>btn('scene',`<img loading="lazy" alt="" src="art/${k}.svg"><span>${tr(scenes[k])}</span>`,
       candidate===k?'chosen':'',tr(scenes[k]),k)).join('')}</div>`).join('')}`,'applyCover')
 }
 function selectScene(key){
@@ -108,7 +140,8 @@ function selectScene(key){
   $('sample').innerHTML=liveCard(candidate)
 }
 function useCover(key,photo){
-  draft.scene=key
+  draft.scene=chosenScene(key)
+  draft.followCover=key==='auto'
   if(key==='photo')draft.photo=photo
   else delete draft.photo
   dirty=true
