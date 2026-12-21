@@ -8,6 +8,10 @@
 
 **Shiri** is an open-source, ad-free Android countdown app for birthdays, anniversaries and subscription renewals. See six dates on one 2×2 home screen widget. Works offline without an account.
 
+**2.4.5** 修复从底栏向右切换时页面和底栏先下沉再弹回的问题。原有的左右切换动画和「减少动态效果」设置都保留。
+
+**2.4.5** fixes a vertical jump when moving to a tab on the right. Horizontal transitions and the Reduce Motion preference are preserved.
+
 ## 2.4.4 · 选择日期和提醒时间
 
 <p align="center">
@@ -139,7 +143,7 @@ Shiri counts down to a date or shows how many days have passed. Pin a trip, set 
 
 ## Build
 
-源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.4 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
+源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.5 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
 
 Use JDK 21, Node.js 20.9+ with npm, Bash, zip, OpenSSL and the Android SDK. Set `ANDROID_HOME` to the SDK location. The script looks for Platform 37.0 or 37 and Build Tools 37.0.0, with a fallback to 36 and 36.0.0. Override `ANDROID_JAR` or `BUILD_TOOLS` for other paths.
 
