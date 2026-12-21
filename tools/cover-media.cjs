@@ -42,7 +42,39 @@ const cans=(a)=>line('M428 240V196a122 122 0 1 1 244 0v44',dusk,25)+line('M428 2
 const envelope=(badge,a,t)=>tilt(t,box(411,155,278,183,18,dusk,.18)+box(411,145,278,183,18,a)+fill('M414 151L533 60q17-13 34 0l119 91-136 102Z',shade)+box(440,106,219,186,12,snow)+fill('M411 154l139 93 139-93v158q0 16-18 16H429q-18 0-18-16Z',gleam)+line('M424 317l88-71m75 0 89 71',a,3,.5)+badge(550,207,126,-t))
 const halo=(a,n)=>repeat(n,i=>ring(550,216,93+i*24,a,4,.58-i*.12))
 
+// Children's giving day. Each pair of hands shares the balloon strings.
+const heartKite=(x,y,size,angle,c)=>tilt(angle,`<g transform="translate(${x} ${y}) scale(${size})">`+
+  fill('M0 40C-9 31-46 10-46-14C-46-40-16-50 0-28C16-50 46-40 46-14C46 10 9 31 0 40Z',c)+
+  fill('M-3 38Q43 0 34-31C63-5 28 20 0 40L5 46H-6Z',dusk,.13)+
+  line('M-34-11Q-35-25-22-28',snow,6,.78)+'</g>',x,y)
+const child=(x,y,mirror,skin,hair,shirt)=>`<g transform="translate(${x} ${y}) scale(${mirror} 1)">`+
+  line('M-11 44l-5 30M11 44l6 30',skin,11)+line('M-16 73h-7M17 73h7',dusk,10)+
+  line('M-13 23Q-32 24-43-1M13 23Q33 17 40-11',skin,10)+
+  line('M-43-1l-3-7M-43-1l-7-3M40-11l2-6',skin,4)+
+  (mirror===1?box(-17,37,34,22,5,'#2876ba'):'')+
+  fill(mirror===1?'M-15 14L-31 13L-35 29L-19 32L-18 46H18L19 30L35 21L27 7Q6 13-15 14Z':
+    'M-16 13L-35 11L-31 30L-16 29L-26 57Q0 66 26 57L16 28L32 22L26 7Z',shirt)+
+  line(mirror===1?'M-15 36H15':'M-18 52Q1 59 18 52',snow,4,.9)+
+  tilt(-11,(mirror===1?repeat(4,i=>disk(-22+i*14,-22-Math.sin(i)*7,12,hair)):
+    disk(-28,-14,14,hair)+disk(28,-14,14,hair)+disk(-23,-23,6,gold)+disk(23,-23,6,gold))+
+    disk(0,-9,29,hair)+disk(-25,1,6,skin)+disk(25,1,6,skin)+disk(0,-3,25,skin)+
+    fill('M-26-2Q-29-34 0-35Q29-34 26-3Q16-4 8-22Q-6-6-26-2Z',hair)+
+    disk(-10,-1,2.8,dusk)+disk(10,-1,2.8,dusk)+disk(-17,6,4,'#f57c67',.65)+disk(17,6,4,'#f57c67',.65)+
+    line('M-4 7Q0 12 4 7',dusk,2.4),0,0)+'</g>'
+
 module.exports={
+  unicef:art('#e8f7ff','#85d9f6','#008dc7',(b,a)=>
+    disk(547,227,147,'#fff7d1')+
+    repeat(4,i=>line(`M${403+i*9} 226a${144-i*9} ${144-i*9} 0 0 1 ${288-i*18} 0`,['#ff8d88',gold,'#7ed7bf',snow][i],10))+
+    cloud(423,201,.43,gleam)+cloud(663,163,.43,gleam)+
+    '<ellipse cx="549" cy="364" rx="148" ry="30" fill="#67c9b4"/>'+
+    '<ellipse cx="549" cy="359" rx="147" ry="26" fill="#b7edb1"/>'+
+    line('M483 272Q499 237 457 171M483 272Q572 183 548 113M612 272Q581 236 644 157',a,2.3,.78)+
+    heartKite(452,145,.75,-16,'#ff6b74')+heartKite(546,78,1.04,8,'#ff5c6f')+heartKite(646,129,.76,14,gold)+
+    glint(488,62,13,gold)+glint(614,76,11)+glint(546,322,12)+
+    child(443,283,1,'#cf8656','#47313a',gold)+child(652,283,-1,'#ffcb9d','#714137','#ff7285')+
+    repeat(5,i=>disk(499+i*24,356+(i%2)*14,4,i%2?gold:snow))+
+    b(546,215,132)),
   bilibili:art('#ffeaf3','#ffa4bf','#f76593',(b,a)=>tilt(-5,feet+
     line('M549 118l-41-56m41 56 51-60',dusk,9)+disk(508,62,10,a)+disk(600,58,10,a)+
     box(406,109,292,207,36,dusk)+box(406,102,292,202,36,snow)+box(418,114,225,177,27,shade)+

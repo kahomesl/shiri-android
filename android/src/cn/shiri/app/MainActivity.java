@@ -15,7 +15,6 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.InputFilter;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
@@ -24,7 +23,6 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
-import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
 import android.webkit.MimeTypeMap;
 import android.webkit.WebChromeClient;
@@ -34,7 +32,6 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.EditText;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 import org.json.JSONObject;
@@ -42,8 +39,11 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.concurrent.atomic.AtomicBoolean;
+import javax.net.ssl.HttpsURLConnection;
 
 public class MainActivity extends Activity {
     public static final class WidgetConfig extends MainActivity {}
@@ -57,7 +57,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private SharedPreferences prefs;
     private Covers covers;
-    private boolean ready;
+    private volatile boolean ready;
+    private final AtomicBoolean refreshingRates = new AtomicBoolean();
     private byte[] pendingFile;
     private String pendingImport;
     private Updates updates;
@@ -105,22 +106,6 @@ public class MainActivity extends Activity {
                         .setPositiveButton(text(R.string.ok), (dialog, which) -> result.confirm())
                         .setNegativeButton(text(R.string.cancel), (dialog, which) -> result.cancel())
                         .setOnCancelListener(dialog -> result.cancel()).show();
-                return true;
-            }
-
-            @Override public boolean onJsPrompt(WebView view, String url, String message,
-                                                String value, JsPromptResult result) {
-                EditText input = new EditText(MainActivity.this);
-                input.setSingleLine(true);
-                input.setFilters(new InputFilter[] {new InputFilter.LengthFilter(12)});
-                input.setText(value);
-                int margin = Math.round(22 * getResources().getDisplayMetrics().density);
-                AlertDialog dialog = new AlertDialog.Builder(MainActivity.this).setTitle(message)
-                        .setPositiveButton(text(R.string.add), (d, which) -> result.confirm(input.getText().toString()))
-                        .setNegativeButton(text(R.string.cancel), (d, which) -> result.cancel())
-                        .setOnCancelListener(d -> result.cancel()).create();
-                dialog.setView(input, margin, 0, margin, 0);
-                dialog.show();
                 return true;
             }
         });
@@ -255,7 +240,61 @@ public class MainActivity extends Activity {
         return channel != null && channel.getImportance() == NotificationManager.IMPORTANCE_NONE;
     }
 
+    // Both endpoints return the same public CNY table. No personal data or URL comes from the bridge.
+    private String downloadRates() {
+        for (String address : new String[]{
+                "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/cny.min.json",
+                "https://latest.currency-api.pages.dev/v1/currencies/cny.min.json"}) {
+            if (!ready) break;
+            HttpsURLConnection link = null;
+            try {
+                link = (HttpsURLConnection) new URL(address).openConnection();
+                link.setRequestMethod("GET");
+                link.setInstanceFollowRedirects(false);
+                link.setConnectTimeout(6000);
+                link.setReadTimeout(6000);
+                link.setUseCaches(false);
+                if (link.getResponseCode() != 200) continue;
+                try (InputStream in = link.getInputStream()) {
+                    byte[] data = new byte[64 * 1024 + 1];
+                    int size = 0, n;
+                    while (size < data.length && (n = in.read(data, size, data.length - size)) != -1) size += n;
+                    if (size == data.length) continue;
+                    String raw = new String(data, 0, size, StandardCharsets.UTF_8);
+                    if (new JSONObject(raw).optJSONObject("cny") != null) return raw;
+                }
+            } catch (IOException | org.json.JSONException | RuntimeException failed) {
+                // Try the mirror without changing the last known good cache.
+            } finally {
+                if (link != null) link.disconnect();
+            }
+        }
+        return "";
+    }
+
     private final class Bridge {
+        @JavascriptInterface public boolean refreshRates() {
+            if (!ready || widgetId != 0 || isFinishing() || !refreshingRates.compareAndSet(false, true)) return false;
+            new Thread(() -> {
+                String raw = downloadRates();
+                runOnUiThread(() -> {
+                    refreshingRates.set(false);
+                    if (ready && !isDestroyed() && !isFinishing())
+                        web.evaluateJavascript("window.onRates(" + JSONObject.quote(raw) + ")", null);
+                });
+            }, "ShiriRates").start();
+            return true;
+        }
+
+        @JavascriptInterface public String cachedRates() {
+            return getSharedPreferences("rates", MODE_PRIVATE).getString("table", "");
+        }
+
+        @JavascriptInterface public boolean cacheRates(String json) {
+            if (json == null || json.length() > 4096 || json.trim().isEmpty()) return false;
+            return getSharedPreferences("rates", MODE_PRIVATE).edit().putString("table", json).commit();
+        }
+
         @JavascriptInterface public boolean openWebsite(String address) {
             if (address == null || address.length() > 2048) return false;
             try {

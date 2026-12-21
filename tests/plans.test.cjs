@@ -32,7 +32,7 @@ function app(initial=empty,widgetId=0){
     saveWidget:(id,picks,style)=>{state.widget={id,picks:JSON.parse(picks),style:JSON.parse(style)};return true},
     save:raw=>{state.saved=JSON.parse(raw);state.writes++;return true},finishImport:()=>state.finished++}
   const get=id=>nodes[id]??={id,value:'',focus:noop,scrollIntoView:noop,classList:{add:noop,remove:noop},
-    querySelector:get,querySelectorAll:()=>[]}
+    querySelector:get,querySelectorAll:()=>[],showModal(){this.open=true},close(){this.open=false}}
   get('widgetSample').parentElement={clientWidth:0}
   const document={getElementById:get,querySelector:get,addEventListener:(type,fn)=>{handlers[type]=fn},
     createElement:()=>({remove:noop}),head:{appendChild:el=>queue.push(el)},
@@ -80,7 +80,9 @@ function app(initial=empty,widgetId=0){
 test('订阅从创建、改价到月底续费只更新同一条日子，取消及转回普通日子保留原记录',()=>{
   const {click,change,run,state,get}=app()
   click('go','subscriptions');click('newBill')
-  change('title','会员');change('date','2027-01-31');change('billCurrency','USD')
+  change('title','会员');change('date','2027-01-31')
+  click('menu','billCurrency');click('menuPick',run("Billing.currencies.indexOf('USD')"))
+  assert.equal(get('billCurrency').querySelector('span').textContent,'USD')
   change('billURL','example.com/manage');change('billAmount','0')
   click('motifs');click('motif','svcNetflix');click('save')
   assert.equal(state.writes,0)
@@ -91,11 +93,14 @@ test('订阅从创建、改价到月底续费只更新同一条日子，取消�
   assert.match(get('page').innerHTML,/USD 1\.15/)
   const id=first.id
   click('detail',id);click('edit')
-  change('billAuto',true);change('billCurrency','JPY');click('close')
+  change('billAuto',true)
+  click('menu','billCurrency');click('menuPick',run("Billing.currencies.indexOf('JPY')"))
+  assert.equal(run('draft.subscription.currency'),'JPY')
+  click('close')
   assert.equal(run('data.events[0].subscription.currency'),'USD')
   assert.equal(run('data.events[0].subscription.auto'),false)
   click('detail',id);click('edit')
-  change('title',first.title);change('billCurrency','USD');change('billAmount','2.29');click('save')
+  change('title',first.title);get('billCurrency').value='USD';change('billAmount','2.29');click('save')
   assert.equal(state.saved.events[0].subscription.amount,229)
   click('detail',id)
   state.accept=false;click('paid')
@@ -167,13 +172,40 @@ test('服务图标在图标库及旧备份中可用，分组唯一、引用静�
   run("validate({...data,events:Object.keys(serviceIcons).map(motif=>({...blank(),title:'test',motif}))})")
 })
 
-test('新建桌面清单时应用模板，恢复点选顺序和样式后可直接保存',()=>{
+test('自定义分类在原面板内输入，取消不改草稿，确认后转义显示且随日子保存',()=>{
+  const {get,click,run,state}=app()
+  click('new')
+  const picker=get('picker'),original=run('draft.group')
+  function custom(){
+    click('menu','group')
+    click('menuPick',picker.innerHTML.match(/data-do="menuPick"/g).length-1)
+    assert.match(picker.innerHTML,/id="customGroup"/)
+    assert.equal(picker.open,true)
+  }
+  custom();get('customGroup').value='草稿';run('onBack()')
+  assert.equal(run('draft.group'),original)
+  assert.equal(run('dirty'),false)
+  custom();get('customGroup').value='  影音 <年费>  ';click('menuSave')
+  assert.equal(picker.open,false)
+  assert.match(get('tags').innerHTML,/影音 &lt;年费&gt;/)
+  assert.doesNotMatch(get('tags').innerHTML,/<年费>/)
+  assert.equal(state.writes,0)
+  get('title').value='会员';click('save')
+  assert.equal(state.saved.events[0].group,'影音 <年费>')
+})
+
+test('新建桌面清单时只显示匹配模板，返回不退出配置，确认后按原顺序和样式保存',()=>{
   const picks=['festival1',example.id],style={mode:'rowCover',lines:6,artWidth:80,font:85}
-  const record={...empty,events:[example],widgetTemplates:[{kind:'ListSmall',picks,style}]}
-  const {get,change,click,state}=app(record,24)
+  const record={...empty,events:[example],widgetTemplates:[{kind:'ListWide',picks:[],style:{}},{kind:'ListSmall',picks,style}]}
+  const {get,run,click,state}=app(record,24)
   const save=get('[data-do=saveWidget]')
+  click('menu','widgetTemplate')
+  assert.equal(get('picker').innerHTML.match(/data-do="menuPick"/g).length,1)
+  assert.equal(run('onBack()'),true)
+  assert.equal(get('picker').open,false)
+  assert.equal(run('sheet'),'chooseWidget')
   assert.equal(save.disabled,true)
-  change('widgetTemplate','0')
+  click('menu','widgetTemplate');click('menuPick',0)
   assert.equal(save.disabled,false)
   click('saveWidget')
   assert.deepEqual(state.widget,{id:24,picks,style})
@@ -209,7 +241,10 @@ test('恢复预览不会直接写入，默认合并保留本机差异，覆盖�
   assert.deepEqual(state.saved.events,[changed,add])
   assert.equal(state.saved.widgetTemplates.length,1)
   assert.equal(run("widgetTemplatePicker({kind:'HistorySmall'})"),'')
-  assert.match(run("widgetTemplatePicker({kind:'ListSmall'})"),/域名 · 云盘 &lt;年费&gt;/)
+  const restored=app(state.saved,24)
+  restored.click('menu','widgetTemplate')
+  assert.match(restored.get('picker').innerHTML,/域名 · 云盘 &lt;年费&gt;/)
+  assert.doesNotMatch(restored.get('picker').innerHTML,/<年费>/)
 })
 
 test('拒绝无效订阅与小组件模板时整份备份不写入，保留合法的相册模板',()=>{
@@ -337,7 +372,7 @@ test('收藏中旧库失效的行号或年份不会错误命中其他人物，�
 })
 
 test('历史库在日历按需读取，加载中返回不会重新弹出，出错后可重试，切语言丢弃过时回调',()=>{
-  const {click,load,change,get,queue,run}=app()
+  const {click,load,get,queue,run}=app()
   assert.equal(queue.length,0)
   click('go','calendar');click('selectDate','2027-01-19');click('history','2027-01-19')
   assert.equal(queue.length,1)
@@ -348,7 +383,11 @@ test('历史库在日历按需读取，加载中返回不会重新弹出，出�
   click('history','2027-01-19')
   assert.equal(queue.length,1)
   run('onBack()')
-  click('go','settings');change('language','en');click('useCalendar','western')
+  click('go','settings');click('menu','language');click('menuPick',2)
+  assert.equal(get('picker').open,false)
+  assert.equal(run('sheet'),'language')
+  assert.equal(run('data.language'),'zh-CN')
+  click('useCalendar','western')
   click('go','calendar');click('history','2027-01-18')
   load('history.js')
   assert.equal(run('sheet'),'historyLoading')
@@ -420,7 +459,7 @@ test('全年搜索合并连续输入，按年、关键词、分类筛选，翻�
 })
 
 test('简繁共享历史收藏，英文独立且忽略大小写，收藏内搜索和取消只影响对应语言',()=>{
-  const {click,load,input,flush,change,state,run,queue}=app()
+  const {click,load,input,flush,state,run,queue}=app()
   const zh='zh:01-18:0:1919',en='en:01-18:0:1983'
   function open(file){
     click('go','calendar')
@@ -435,12 +474,12 @@ test('简繁共享历史收藏，英文独立且忽略大小写，收藏内搜�
   state.fail=false
   assert.match(click('historyStar',zh).outerHTML,/aria-pressed="true"/)
   assert.deepEqual(state.saved.historyStars,[zh])
-  click('close');click('go','settings');change('language','zh-TW')
+  click('close');click('go','settings');click('menu','language');click('menuPick',1)
   open('history-zh-TW.js');click('myStars')
   assert.equal(run('timeline.rows.length'),1)
   assert.equal(run('timeline.rows[0].key'),zh)
   assert.match(run('timeline.rows[0].text'),/世界大戰/)
-  click('close');click('go','settings');change('language','en');click('useCalendar','western')
+  click('close');click('go','settings');click('menu','language');click('menuPick',2);click('useCalendar','western')
   open('history-en.js');click('myStars')
   assert.equal(run('timeline.rows.length'),0)
   click('myStars');click('historyStar',en);click('myStars')
@@ -449,7 +488,7 @@ test('简繁共享历史收藏，英文独立且忽略大小写，收藏内搜�
   click('historyStar',en)
   assert.equal(run('timeline.rows.length'),0)
   assert.deepEqual(state.saved.historyStars,[zh])
-  click('close');click('go','settings');change('language','zh-CN')
+  click('close');click('go','settings');click('menu','language');click('menuPick',0)
   open();click('myStars');click('historyStar',zh)
   assert.deepEqual(state.saved.historyStars,[])
   assert.equal(state.displayWrites,4)
@@ -545,14 +584,14 @@ test('从全年历史进入某日再返回时恢复查询、日期和滚动位�
   assert.equal(get('sheet').scrollTop,193)
 })
 
-test('84 个图标分别匹配 84 张封面，原有插画和 VPS 封面仍然可选',()=>{
+test('85 个图标分别匹配 85 张封面，原有插画和 VPS 封面仍然可选',()=>{
   const {run,click,get}=app()
   const covers=run('serviceCovers'), keys=Object.keys(run('serviceIcons'))
-  assert.equal(keys.length,84)
-  assert.equal(new Set(Object.values(covers)).size,84)
+  assert.equal(keys.length,85)
+  assert.equal(new Set(Object.values(covers)).size,85)
   const gallery=Object.values(run('sceneGroups')).flat()
-  assert.equal(new Set(gallery).size,170)
-  assert.equal(gallery.length,170)
+  assert.equal(new Set(gallery).size,171)
+  assert.equal(gallery.length,171)
   click('newBill')
   for(const key of keys){
     const scene=covers[key]
@@ -679,4 +718,92 @@ test('设置和关于均显示安卓返回的实际版本号',()=>{
     click('info')
     assert.ok(get('sheet').innerHTML.includes(label+' 7.8.91'))
   }
+})
+
+test('联合国儿童基金会月捐与两个 UU 图标相邻，新建默认月付，自选名称和封面不被替换',()=>{
+  for(const [language,name] of [['zh-CN','UNICEF 月捐'],['zh-TW','UNICEF 月捐'],['en','UNICEF Monthly']]){
+    const {get,run,click,change}=app({...empty,language})
+    assert.deepEqual(Array.from(run("serviceGroups['国内订阅'].slice(4,7)")),['svcUuBooster','svcUuRemote','svcUnicef'])
+    click('newBill');click('motifs');click('motif','svcUnicef')
+    assert.equal(get('title').value,name)
+    assert.equal(run('draft.scene'),'svcUnicef')
+    assert.equal(run('draft.repeat'),'month')
+    change('title','自填名称')
+    run("useCover('sea')")
+    click('motif','svcUnicef')
+    assert.equal(get('title').value,'自填名称')
+    assert.equal(run('draft.scene'),'sea')
+  }
+})
+
+const mixedPlans=[{...example,subscription:{...subscription,amount:1250},date:'2027-01-18'},
+  {...example,id:'b'.repeat(24),subscription:{...subscription,amount:2100,currency:'USD'},date:'2027-01-19'}]
+test('人民币合计为订阅管理默认项，原币筛选不改变记录，纯外币也可折算',()=>{
+  const {get,click,state,run}=app({...empty,events:mixedPlans})
+  run('activeTable=rateTable({...bundledRates,cny:{...bundledRates.cny,usd:.125}})')
+  click('go','subscriptions')
+  const card=()=>get('page').innerHTML
+  assert.match(card(),/人民币合计/)
+  assert.match(card(),/≈ ¥<\/small>180\.50/)
+  assert.match(card(),/年均<b>2,166\.00/)
+  assert.match(card(),/订阅数<b>2/)
+  const initial=card(),picker=get('picker')
+  assert.doesNotMatch(initial,/<select\b/)
+  click('menu','currencySummary')
+  assert.equal(picker.open,true)
+  assert.match(picker.innerHTML,/人民币合计.*≈ ¥180\.50.*CNY.*12\.50.*USD.*21\.00/s)
+  click('menuClose')
+  assert.equal(picker.open,false)
+  assert.equal(card(),initial)
+  click('menu','currencySummary');click('menuPick',2)
+  assert.match(card(),/<button[^>]*id="currencySummary"[^>]*value="USD"[^>]*><span>USD<\/span>/)
+  assert.match(card(),/月均<b>21\.00/)
+  assert.match(card(),/CNY 12\.50/)
+  click('menu','currencySummary');click('menuPick',0)
+  assert.equal(card(),initial)
+  click('menu','currencySummary');click('menuPick',1)
+  assert.match(card(),/月均<b>12\.50/)
+  click('go','days');click('go','subscriptions')
+  assert.match(card(),/≈ ¥<\/small>180\.50/)
+  assert.equal(state.writes,0)
+  const dollars=app({...empty,events:[mixedPlans[1]]})
+  dollars.click('go','subscriptions')
+  assert.match(dollars.get('page').innerHTML,/≈ ¥/)
+  const yuan=app({...empty,events:[mixedPlans[0]]})
+  yuan.click('go','subscriptions')
+  assert.doesNotMatch(yuan.get('page').innerHTML,/≈|data-do="rates"|currencySummary/)
+  assert.match(yuan.get('page').innerHTML,/¥<\/small>12\.50/)
+})
+
+test('离线汇率覆盖 23 种币种，手动更新仅写入完整且日期有效的本地汇率表',()=>{
+  const {get,click,state,run}=app({...empty,events:mixedPlans})
+  const sample=JSON.parse(run('JSON.stringify(bundledRates)'))
+  assert.equal(Object.keys(sample.cny).length,23)
+  assert.equal(run('Billing.currencies.every(c=>exchangeTable().rates[c]>0)'),true)
+  run('let calls=0, stored="";host.refreshRates=(...args)=>{calls++;if(args.length)throw Error("private");return true};host.cacheRates=s=>{stored=s;return true};host.cachedRates=()=>stored')
+  click('go','subscriptions');click('rates')
+  assert.match(get('sheet').innerHTML,/1 USD/)
+  assert.equal(run('calls'),0)
+  click('refreshRates');click('refreshRates')
+  assert.equal(run('calls'),1)
+  const rec={date:'2027-01-17',cny:{...sample.cny,usd:.125,other:50},unknown:'ignored'}
+  const respond=payload=>run('onRates('+JSON.stringify(JSON.stringify(payload))+')')
+  respond(rec)
+  assert.match(get('page').innerHTML,/180\.50/)
+  assert.equal(run("activeTable=null;exchangeTable().rates.USD"),8)
+  const prior=run('stored')
+  assert.doesNotMatch(prior,/other|ignored|title|云盘/)
+  for(const bad of ['bad',{...rec,date:'2026-01-01'},{...rec,date:'2027-02-01'},{...rec,cny:{cny:1}},
+    ...[0,-1,null,'0.1',1e15].map(usd=>({...rec,cny:{...rec.cny,usd}}))]){
+    click('refreshRates');respond(bad)
+    assert.equal(run('stored'),prior)
+    assert.equal(run('exchangeTable().rates.USD'),8)
+    assert.equal(run('refreshingRates'),false)
+  }
+  run('host.cacheRates=()=>false')
+  click('refreshRates');respond({...rec,cny:{...rec.cny,usd:.2}})
+  assert.equal(run('exchangeTable().rates.USD'),8)
+  assert.equal(state.writes,0)
+  run('stored="broken";activeTable=null')
+  assert.equal(run('exchangeTable().date'),sample.date)
 })

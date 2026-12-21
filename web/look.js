@@ -84,25 +84,105 @@ function sheetOut(force,offset){
 // Only the title handle owns this gesture. Lists, input fields and photo crops scroll normally.
 let dragSheet
 document.addEventListener('pointerdown',ev=>{
-  if(!sheet||choice||widgetId||closing||!ev.isPrimary||ev.target.closest('button,input,select,textarea'))return
-  const el=ev.target.closest('#sheet .sheetTop')
+  if(closing||!ev.isPrimary||ev.target.closest('button,input,textarea'))return
+  const picker=$('picker').open
+  if(!picker&&(!sheet||choice||widgetId))return
+  const el=ev.target.closest(picker?'#picker .sheetTop':'#sheet .sheetTop')
   if(!el)return
   el.setPointerCapture(ev.pointerId)
-  dragSheet={id:ev.pointerId,start:ev.clientY,type:sheet}
+  dragSheet={id:ev.pointerId,start:ev.clientY,type:sheet,panel:$(picker?'picker':'sheet')}
 })
 document.addEventListener('pointermove',ev=>{
   if(ev.pointerId!==dragSheet?.id||reduce||sheet!==dragSheet.type)return
-  $('sheet').style.transform='translateY('+Math.max(0,ev.clientY-dragSheet.start)*.72+'px)'
+  dragSheet.panel.style.transform='translateY('+Math.max(0,ev.clientY-dragSheet.start)*.72+'px)'
 })
 function releaseSheet(ev){
   if(ev.pointerId!==dragSheet?.id)return
-  const delta=ev.clientY-dragSheet.start, panel=$('sheet'), type=dragSheet.type
+  const delta=ev.clientY-dragSheet.start, {panel,type}=dragSheet
   dragSheet=null
   panel.style.transform=''
   if(type!==sheet)return
-  if(ev.type==='pointerup'&&delta>78&&dismiss(false,reduce?0:delta*.72))return
+  if(ev.type==='pointerup'&&delta>78){
+    if(panel===$('picker')){closeMenu();return}
+    if(dismiss(false,reduce?0:delta*.72))return
+  }
   if(!reduce&&delta>0)panel.animate?.([{transform:'translateY('+delta*.72+'px)'},{transform:'none'}],
     {duration:220,easing:'cubic-bezier(.2,.8,.25,1)'})
 }
 document.addEventListener('pointerup',releaseSheet)
 document.addEventListener('pointercancel',releaseSheet)
+
+// Keep the edit form mounted underneath a modal picker. Only a confirmed choice changes it.
+const menuFields=new Map()
+const menuPairs=obj=>Object.entries(obj).map(([key,label])=>[key,tr(label)])
+let activeMenu
+function menuField(id,title,items,value,placeholder=''){
+  value=String(value)
+  const label=items.find(([key])=>String(key)===value)?.[1]??placeholder
+  menuFields.set(id,{id,title,items,value})
+  return `<button type="button" class="menuField" id="${id}" value="${esc(value)}" data-do="menu" data-value="${id}" aria-haspopup="dialog" aria-label="${esc(title+' · '+label)}"><span>${esc(label)}</span>${icon('down',15)}</button>`
+}
+function menuHeader(title,action=''){
+  return `<div class="sheetTop">${tool('close',tr("关闭"),'menuClose')}<h2 id="menuTitle">${esc(title)}</h2>${action}</div>`
+}
+function openMenu(id){
+  const panel=$('picker')
+  activeMenu=menuFields.get(id)
+  const {items,value,title}=activeMenu
+  const summary=id==='currencySummary'
+  const grid=['ly','lm','ld'].includes(id)
+  const currencyNames=(summary||id==='billCurrency')&&Intl.DisplayNames?new Intl.DisplayNames(data.language||'zh-CN',{type:'currency'}):null
+  const rows=items.map(([key,label,amount],i)=>{
+    const selected=String(key)===value
+    const name=key&&currencyNames?currencyNames.of(key):''
+    const symbol=summary&&key?new Intl.NumberFormat(data.language||'zh-CN',{
+      style:'currency',currency:key,currencyDisplay:'narrowSymbol'
+    }).formatToParts(0).find(p=>p.type==='currency')?.value:''
+    const badge=summary?`<i aria-hidden="true">${key&&symbol?.length<=2?esc(symbol):icon('membership',20)}</i>`:''
+    return `<button type="button" data-do="menuPick" data-value="${i}" aria-pressed="${selected}">
+      ${badge}<span>${esc(label)}${name&&name!==label?'<small>'+esc(name)+'</small>':''}</span>
+      ${amount?'<b>'+esc(amount)+'</b>':''}${selected?'<em>'+icon('ok',15)+'</em>':''}</button>`
+  }).join('')
+  panel.innerHTML=`<div class="menuBody">${menuHeader(title)}
+    ${summary?'<p>'+tr("未来 30 天预计续费")+'</p>':''}
+    <div class="menuList${summary?' menuTotals':grid?' menuGrid':''}">${rows}</div></div>`
+  panel.showModal()
+  const current=panel.querySelector('[aria-pressed=true]')
+  current?.focus({preventScroll:true})
+  current?.scrollIntoView({block:'center'})
+}
+function closeMenu(){
+  if(dragSheet?.panel===$('picker')){dragSheet=null;$('picker').style.transform=''}
+  $('picker').close()
+  $('picker').innerHTML=''
+  activeMenu=null
+}
+function pickMenu(index){
+  const {id,items,title,value}=activeMenu
+  const [key,label]=items[index]
+  if(id==='group'&&key===''){
+    const hint=esc(tr("新分类名称（最多 12 个字）"))
+    $('picker').innerHTML=`<div class="menuBody">${menuHeader(tr("新建分类"),btn('menuSave',tr("保存"),'save'))}
+      <input id="customGroup" maxlength="12" placeholder="${hint}" aria-label="${hint}" autocomplete="off"></div>`
+    $('customGroup').focus()
+    return
+  }
+  closeMenu()
+  if(String(key)===value&&id!=='widgetTemplate')return
+  const field=$(id)
+  if(!field)return
+  field.value=String(key)
+  // Most fields are immediately rendered again, except these persistent inputs.
+  if(id==='billCurrency'||id==='sign'||id==='widgetTemplate'){
+    field.querySelector('span').textContent=label
+    field.ariaLabel=title+' · '+label
+    menuFields.get(id).value=field.value
+  }
+  changeField(field)
+}
+function saveGroup(){
+  const value=$('customGroup').value.trim()
+  if(!value){$('customGroup').focus();return}
+  closeMenu()
+  changeField({id:'group',value})
+}

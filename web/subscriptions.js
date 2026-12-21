@@ -2,7 +2,7 @@
 
 // Subscriptions use the date's existing ID so a renewal updates every selected widget.
 const billingNames={week:'每周',month:'每月',quarter:'每季度',half:'每半年',year:'每年',twoYears:'每两年',threeYears:'每三年'}
-let billFilter='all', billCurrency='', manualIndex=0
+let billFilter='all', billScope='', billCurrency='', manualIndex=0
 const isManual=e=>e.subscription&&!e.subscription.auto
 const billDate=e=>D.next(e,today)||e.date
 const chargeText=s=>Billing.money(s.amount,s.currency)
@@ -18,7 +18,8 @@ function billRow({e,date,n}){
     'billRow','',e.id+'@'+date)
 }
 function subscriptions(){
-  const {rows,soon,overdue,totals}=Billing.summary(data.events,today)
+  const fx=exchangeTable()
+  const {rows,soon,overdue,totals,cny,missing}=Billing.summary(data.events,today,fx.rates)
   const header=`<header class="billHead"><div class="tools">${tool('left',tr("返回"),'goDays')}</div>
     <h1>${tr("订阅管理")}</h1>${btn('newBill',icon('plus',23),'billPlus',tr("添加订阅"))}</header>`
   const convert=data.events.some(canConvert)?btn('pickExisting',icon('repeat',18)+tr("将已有倒数日转为订阅"),'convert link'):''
@@ -29,20 +30,27 @@ function subscriptions(){
       ${btn('newBill',icon('plus',18)+tr("添加订阅"),'primary')}</div>`+convert
     return
   }
-  const chosen=totals.find(t=>t.currency===billCurrency)||totals[0]
-  billCurrency=chosen.currency
-  const money=n=>Billing.input(n,billCurrency)
+  const foreign=totals.some(t=>t.currency!=='CNY')
+  const single=totals.find(t=>t.currency===billScope)
+  const chosen=single||cny
+  const estimate=foreign&&!single
+  const money=n=>Billing.money(n,chosen.currency).slice(4)
   const actual=billFilter==='soon'?soon:billFilter==='late'?overdue:billFilter==='manual'?rows.filter(r=>isManual(r.e)):rows
   const filters={all:tr("全部")+' '+rows.length,soon:tr("近 30 天"),late:tr("已逾期"),manual:tr("手动续费")}
-  const count=rows.filter(({e})=>e.subscription.currency===billCurrency).length
-  const curLabel=totals.length===1?`<span>${billCurrency}</span>`:
-    `<select id="currencySummary" aria-label="${tr("仅切换统计币种")}">${totals.map(t=>`<option ${t.currency===billCurrency?'selected':''}>${t.currency}</option>`).join('')}</select>`
+  const count=single?rows.filter(({e})=>e.subscription.currency===single.currency).length:rows.length
+  const curLabel=foreign?menuField('currencySummary',tr("统计币种"),[
+    ['',tr("人民币合计"),cny?'≈ ¥'+Billing.money(cny.upcoming,'CNY').slice(4):'—'],
+    ...totals.map(t=>[t.currency,t.currency,Billing.money(t.upcoming,t.currency).slice(4)])
+  ],single?.currency||''):`<span>${tr("人民币合计")}</span>`
+  const ratesLink=foreign?btn('rates',icon('globe',14)+tr("汇率")+' '+fx.date+icon('right',14),'billRates',tr("参考汇率")):''
+  const prefix=single?'':estimate?'≈ ¥':'¥'
   $('page').innerHTML=header+`<div class="billOverview">
     <div class="billTop"><span>${tr("未来 30 天预计续费")}</span>${curLabel}</div>
-    <div class="billAmount">${money(chosen.upcoming)}</div>
-    <div class="billStats"><div>${tr("月均")}<b>${money(chosen.monthly)}</b></div><div>${tr("年均")}<b>${money(chosen.yearly)}</b></div><div>${totals.length>1?billCurrency+' ':''}${tr("订阅数")}<b>${count}</b></div></div>
+    ${chosen?`<div class="billAmount"><small>${prefix}</small>${money(chosen.upcoming)}</div>
+    <div class="billStats"><div>${tr("月均")}<b>${money(chosen.monthly)}</b></div><div>${tr("年均")}<b>${money(chosen.yearly)}</b></div><div>${tr("订阅数")}<b>${count}</b></div></div>`:
+      `<p class="billMissing">${tr("缺少有效汇率")} · ${missing.join(' / ')}</p>`}
     </div>
-    <p class="billExplain">${tr("按币种分别估算，手动续费仅计下一期。")}</p>
+    <div class="billExplain"><span>${tr("手动续费仅计下一期。")}</span>${ratesLink}</div>
     <div class="billFilter">${Object.entries(filters).map(([key,title])=>btn('billFilter',title+(key==='late'&&overdue.length?` <b>${overdue.length}</b>`:''),key===billFilter?'selected':'','',key)).join('')}</div>
     <div class="card billRows">${actual.length?actual.map(billRow).join(''):`<p>${tr("没有匹配的订阅")}</p>`}</div>
     ${convert}`
@@ -70,7 +78,7 @@ function subscriptionFields(e){
   return `<div class="formBox billForm">
     <div class="line"><label for="billAmount">${tr("每期费用")}</label>
       <input type="text" inputmode="decimal" id="billAmount" placeholder="0.00" maxlength="14" value="${amount}" autocomplete="off">
-      <select id="billCurrency" aria-label="${tr("币种")}">${Billing.currencies.map(c=>`<option ${c===s.currency?'selected':''}>${c}</option>`).join('')}</select></div>
+      ${menuField('billCurrency',tr("币种"),Billing.currencies.map(c=>[c,c]),s.currency)}</div>
     <label class="line">${tr("自动续费")}<input id="billAuto" type="checkbox" ${s.auto?'checked':''}></label>
     <p id="autoHint">${autoHelp(s.auto)}</p>
     <label class="line">${tr("管理网址")}<input id="billURL" maxlength="2048" type="url" inputmode="url" placeholder="https://" value="${esc(s.url)}"></label>
@@ -81,7 +89,7 @@ function autoHelp(auto){
 }
 function subscriptionDates(){
   return `<label class="line">${tr("续费日期")}${dateInput('date',billDate(draft))}</label>
-    <label class="line">${tr("计费周期")}<select id="repeat">${options(billingNames,draft.repeat)}</select></label>`
+    <label class="line">${tr("计费周期")}${menuField('repeat',tr("计费周期"),menuPairs(billingNames),draft.repeat)}</label>`
 }
 function chargeInput(t){
   const s=draft.subscription

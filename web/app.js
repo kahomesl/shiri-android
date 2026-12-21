@@ -135,7 +135,6 @@ function btn(action,content,cls='',title='',value=''){
   return `<button type="button" class="${cls}" data-do="${action}" data-value="${esc(value)}"${title?' aria-label="'+esc(title)+'"':''}>${content}</button>`
 }
 const tool=(key,title,action=key,val='')=>btn(action,icon(key),'tool',title,val)
-const options=(obj,value)=>Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}" ${String(value)===k?'selected':''}>${esc(tr(v))}</option>`).join('')
 const subhead=(title,desc='',actions='')=>`<header><div><h1>${title}</h1>${desc?'<p>'+desc+'</p>':''}</div><div class="tools">${actions}</div></header>`
 function show(type,html){
   sheetIn(type)
@@ -143,6 +142,7 @@ function show(type,html){
   $('overlay').hidden=false;document.body.classList.add('modal')
 }
 function dismiss(force=false,offset=0){
+  if($('picker').open){closeMenu();if(!force)return false}
   if(choice){closeChoices();if(!force)return false}
   if(dragSheet){dragSheet=null;$('sheet').style.transform=''}
   if(sheet==='restoreBackup')finishBackupImport()
@@ -158,7 +158,7 @@ function sheetTop(title,save=''){
 function go(name){
   const previous=section
   dismiss(true);section=name;searching=false;query='';group='';tab='all'
-  if(section==='subscriptions')billFilter='all'
+  if(section==='subscriptions'){billFilter='all';billScope=''}
   if(section==='calendar'){selected='';month=today.slice(0,7)}
   window.scrollTo(0,0);render()
   if(previous!==name){
@@ -267,12 +267,10 @@ const dateInput=(id,s)=>`<input type="date" id="${id}" min="1901-01-01" max="209
 function lunarInputs(){
   const {year,month,day}=D.lunar(draft.date)
   const months=D.months(year)
-  const select=(name,items)=>`<select id="${name}" aria-label="${name==='ly'?tr("农历年份"):name==='lm'?tr("农历月份"):tr("农历日期")}">${items.join('')}</select>`
-  const op=(v,text,chosen)=>`<option value="${v}" ${v===chosen?'selected':''}>${text}</option>`
-  return `<div class="lunar">`+
-    select('ly',Array.from({length:200},(_,i)=>op(i+1900,(1900+i)+(english()?'':'年'),year)))+
-    select('lm',months.map(m=>op(m.month,english()?(m.month<0?'Leap ':'')+Math.abs(m.month):lunarText(m.name),month)))+
-    select('ld',Array.from({length:months.find(m=>m.month===month).days},(_,i)=>op(i+1,english()?i+1:LunarUtil.DAY[i+1],day)))+'</div>'
+  return '<div class="lunar">'+
+    menuField('ly',tr("农历年份"),Array.from({length:200},(_,i)=>[1900+i,(1900+i)+(english()?'':'年')]),year)+
+    menuField('lm',tr("农历月份"),months.map(m=>[m.month,english()?(m.month<0?'Leap ':'')+Math.abs(m.month):lunarText(m.name)]),month)+
+    menuField('ld',tr("农历日期"),Array.from({length:months.find(m=>m.month===month).days},(_,i)=>[i+1,english()?i+1:LunarUtil.DAY[i+1]]),day)+'</div>'
 }
 function dateFields(){
   if(draft.subscription){
@@ -284,7 +282,7 @@ function dateFields(){
   ${draft.lunar?'':dateInput('date',s)}</div>
   ${draft.lunar?lunarInputs():''}
   <div class="hint">${draft.lunar?`${tr("公历")} `+dayline(s):weekday(s)+` ${tr("· 农历")}`+(english()?' ':'')+lunarLabel(D.lunar(s))}</div>
-  <label class="line">${tr("重复")}<select id="repeat">${options(draft.lunar?{none:names.none,year:names.year}:names,draft.repeat)}</select></label>
+  <label class="line">${tr("重复")}${menuField('repeat',tr("重复"),menuPairs(draft.lunar?{none:names.none,year:names.year}:names),draft.repeat)}</label>
   ${draft.rule?`<div class="hint">${tr("每年按")}`+ruleName(draft.rule)+`${tr("计算。修改日期或重复周期后改用普通日期。")}</div>`:''}`
   notifyFields()
 }
@@ -350,7 +348,9 @@ function category(value){
 }
 function tagFields(){
   const tags=[...new Set([...Object.keys(groups),...data.events.map(e=>e.group),draft.group])]
-  $('tags').innerHTML=`<label class="line">${tr("分类")}<select id="group">${tags.map(k=>`<option ${draft.group===k?'selected':''} value="${esc(k)}">${esc(category(k))}</option>`).join('')}<option value="">${tr("＋ 自定义分类")}</option></select></label>`
+  const items=tags.map(k=>[k,category(k)])
+  items.push(['',tr("＋ 自定义分类")])
+  $('tags').innerHTML=`<label class="line">${tr("分类")}${menuField('group',tr("分类"),items,draft.group)}</label>`
 }
 let suggestedName=false
 function editor(e,adopt=false){
@@ -425,7 +425,7 @@ function editInput(t){
       dateFields();break
     }
     case 'group':{
-      const name=t.value||prompt(tr("新分类名称（最多 12 个字）"),'')?.trim()
+      const name=t.value
       if(name&&name.length<=12){
         draft.group=name
         if(!pickedIcon&&Object.hasOwn(groups,name))setMotif(groups[name])
@@ -438,7 +438,7 @@ function editInput(t){
 function setMotif(key){
   if(draft.subscription&&linkedScene(key)&&(suggestedName||!$('title').value.trim())){
     suggestedName=true
-    $('title').value=draft.title=tr(motifs[key][0])
+    $('title').value=draft.title=tr(motifs[key][4]||motifs[key][0])
   }
   matchIconCover(key)
   draft.motif=key;dirty=true
@@ -511,7 +511,7 @@ function calculator(mode='interval'){
   show('calc',sheetTop(tr("日期计算器"))+`<div class="segments wide">${btn('calc',tr("日期间隔"),mode==='interval'?'active':'')}${btn('addDays',tr("日期推算"),mode==='offset'?'active':'')}</div>
     <label class="line">${tr("起始日期")}${dateInput('start',start)}</label>
     ${mode==='interval'?`<label class="line">${tr("结束日期")}${dateInput('end',D.add(start,30))}</label>`:
-      `<div class="line"><select id="sign"><option value="1">${tr("往后")}</option><option value="-1">${tr("往前")}</option></select>
+      `<div class="line">${menuField('sign',tr("日期推算"),[[1,tr("往后")],[-1,tr("往前")]],1)}
       <label><input type="number" id="offset" inputmode="numeric" min="0" max="73000" value="100"> ${tr("天")}</label></div>`}
     <div id="answer"></div>`)
   calculate()
@@ -527,11 +527,11 @@ function settings(){
   const symbol=k=>`<i class="settingIcon glyph-${k}">${icon(k,19)}</i>`
   const tile=(k,title,side,action=k)=>btn(action,symbol(k)+'<span>'+title+'</span><small>'+side+'</small>'+icon('right',15),'line')
   $('page').innerHTML=subhead(tr("设置"))+
-    `<div class="card"><label class="line">${symbol('moon')}<span>${tr("外观")}</span><select id="theme">${options(themes,data.theme)}</select></label>
+    `<div class="card"><label class="line">${symbol('moon')}<span>${tr("外观")}</span>${menuField('theme',tr("外观"),menuPairs(themes),data.theme)}</label>
       ${tile('palette',tr("主题色"),'<i class="accentDot"></i>'+tr(accents[accent()][0]),'colors')}
       <label class="line">${symbol('motion')}<span>${tr("减少动态效果")}</span><input id="reduceMotion" type="checkbox" ${data.reduceMotion?'checked':''}></label>
       </div><div class="card preferences">
-      <label class="line">${symbol('globe')}<span>${tr("语言")}</span><select id="language">${options(languageNames,data.language||'zh-CN')}</select></label>
+      <label class="line">${symbol('globe')}<span>${tr("语言")}</span>${menuField('language',tr("语言"),Object.entries(languageNames),data.language||'zh-CN')}</label>
       ${english()?tile('calendar','Holidays',holidayCalendars[data.festivalSet||'cn'][0],'chooseCalendar'):''}
       <label class="line">${symbol('sparkle')}<span>${tr("显示常用节日")}</span><input id="holidays" type="checkbox" ${data.holidays?'checked':''}></label>
       ${tile('bell',tr("通知权限"),host?.notificationsEnabled()?tr("已开启"):tr("未开启"))}
@@ -577,9 +577,14 @@ function textSheet(title,html){show('info',sheetTop(title)+'<div class="prose">'
 document.addEventListener('click',ev=>{
   if(closing)return
   const b=ev.target.closest('[data-do]')
+  if(ev.target===$('picker')){closeMenu();return}
   if(!b){if(!widgetId&&ev.target===$('overlay'))dismiss();return}
   const {do:act,value:v}=b.dataset,e=find(current)
   switch(act){
+    case 'menu':openMenu(v);break
+    case 'menuClose':closeMenu();break
+    case 'menuPick':pickMenu(+v);break
+    case 'menuSave':saveGroup();break
     case 'colors':showAccents();break
     case 'tryAccent':tryAccent(v);break
     case 'saveAccent':
@@ -591,6 +596,8 @@ document.addEventListener('click',ev=>{
     case 'goDays':go('days');break
     case 'new':if(section==='subscriptions')startSubscription();else editor();break
     case 'newBill':startSubscription();break
+    case 'rates':showRates();break
+    case 'refreshRates':refreshRates();break
     case 'billFilter':billFilter=v;subscriptions();break
     case 'pickExisting':chooseExisting();break
     case 'convert':if(find(v))startSubscription(find(v));break
@@ -685,7 +692,7 @@ document.addEventListener('click',ev=>{
     case 'cancelWidget':host.cancelWidget();break
     case 'saveWidget':saveWidget();break
     case 'updates':if(host)host.checkUpdates();else toast(tr("请在安卓应用中检查更新"));break
-    case 'info':textSheet((tr("拾日")+" "+appVersion()).trim(),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p><details><summary>${tr("图标")} · Licenses</summary><pre class="credits">${esc(typeof brandNotices==='string'?brandNotices:'docs/brands')}</pre></details>`);break
+    case 'info':textSheet((tr("拾日")+" "+appVersion()).trim(),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动更新应用或汇率时联网。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p><details><summary>${tr("图标")} · Licenses</summary><pre class="credits">${esc(typeof brandNotices==='string'?brandNotices:'docs/brands')}</pre></details>`);break
     case 'backups':backupPanel();break
     case 'backupFolder':host?.chooseBackupFolder();break
     case 'backupNow':host?.backupNow();break
@@ -712,12 +719,14 @@ document.addEventListener('input',({target:t})=>{
   if(sheet==='edit'&&['title','note','alias','billAmount','billURL'].includes(t.id))editInput(t)
   if(sheet==='calc'&&t.id==='offset')calculate()
 })
-document.addEventListener('change',({target:t})=>{
+document.addEventListener('change',({target})=>changeField(target))
+function changeField(t){
+  if(t.id==='customGroup')return
   if(sheet==='edit'&&!choice){editInput(t);return}
   if(sheet==='calc'){if(t.id!=='offset')calculate();return}
   if(t.id==='month'){if(D.valid(t.value+'-01')){month=t.value;selected=''}calendar()}
   if(t.id==='widgetTemplate'){useWidgetTemplate(t.value);return}
-  if(t.id==='currencySummary'){billCurrency=t.value;subscriptions();return}
+  if(t.id==='currencySummary'){billScope=t.value;if(billScope)billCurrency=billScope;subscriptions();return}
   if(t.id==='language'){
     if(t.value==='en'){ t.value=data.language||'zh-CN';chooseCalendar() }
     else useLanguage(t.value)
@@ -726,8 +735,9 @@ document.addEventListener('change',({target:t})=>{
   if(t.id==='reduceMotion'){commit({reduceMotion:t.checked});syncMotion();settings()}
   if(t.id==='theme'){commit({theme:t.value});appearance();settings()}
   if(t.id==='holidays'){commit({holidays:t.checked});settings()}
-})
+}
 function onBack(){
+  if($('picker').open){closeMenu();return true}
   if(closing)return true
   if(sheet==='chooseWidget'&&choice){closeChoices();return true}
   if(widgetId){host.cancelWidget();return true}
@@ -753,7 +763,10 @@ function onResume(){
   }else if(section==='settings')settings()
   else if(sheet==='detail')openEvent(current,viewedDate)
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape')onBack()})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();onBack()}
+  if(e.key==='Enter'&&!e.isComposing&&e.target.id==='customGroup'){e.preventDefault();saveGroup()}
+})
 mm.addEventListener('change',appearance)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)onResume()})
 function midnight(){

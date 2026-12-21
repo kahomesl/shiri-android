@@ -29,3 +29,11 @@ The names and marks in `web/art/bandwagon.svg`, `web/art/racknerd.svg` and `web/
 [订阅图标及逐项来源](docs/brands/README.md) 使用 Simple Icons、Lobe Icons、SVGLOGO、HD-Icons、网易 UU 官网和现有封面中的标志。这些标志也出现在对应的服务封面中。服务名称和图标仅用于识别，归各自权利人所有，不表示官方授权或推荐。
 
 [Subscription icons and individual credits](docs/brands/README.md) include marks from Simple Icons, Lobe Icons, SVGLOGO, HD-Icons, the NetEase UU websites and the existing covers. The same marks also appear on the matching service covers. Service names and marks are used solely for identification and belong to their respective owners. Their inclusion implies no affiliation or endorsement.
+
+## 汇率与月捐图标 · Exchange rates and monthly giving
+
+人民币折算使用 [exchange-api](https://github.com/fawazahmed0/exchange-api) 的 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 数据。离线快照摘自 2026-12-20 的人民币报价。手动刷新从 [jsDelivr](https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/cny.min.json) 或[备用地址](https://latest.currency-api.pages.dev/v1/currencies/cny.min.json)获取整张汇率表。应用只在本机折算和缓存支持的币种，参考估算不含支付渠道手续费。
+
+“联合国儿童基金会月捐”的图标与插画由拾日独立设计，仅用来标记个人记录。拾日与联合国儿童基金会无隶属关系，亦未获其背书。
+
+CNY estimates use CC0 data from exchange-api. The bundled snapshot is dated December 20, 2026. Manual refresh requests the public rate table. Estimates exclude payment fees. The monthly giving icon and illustration are original artwork for personal records and imply no affiliation with or endorsement by UNICEF.

@@ -1,4 +1,4 @@
-// Name, background, local SVG and optical size (%) within a square. See docs/brands.
+// Name, background, local SVG optical size (%) and optional short title. See docs/brands.
 const serviceIcons = {
   "svcBilibili": ["哔哩哔哩","#fb7299","brands/bilibili.svg",70],
   "svcIqiyi": ["爱奇艺","#ffffff","brands/iqiyi.svg",71],
@@ -6,6 +6,7 @@ const serviceIcons = {
   "svcYouku": ["优酷","#ffffff","brands/youku.svg",84],
   "svcUuBooster": ["UU加速器","#24243c","brands/uubooster.svg",76],
   "svcUuRemote": ["UU远程","#ffffff","brands/uuremote.svg",82],
+  "svcUnicef": ["联合国儿童基金会月捐","#00aeef","brands/unicef.svg",75,"UNICEF 月捐"],
   "svcNeteasecloudmusic": ["网易云音乐","#e82632","brands/neteasecloudmusic.svg",74],
   "svcBaidupan": ["百度网盘","#ffffff","brands/baidupan.svg",96],
   "svcQuark": ["夸克网盘","#ffffff","brands/quark.svg",80],
@@ -86,7 +87,7 @@ const serviceIcons = {
   "svcVmiss": ["VMISS","#ffffff","brands/vmiss.svg",82]
 };
 const serviceGroups = {
-  "国内订阅": ["svcBilibili","svcIqiyi","svcTencentvideo","svcYouku","svcUuBooster","svcUuRemote","svcNeteasecloudmusic","svcBaidupan","svcQuark","svcAlipan","svcZhihu","svcTaobao","svcWechat","svcQq","svcDouyin","svcXiaohongshu","svcWeibo","svcDouban","svcKeep","svcXimalaya","svcXiaoyuzhou","svcZsxq","svcDingtalk","svcFeishu","svcCaiyun"],
+  "国内订阅": ["svcBilibili","svcIqiyi","svcTencentvideo","svcYouku","svcUuBooster","svcUuRemote","svcUnicef","svcNeteasecloudmusic","svcBaidupan","svcQuark","svcAlipan","svcZhihu","svcTaobao","svcWechat","svcQq","svcDouyin","svcXiaohongshu","svcWeibo","svcDouban","svcKeep","svcXimalaya","svcXiaoyuzhou","svcZsxq","svcDingtalk","svcFeishu","svcCaiyun"],
   "海外订阅": ["svcNetflix","svcYoutube","svcSpotify","svcIcloud","svcApplemusic","svcAppletv","svcYoutubemusic","svcMicrosoft","svcGoogle","svcGithub","svcDropbox","svcNotion","svcFigma","svcCanva","svcEvernote","svcDuolingo","svcTelegram","svcDiscord","svcTwitch","svcX","svcSteam","svcTidal","svcAudible","svcPlex","svcPatreon","svcBitwarden","svc1password","svcProtonmail"],
   "AI 与云服务": ["svcChatgpt","svcClaude","svcGemini","svcDeepseek","svcDoubao","svcKimi","svcQwen","svcGrok","svcPerplexity","svcCursor","svcCopilot","svcMidjourney","svcSuno","svcMinimax","svcHunyuan","svcMistral","svcZhipu","svcAlibaba","svcTencent","svcHuawei","svcGooglecloud","svcAzure","svcAws","svcDigitalocean","svcVultr","svcHetzner","svcCloudflare","svcNamecheap","svcBandwagon","svcRacknerd","svcVmiss"]
 };

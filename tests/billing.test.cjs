@@ -96,6 +96,52 @@ test('按币种汇总，不加总普通记录或归档项，周付按未来30天
     [{currency:'USD',monthly:0,yearly:1,upcoming:3}])
 })
 
+test('人民币预测覆盖含今天的 30 天，保留原币分组并按日元、韩元、越南盾主单位换算',()=>{
+  const day='2026-01-01'
+  const events=[
+    subscription(day,'week',{amount:100,auto:true}),
+    subscription('2026-01-30','month',{currency:'CNY',amount:1200}),
+    subscription(day,'month',{currency:'JPY',amount:1200}),
+    subscription(day,'month',{currency:'KRW',amount:9000}),
+    subscription(day,'month',{currency:'VND',amount:10000}),
+    {...subscription(day,'year',{currency:'EUR'}),archived:true},
+    subscription(day,'month',{currency:'GBP',amount:0}),{date:day}
+  ]
+  const result=B.summary(events,day,{USD:7.1234,CNY:99,JPY:0.04,KRW:0.005,VND:0.00028})
+  assert.deepEqual(result.missing,[])
+  assert.deepEqual(result.cny,{currency:'CNY',upcoming:14342,monthly:13867,yearly:166402})
+  assert.deepEqual(result.totals,B.summary(events,day).totals)
+  assert.equal(result.soon.length,9)
+  assert.doesNotThrow(()=>JSON.stringify(result))
+})
+
+test('单币种也折人民币，半分向上取整，跨币种和跨期合计均只舍入一次',()=>{
+  const day='2026-01-01'
+  const single=subscription(day,'quarter',{amount:100})
+  assert.deepEqual(B.summary([single],day,{USD:1.005}).cny,
+    {currency:'CNY',upcoming:101,monthly:34,yearly:402})
+  const tiny=subscription(day,'month',{amount:5000000})
+  assert.deepEqual(B.summary([tiny],day,{USD:1e-7}).cny,
+    {currency:'CNY',upcoming:1,monthly:1,yearly:6})
+  const plans=['USD','EUR'].map(currency=>subscription(day,'month',{currency,amount:1}))
+  assert.deepEqual(B.summary(plans,day,{USD:0.3,EUR:0.3}).cny,
+    {currency:'CNY',upcoming:1,monthly:1,yearly:7})
+  const local=subscription('2026-01-31','month',{currency:'CNY',amount:500})
+  assert.deepEqual(B.summary([local],day).cny,{currency:'CNY',upcoming:0,monthly:500,yearly:6000})
+})
+
+test('汇率缺失或无效时列明去重后的币种，绝不返回部分人民币合计',()=>{
+  const events=['CNY','USD','USD','JPY','EUR'].map(currency=>subscription('2026-01-01','year',{currency}))
+  for(const USD of [undefined,null,0,-1,'7.5',NaN,Infinity]){
+    const result=B.summary(events,'2026-01-02',{USD,EUR:8})
+    assert.equal(result.cny,null)
+    assert.deepEqual(result.missing,['USD','JPY'])
+    assert.equal(result.totals.length,4)
+    assert.equal(result.overdue.length,5)
+  }
+  assert.deepEqual(B.summary(events,'2026-01-01',null).missing,['USD','JPY','EUR'])
+})
+
 test('原生桌面与提醒的手动/自动订阅时间和 JS 一致',()=>{
   const lines=[]
   for(const repeat of B.cycles)for(const auto of [false,true])for(const index of [0,1,3]){

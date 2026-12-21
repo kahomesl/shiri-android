@@ -59,7 +59,39 @@
     return updated
   }
 
-  function summary(events,day = D.today()) {
+  function total(currency,upcoming,sixYears,scale=1n) {
+    const round=(value,unit)=>Number((value+unit/2n)/unit)
+    return {currency,upcoming:round(upcoming,scale),monthly:round(sixYears,72n*scale),yearly:round(sixYears,6n*scale)}
+  }
+
+  function yuan(totals,rates) {
+    const missing=[], parts=[]
+    let precision=0
+    for (const {currency,upcoming,sixYears} of totals.values()) {
+      const rate=currency==='CNY'?1:rates?.[currency]
+      if (!Number.isFinite(rate)||rate<=0) { missing.push(currency); continue }
+      // Convert one minor unit to fen at the quoted decimal precision, including
+      // scientific notation. Keep fractional fen until all currencies are added.
+      const [base,exponent=0]=String(rate).split('e')
+      const [whole,fraction='']=base.split('.')
+      const places=fraction.length-Number(exponent)+digits(currency)-2
+      precision=Math.max(precision,places)
+      parts.push({upcoming,sixYears,places,coefficient:BigInt(whole+fraction)})
+    }
+    if (missing.length) return {missing,cny:null}
+    let due=0n, cost=0n
+    for (const part of parts) {
+      const factor=part.coefficient*10n**BigInt(precision-part.places)
+      due+=part.upcoming*factor
+      cost+=part.sixYears*factor
+    }
+    const cny=total('CNY',due,cost,10n**BigInt(precision))
+    if (![cny.upcoming,cny.monthly,cny.yearly].every(Number.isSafeInteger))
+      return {missing:[...totals.keys()].filter(code=>code!=='CNY'),cny:null}
+    return {missing,cny}
+  }
+
+  function summary(events,day = D.today(),rates) {
     const rows = [], soon = [], totals = new Map()
     const end = D.add(day,29)
     for (const e of events) {
@@ -68,22 +100,22 @@
       if (!date) continue
       rows.push({e,date,n:D.diff(day,date)})
       const {amount,currency} = e.subscription
-      if (!totals.has(currency)) totals.set(currency,{currency,sixYears:0,upcoming:0})
-      const total = totals.get(currency)
+      if (!totals.has(currency)) totals.set(currency,{currency,sixYears:0n,upcoming:0n})
+      const group = totals.get(currency)
       // Six years is divisible by both two- and three-year terms. Sum before
       // rounding, using 52 weeks per year only for the annualized rates.
-      total.sixYears += amount*(e.repeat === 'week' ? 312 : 72/D.cycleMonths[e.repeat])
+      group.sixYears += BigInt(amount*(e.repeat === 'week' ? 312 : 72/D.cycleMonths[e.repeat]))
       for (const due of D.between(e,day,end)) {
-        total.upcoming += amount
+        group.upcoming += BigInt(amount)
         soon.push({e,date:due,n:D.diff(day,due)})
       }
     }
     const byDate = (a,b) => a.n-b.n
     rows.sort(byDate)
     soon.sort(byDate)
-    return {rows,overdue:rows.filter(r=>r.n<0),soon,
+    return {rows,overdue:rows.filter(r=>r.n<0),soon,...yuan(totals,rates),
       totals:Array.from(totals.values(), ({currency,sixYears,upcoming}) =>
-        ({currency,monthly:Math.round(sixYears/72),yearly:Math.round(sixYears/6),upcoming}))}
+        total(currency,upcoming,sixYears))}
   }
 
   const Billing = {cycles,currencies,digits,parseAmount,input,money,validURL,valid,renew,summary}

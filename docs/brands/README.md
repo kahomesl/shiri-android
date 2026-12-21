@@ -22,6 +22,7 @@ Static SVG marks were isolated where applicable, centered and optically sized. M
 | 优酷 | [youku.svg](../../web/brands/youku.svg) | [SVGLOGO](https://github.com/HeyHuazi/SVGLOGO/blob/7f74ca16c86ada8a41265bd08335998f6f269452/static/library/tools/youku.svg) |
 | UU加速器 | [uubooster.svg](../../web/brands/uubooster.svg) | [网易 UU 加速器](https://uu.163.com/) · [标志参考](https://uu.163.com/res/img/share.png) |
 | UU远程 | [uuremote.svg](../../web/brands/uuremote.svg) | [网易 UU 远程](https://uuyc.163.com/) · [标志参考](https://uuyc.res.netease.com/pc/gw/20241129172408/img/logo_f05fa07b.png) |
+| 联合国儿童基金会月捐 | [unicef.svg](../../web/brands/unicef.svg) | 拾日原创公益图案，非官方标志 · Original donation illustration, not an official UNICEF logo |
 | 网易云音乐 | [neteasecloudmusic.svg](../../web/brands/neteasecloudmusic.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/neteasecloudmusic.svg) |
 | 百度网盘 | [baidupan.svg](../../web/brands/baidupan.svg) | [SVGLOGO](https://github.com/HeyHuazi/SVGLOGO/blob/7f74ca16c86ada8a41265bd08335998f6f269452/static/library/tools/baiducould.svg) |
 | 夸克网盘 | [quark.svg](../../web/brands/quark.svg) | [SVGLOGO](https://github.com/HeyHuazi/SVGLOGO/blob/7f74ca16c86ada8a41265bd08335998f6f269452/static/library/tools/quarkpan.svg) |

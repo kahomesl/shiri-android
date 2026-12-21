@@ -104,6 +104,7 @@ const widgetColors={
   svcYouku:["#e6faff","#ff456f","#111d35","#b8395e"],
   svcUuBooster:["#12162f","#00edcf","#ffffff","#00edcf"],
   svcUuRemote:["#e7f4ff","#008bff","#111d35","#075fae"],
+  svcUnicef:["#e8f7ff","#008dc7","#111d35","#056b9b"],
   svcNeteasecloudmusic:["#350e23","#ff715b","#ffffff","#ff715b"],
   svcBaidupan:["#edf6ff","#3482ff","#111d35","#2a64c2"],
   svcQuark:["#07234d","#60fcef","#ffffff","#60fcef"],

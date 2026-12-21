@@ -27,13 +27,14 @@ function templateKey(t){
   return JSON.stringify([t.kind,t.picks,Object.entries(t.style).sort(([a],[b])=>a.localeCompare(b))])
 }
 function widgetTemplatePicker(w){
-  const options=(data.widgetTemplates||[]).map((t,i)=>{
-    if(w.kind!==t.kind)return ''
+  const items=[]
+  for(const [i,t] of (data.widgetTemplates||[]).entries()){
+    if(w.kind!==t.kind)continue
     const names=t.picks.filter(available).map(id=>find(id).alias||find(id).title)
     const caption=names.join(' · ')||(t.picks.length?tr("需要重新选择"):tr("自动选择"))
-    return `<option value="${i}">${esc((i+1)+' · '+caption)}</option>`
-  }).join('')
-  return options?`<label class="line templateChoice">${tr("备份模板")}<select id="widgetTemplate"><option value="">${tr("选择模板")}</option>${options}</select></label>`:''
+    items.push([i,(i+1)+' · '+caption])
+  }
+  return items.length?`<label class="line templateChoice">${tr("备份模板")}${menuField('widgetTemplate',tr("备份模板"),items,'',tr("选择模板"))}</label>`:''
 }
 function useWidgetTemplate(index){
   if(index==='')return
