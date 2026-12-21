@@ -25,3 +25,7 @@ Shiri selects, edits, abridges, categorizes and reorders historical entries. The
 BandwagonHost、RackNerd 和 VMISS 封面中的第三方名称及标识归各自权利人所有，不在 MIT 授权范围内。使用这些封面不代表合作或背书。
 
 The names and marks in `web/art/bandwagon.svg`, `web/art/racknerd.svg` and `web/art/vmiss.svg` belong to their respective owners and are excluded from the MIT grant. Their inclusion implies no affiliation or endorsement.
+
+[订阅图标及逐项来源](docs/brands/README.md) 使用 Simple Icons、Lobe Icons、SVGLOGO、HD-Icons 和现有封面中的标志。服务名称和图标仅用于识别，归各自权利人所有，不表示官方授权或推荐。
+
+[Subscription icons and individual credits](docs/brands/README.md) include marks from Simple Icons, Lobe Icons, SVGLOGO, HD-Icons and the existing covers. Service names and marks are used solely for identification and belong to their respective owners. Their inclusion implies no affiliation or endorsement.

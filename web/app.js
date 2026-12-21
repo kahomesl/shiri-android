@@ -17,7 +17,7 @@ const leads=[-1,0,1,2,3,7,14,30]
 const reminderDays=e=>e.lead<0?[]:[e.lead,...(e.extraLeads||[])]
 const dayUnit=n=>english()?(Math.abs(n)===1?'day':'days'):'天'
 const before=n=>english()?(n<0?'None':n===0?'On the day':n+' '+dayUnit(n)+' before'):n<0?tr('不提醒'):n===0?tr('当天'):'提前 '+n+' 天'
-const groups={生活:'leaf',生日:'cake',纪念日:'heart',工作:'work',旅行:'plane',学习:'book',节日:'lantern'}
+const groups={生活:'leaf',生日:'cake',纪念日:'heart',工作:'work',旅行:'plane',学习:'book',节日:'lantern',订阅:'wallet'}
 const themes={auto:'跟随系统',light:'浅色',dark:'深色'}
 const rank={near:'按日期远近',new:'按添加顺序',name:'按名称排序'}
 const mm=matchMedia('(prefers-color-scheme:dark)')
@@ -63,6 +63,7 @@ function validate(d){
     Object.keys(themes).includes(d.theme)&&Object.keys(rank).includes(d.order))
   check(d.language===undefined||['zh-CN','zh-TW','en'].includes(d.language))
   check(d.festivalSet===undefined||['cn','western','orthodox','islamic'].includes(d.festivalSet))
+  if(d.widgetTemplates!==undefined)check(validTemplates(d.widgetTemplates))
   const ids=new Set()
   for(const e of d.events){
     check(typeof e.id==='string'&&/^[a-f0-9]{24}$/.test(e.id)&&!ids.has(e.id))
@@ -74,7 +75,7 @@ function validate(d){
       (e.rule===undefined||(original&&original.rule===e.rule&&e.repeat==='year'&&e.lunar===original.lunar))&&
       D.valid(e.date)&&['lunar','archived','pinned'].every(k=>typeof e[k]==='boolean')&&
       Object.keys(motifs).includes(e.motif)&&validCover(e)&&
-      Object.keys(names).includes(e.repeat)&&(!e.lunar||['none','year'].includes(e.repeat))&&
+      (e.subscription!==undefined?Billing.valid(e):Object.keys(names).includes(e.repeat))&&(!e.lunar||['none','year'].includes(e.repeat))&&
       leads.includes(e.lead)&&typeof e.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time))
     if(e.extraLeads!==undefined)check(e.lead>=0&&Array.isArray(e.extraLeads)&&e.extraLeads.length<=6&&
       e.extraLeads.every((n,i)=>leads.includes(n)&&n>(i?e.extraLeads[i-1]:e.lead)))
@@ -84,6 +85,10 @@ function validate(d){
 function prepare(e){
   const clean={}
   for(const k of ['id','title','date','repeat','lunar','lead','time','group','note','pinned','archived','scene','motif','origin']) clean[k]=e[k]
+  if(e.subscription){
+    const {amount,currency,auto,url,index=0}=e.subscription
+    clean.subscription={amount,currency,auto,url,index}
+  }
   if(e.alias?.trim())clean.alias=e.alias.trim()
   if(e.scene==='photo') clean.photo=e.photo
   if(e.extraLeads?.length) clean.extraLeads=e.extraLeads
@@ -110,19 +115,6 @@ function update(e){
   else list.unshift(e)
   return commit({events:list})
 }
-function onBackup(raw){
-  try{
-    const d=JSON.parse(raw);validate(d)
-    const saved=new Set(data.events.map(e=>e.id))
-    const add=d.events.filter(e=>!saved.has(e.id))
-    if(!add.length) return toast(tr("没有需要导入的新日子"))
-    if(!confirm(`${tr("从备份导入")} `+add.length+` ${tr("个日子？已有记录会保留，重复编号将跳过。")}`)) return
-    if(commit({events:[...data.events,...add.map(prepare)]})){
-      go('days');toast(`${tr("已导入")} `+add.length+` ${tr("个日子")}`)
-      if(add.some(e=>!e.archived&&e.lead>=0)&&host&&!host.notificationsEnabled()) host.requestNotifications()
-    }
-  }catch{toast(tr("无法识别这个拾日备份，未修改记录"))}
-}
 function toast(msg){
   clearTimeout(timer);$('toast').textContent=msg;$('toast').classList.add('show')
   timer=setTimeout(()=>$('toast').classList.remove('show'),2600)
@@ -146,6 +138,7 @@ function show(type,html){
 }
 function dismiss(force=false){
   if(choice){closeChoices();if(!force)return false}
+  if(sheet==='restoreBackup')finishBackupImport()
   if(!force&&sheet==='edit'&&dirty&&!confirm(tr("放弃还没保存的修改？")))return false
   $('overlay').hidden=true;$('sheet').innerHTML='';sheet='';dirty=false
   document.body.classList.remove('modal');return true
@@ -156,6 +149,7 @@ function sheetTop(title,save=''){
 function go(name){
   const changed=section!==name
   dismiss(true);section=name;searching=false;query='';group='';tab='all'
+  if(section==='subscriptions')billFilter='all'
   if(section==='calendar'){selected='';month=today.slice(0,7)}
   window.scrollTo(0,0);render()
   if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -163,13 +157,14 @@ function go(name){
       {duration:240,easing:'cubic-bezier(.2,.75,.2,1)'})
 }
 function render(){
-  const links={days:tr("日子"),calendar:tr("日历"),plus:tr("添加日子"),archive:tr("归档"),settings:tr("设置")}
+  const links={days:tr("日子"),calendar:tr("日历"),plus:section==='subscriptions'?tr("添加订阅"):tr("添加日子"),archive:tr("归档"),settings:tr("设置")}
   $('nav').setAttribute?.('aria-label',english()?'Main navigation':data.language==='zh-TW'?'主導覽':'主导航')
   $('nav').innerHTML=Object.entries(links).map(([key,label])=>key==='plus'?btn('new',icon(key,29),'add',label):
     btn('go',icon(key,24)+label,section===key?'here':'',label,key)).join('')
   if(section==='days'||section==='archive') home()
   if(section==='calendar') calendar()
   if(section==='settings') settings()
+  if(section==='subscriptions')subscriptions()
 }
 function hero(r,detail=false){
   const {e,n,date}=r
@@ -183,7 +178,7 @@ function hero(r,detail=false){
 }
 function item(r){
   const {e,n,date}=r
-  const extra=e.pinned?icon('pin',14):e.lead>=0?icon('bell',14):e.repeat!=='none'&&!e.festival?icon('repeat',14):''
+  const extra=e.subscription?icon('membership',15):e.pinned?icon('pin',14):e.lead>=0?icon('bell',14):e.repeat!=='none'&&!e.festival?icon('repeat',14):''
   return btn('detail',badge(e.motif)+`<span class="itemText"><strong>${esc(e.title)}</strong><small>${date.replaceAll('-','.')} · ${weekday(date)} ${extra}</small></span>
   <span class="count ${n<0?'past':n===0?'today':''}">${n===0?tr("今天"):`<b>${Math.abs(n)}</b><span>${english()?dayUnit(n)+(n<0?' ago':''):n<0?'天前':'天'}</span>`}</span>`,'item','',section==='calendar'?e.id+'@'+date:e.id)
 }
@@ -193,7 +188,7 @@ function home(){
   const arch=section==='archive'
   const actions=(!arch?tool('calc',tr("日期计算器")):'')+tool('search',tr("搜索"))
   $('page').innerHTML=(searching?`<header class="search"><label>${icon('search')}<input type="search" placeholder="${tr("搜索名称、备注或日期")}" id="q" value="${esc(query)}"></label>${btn('search',tr("取消"),'link')}</header>`:
-    subhead(arch?tr("归档"):tr("拾日"),arch?tr("已归档的日子不再提醒"):english()?weekday(today)+', '+pretty(today):md(today)+' '+weekday(today)+`　${tr("农历")}`+lunarLabel(D.lunar(today)),actions))+'<div id="results"></div>'
+    subhead(arch?tr("归档"):tr("拾日")+btn('go',icon('membership',16)+tr("订阅管理"),'subEntry',tr("订阅管理"),'subscriptions'),arch?tr("已归档的日子不再提醒"):english()?weekday(today)+', '+pretty(today):md(today)+' '+weekday(today)+`　${tr("农历")}`+lunarLabel(D.lunar(today)),actions))+'<div id="results"></div>'
   results()
 }
 function results(){
@@ -239,16 +234,18 @@ function openEvent(id,date){
   const line=(k,s)=>`<div class="info">${icon(k,18)}<span>${s}</span></div>`
   const action=(key,name,act=key)=>btn(act,icon(key,20)+name,'detailAct')
   const lunar=D.lunar(r.date)
-  show('detail',sheetTop(tr("日子详情"))+hero(r,true)+`<div class="details">`+
+  show('detail',sheetTop(e.subscription?tr("订阅详情"):tr("日子详情"))+hero(r,true)+(e.subscription?chargeDetails(e):'')+`<div class="details">`+
     (e.title.length>7?line('home',esc(e.title)):'')+
-    line('tag',esc(category(e.group))+(english()?
+    line('tag',esc(category(e.group))+(e.subscription?'':english()?
       (e.rule?' · '+D.ruleTextEn[e.rule]:rec?' · '+tr(names[e.repeat])+(e.lunar?' (lunar)':''):''):(e.rule?` ${tr("· 每年")}`+ruleName(e.rule):rec?' · '+(e.lunar?tr("农历"):tr("公历"))+tr(names[e.repeat])+tr("重复"):'')))+
     line('calendar',(english()?'Lunar '+lunar.year+' / '+lunarLabel(lunar):tr("农历")+lunar.year+'年'+lunarLabel(lunar))+(e.date!==r.date&&!e.festival?`　${tr("始于")} `+pretty(e.date):''))+
     (e.lead>=0?line('bell',e.archived?tr("已暂停提醒"):reminderDays(e).map(before).join(' · ')+
       '\n'+reminderText(reminderPlan(e))+(host&&!host.notificationsEnabled()?tr("（通知未开启）"):'')):'')+
     (e.note?line('note',esc(e.note)):'')+`</div><div class="actRow">${e.festival?action('plus',tr("加入我的日子"),'adopt'):
      action('edit',tr("编辑"))+(!e.archived?action('pin',e.pinned?tr("取消置顶"):tr("置顶")):'')+action(e.archived?'restore':'archive',e.archived?tr("恢复"):tr("归档"),'move')}
-    ${action('image',tr("存图"))}${!e.festival?action('trash',tr("删除")):''}</div>`)
+    ${action('image',tr("存图"))}${!e.festival?action('trash',tr("删除")):''}</div>`+
+    (e.subscription?btn('detach',tr("转为普通倒数日"),'convert link'):!e.festival&&!e.lunar&&!e.rule&&!e.archived?
+      btn('convert',icon('membership',17)+tr("转为订阅"),'convert link','',e.id):''))
 }
 
 const dateInput=(id,s)=>`<input type="date" id="${id}" min="1901-01-01" max="2099-12-31" value="${s}">`
@@ -263,6 +260,10 @@ function lunarInputs(){
     select('ld',Array.from({length:months.find(m=>m.month===month).days},(_,i)=>op(i+1,english()?i+1:LunarUtil.DAY[i+1],day)))+'</div>'
 }
 function dateFields(){
+  if(draft.subscription){
+    $('dateFields').innerHTML=subscriptionDates()
+    notifyFields();return
+  }
   const s=draft.date
   $('dateFields').innerHTML=`<div class="line"><span>${tr("日期")}</span><div class="segments">${[false,true].map(l=>btn('lunar',l?tr("农历"):tr("公历"),l===draft.lunar?'active':'','',l?'1':'0')).join('')}</div>
   ${draft.lunar?'':dateInput('date',s)}</div>
@@ -283,7 +284,7 @@ function reminderPlan(e,day=D.today(),now=Date.now()){
     let date=D.next(e,D.add(day,lead))
     if(!date)continue
     let alarm=at(D.add(date,-lead))
-    if(alarm<=now&&e.repeat!=='none'){
+    if(alarm<=now&&e.repeat!=='none'&&(!e.subscription||e.subscription.auto)){
       date=D.next(e,D.add(date,1))
       if(!date)continue
       alarm=at(D.add(date,-lead))
@@ -338,6 +339,10 @@ function tagFields(){
 }
 function editor(e,adopt=false){
   draft=e?{...e}:blank()
+  if(e?.subscription){
+    draft.subscription={...e.subscription}
+    manualIndex=e.subscription.auto?D.cycleIndex(e,today):e.subscription.index
+  }
   if(!e&&section==='calendar') draft.date=selected||(month===today.slice(0,7)?today:month+'-01')
   if(!e&&group){draft.group=group;if(Object.hasOwn(groups,group))draft.motif=groups[group]}
   if(adopt) draft={...draft,id:uid(),date:viewedDate||occurrence(e),origin:e.id,festival:false}
@@ -345,15 +350,18 @@ function editor(e,adopt=false){
   showLeads=draft.lead>=0;skipOnce=''
   // An existing reminder may already have been delivered. Editing a title
   // should not require opting out of a second reminder.
-  if(showLeads&&!draft.onceOn&&data.events.some(item=>item.id===draft.id)){
+  if(showLeads&&!draft.onceOn&&data.events.some(item=>item.id===draft.id&&!!item.subscription===!!draft.subscription)){
     const plan=reminderPlan(draft)
     if(plan.missed)skipOnce=plan.target
   }
-  show('edit',sheetTop(e&&!adopt?tr("编辑日子"):tr("添加日子"),'save')+`
+  const title=draft.subscription?(draft.subscription.amount?tr("编辑订阅"):tr("添加订阅")):e&&!adopt?tr("编辑日子"):tr("添加日子")
+  show('edit',sheetTop(title,'save')+`
     <div class="formBox">
-      <div class="titleInput">${btn('motifs',badge(draft.motif),'iconField',tr("选择图标"))}<input type="text" id="title" maxlength="60" placeholder="${tr("给这个日子起个名字")}" value="${esc(draft.title)}" aria-label="${tr("日子名称")}"></div>
+      <div class="titleInput">${btn('motifs',badge(draft.motif),'iconField',tr("选择图标"))}<input type="text" id="title" maxlength="60" placeholder="${draft.subscription?tr("订阅名称"):tr("给这个日子起个名字")}" value="${esc(draft.title)}" aria-label="${tr("日子名称")}"></div>
+      ${draft.subscription?btn('motifs',tr("选择服务图标")+icon('right',14),'link iconLink'):''}
       <div id="dateFields"></div>
     </div>
+    ${draft.subscription?subscriptionFields(draft):''}
     <div class="formBox"><div id="notify"></div><div id="tags"></div>
       <label class="line">${tr("置顶显示")}<input id="pinned" type="checkbox" ${draft.pinned?'checked':''}></label>
     </div>
@@ -366,14 +374,25 @@ function editor(e,adopt=false){
 function editInput(t){
   dirty=true
   switch(t.id){
+    case 'billAmount':case 'billCurrency':case 'billAuto':case 'billURL':chargeInput(t);break
     case 'alias':draft.alias=t.value;break
     case 'title':case 'note':draft[t.id]=t.value;break
     case 'time':draft.time=t.value;skipOnce='';notifyFields();break
     case 'repeat':
-      if(draft.repeat!==t.value){draft.repeat=t.value;delete draft.rule;skipOnce='';dateFields()}
+      if(draft.repeat!==t.value){
+        if(draft.subscription){
+          draft.date=billDate(draft)
+          manualIndex=draft.subscription.index=0
+          delete draft.onceOn
+        }
+        draft.repeat=t.value;delete draft.rule;skipOnce='';dateFields()}
       break
     case 'date':
       if(!D.valid(t.value)){toast(tr("请选择 1901 至 2099 年内的日期"));dateFields();return}
+      if(draft.subscription){
+        if(t.value===billDate(draft))return
+        manualIndex=draft.subscription.index=0;delete draft.onceOn
+      }
       if(draft.date!==t.value){delete draft.rule;skipOnce=''}
       draft.date=t.value;dateFields();break
     case 'ly':case 'lm':case 'ld':{
@@ -398,6 +417,9 @@ function editInput(t){
   }
 }
 function setMotif(key){
+  if(draft.subscription&&key.startsWith('svc')&&!$('title').value.trim()){
+    $('title').value=draft.title=tr(motifs[key][0])
+  }
   draft.motif=key;dirty=true
   document.querySelector('[data-do="motifs"]').innerHTML=badge(key)
   closeChoices()
@@ -405,6 +427,7 @@ function setMotif(key){
 function save(){
   draft.title=$('title').value.trim();draft.note=$('note').value.trim()
   if(!draft.title){toast(tr("请先填上日子名称"));$('title').focus();return}
+  if(draft.subscription&&!readCharge())return
   if(draft.lead>=0&&!draft.time){toast(tr("请选择提醒时间"));return}
   if(!draft.time)draft.time='09:00'
   const plan=reminderPlan(draft)
@@ -426,10 +449,11 @@ function save(){
   }
   if(!update(record))return
   draft=record
+  if(record.subscription)billCurrency=record.subscription.currency
   if(draft.archived)go('archive')
   else if(section==='calendar'){
     selected=occurrence(draft);month=selected.slice(0,7);dismiss(true);render()
-  } else go('days')
+  } else go(section==='subscriptions'&&draft.subscription?'subscriptions':'days')
   toast(draft.lead>=0&&!draft.archived?reminderText(plan):tr("已保存"))
   if(!draft.archived&&draft.lead>=0&&host&&!host.notificationsEnabled())host.requestNotifications()
 }
@@ -529,10 +553,11 @@ function settings(){
       ${tile('widget',tr("桌面小组件"),tr("日子与外观"))}</div>
       <p class="help">${tr("提醒按手机本地时间发送，系统省电时可能延迟。")}</p>
       <h3 class="caption">${tr("本机数据")}</h3><div class="card">
+      ${tile('archive',tr("自动备份"),typeof backupState==='function'?backupTitle(backupState()):'','backups')}
       ${tile('upload',tr("导出备份"),data.events.length+(english()&&data.events.length===1?' date':` ${tr("个日子")}`),'export')}
-      ${tile('download',tr("导入备份"),tr("合并记录"),'import')}</div>
-      <p class="help">${tr("换机或卸载前请先导出备份。有相册封面时会导出 ZIP 文件，恢复时直接选取，无需解压。备份未加密，请妥善保管。")}</p>
-      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.2.0')}</div>
+      ${tile('download',tr("导入备份"),tr("预览并合并"),'import')}</div>
+      <p class="help">${tr("日子、订阅、照片、偏好和小组件模板一起备份。可直接导入 JSON 或 ZIP。文件未加密，请妥善保管。")}</p>
+      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.3.0')}</div>
       <p class="help">${tr("点「检查更新」从 GitHub 获取新版。更新前会校验安装包和签名，日子和照片保存在手机里。")}</p>`
 }
 async function poster(e){
@@ -572,7 +597,17 @@ document.addEventListener('click',ev=>{
     case 'chooseCalendar':chooseCalendar();break
     case 'useCalendar':useLanguage('en',v);break
     case 'go':go(v);break
-    case 'new':editor();break
+    case 'goDays':go('days');break
+    case 'new':if(section==='subscriptions')startSubscription();else editor();break
+    case 'newBill':startSubscription();break
+    case 'billFilter':billFilter=v;subscriptions();break
+    case 'pickExisting':chooseExisting();break
+    case 'convert':if(find(v))startSubscription(find(v));break
+    case 'detach':detachBill(e);break
+    case 'paid':markRenewed(e);break
+    case 'website':
+      if(e?.subscription?.url&&Billing.validURL(e.subscription.url)&&!host?.openWebsite?.(new URL(e.subscription.url).href))toast(tr("无法打开，请检查浏览器和网址"))
+      break
     case 'close':dismiss();break
     case 'search':
       searching=!searching;query='';group='';tab='all';home();$('q')?.focus();break
@@ -654,7 +689,12 @@ document.addEventListener('click',ev=>{
     case 'cancelWidget':host.cancelWidget();break
     case 'saveWidget':saveWidget();break
     case 'updates':if(host)host.checkUpdates();else toast(tr("请在安卓应用中检查更新"));break
-    case 'info':textSheet(tr("拾日 2.2.0"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p>`);break
+    case 'info':textSheet(tr("拾日 2.3.0"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p><details><summary>${tr("图标")} · Licenses</summary><pre class="credits">${esc(typeof brandNotices==='string'?brandNotices:'docs/brands')}</pre></details>`);break
+    case 'backups':backupPanel();break
+    case 'backupFolder':host?.chooseBackupFolder();break
+    case 'backupNow':host?.backupNow();break
+    case 'disableBackup':if(confirm(tr("关闭后不再自动写入，已保存的备份将保留。")))host.disableBackup();break
+    case 'applyBackup':applyBackup();break
     case 'export':{
       const json=JSON.stringify(data)
       if(host)host.exportBackup(json)
@@ -672,13 +712,15 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',({target:t})=>{
   if(sheet==='chooseWidget'&&widget.appearance)widgetStyleInput(t)
   if(t.id==='q'){query=t.value;results()}
-  if(sheet==='edit'&&['title','note','alias'].includes(t.id))editInput(t)
+  if(sheet==='edit'&&['title','note','alias','billAmount','billURL'].includes(t.id))editInput(t)
   if(sheet==='calc'&&t.id==='offset')calculate()
 })
 document.addEventListener('change',({target:t})=>{
   if(sheet==='edit'&&!choice){editInput(t);return}
   if(sheet==='calc'){if(t.id!=='offset')calculate();return}
   if(t.id==='month'){if(D.valid(t.value+'-01')){month=t.value;selected=''}calendar()}
+  if(t.id==='widgetTemplate'){useWidgetTemplate(t.value);return}
+  if(t.id==='currencySummary'){billCurrency=t.value;subscriptions();return}
   if(t.id==='language'){
     if(t.value==='en'){ t.value=data.language||'zh-CN';chooseCalendar() }
     else useLanguage(t.value)
@@ -699,6 +741,7 @@ function onResume(){
   if(widgetId)return
   const now=D.today()
   if(sheet==='edit'&&draft.lead>=0&&!choice)notifyFields()
+  if(sheet==='backups')backupPanel()
   if(now!==today){
     const previousDate=historyDate()
     if(!selected&&month===today.slice(0,7))month=now.slice(0,7)

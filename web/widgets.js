@@ -16,6 +16,7 @@ function widgetSettings(){
       '</strong><small>'+esc(desc)+'</small></span>'+icon('right',17),'line',tr("编辑")+w.title+' '+(i+1),w.id)
   }).join('')
   show('widgets',sheetTop(tr("桌面小组件"))+
+    (typeof data!=='undefined'&&data.widgetTemplates?.length?'<p class="help">'+tr("添加同尺寸小组件时选择「备份模板」，可恢复原来的日子、顺序和外观。")+'</p>':'')+
     (all.length?`<h3>${tr("已添加")}</h3><div class="widgetList">`+rows+'</div>':'')+
     `<h3>${tr("添加方法")}</h3><div class="prose"><p>${tr("长按桌面空白处，打开「小组件」，搜索「拾日」，长按拖到桌面。")}</p>`+
     `<p>${tr("单日卡有 1×1、2×1、2×2 和 4×2 四种。想同时看多个日子，选 2×2「日子清单」或 4×2「宽幅清单」。上下滑动清单能看更多，点一行就能查看详情。")}</p>`+
@@ -39,7 +40,7 @@ function chooseWidget(id){
   const tabs=widget.history?'':'<div class="widgetTabs">'+
     btn('widgetTab',tr("选择日子"),'selected','','days')+btn('widgetTab',tr("外观"),'','','style')+'</div>'
   show('chooseWidget','<div class="sheetTop">'+back+'<h2>'+esc(widget.title)+'</h2>'+
-    btn('saveWidget',tr("保存"),'save')+'</div>'+tabs+'<div id="widgetChoice"></div>')
+    btn('saveWidget',tr("保存"),'save')+'</div>'+(typeof widgetTemplatePicker==='function'?widgetTemplatePicker(widget):'')+tabs+'<div id="widgetChoice"></div>')
   if(widget.history)widgetAppearance()
   else widgetChoice()
 }
@@ -84,6 +85,7 @@ function saveWidget(){
   if(!automatic&&!picks.length)return toast(tr("请先选择日子"))
   const style={...widget.style}
   if(widget.history)style.mode=backgroundMode()
+  if(style.mode!=='image'){delete style.scene;delete style.photo}
   if(style.scene==='photo'&&style.photo?.startsWith('data:')){
     style.photo=host.storePhoto(style.photo.split(',')[1])
     if(!style.photo)return toast(tr("照片保存失败，请检查可用空间"))

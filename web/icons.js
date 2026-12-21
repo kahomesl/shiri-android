@@ -1,4 +1,5 @@
 const paths = {
+  membership:'M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM6 3h12M2 11h20M6 16h4',
   globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3Q4 12 12 21Q20 12 12 3Z',
   home:'M5 3.5h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2ZM7.5 2v4M16.5 2v4M3 9h18M8 14h5M8 17.5h8',
   days:'M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 22h10M4 8h16M8 2v3M16 2v3M10 12l2-1v5',
@@ -100,7 +101,15 @@ const motifGroups={
   '旅行':['plane','mountain','car','train','camera','ship','tent','beach','globe','suitcase','hotel','bike'],
   '兴趣运动':['music','movie','running','football','basketball','palette','game','guitar','swim','tennis','fitness','headphones']
 }
+if(typeof serviceIcons!=='undefined'){
+  Object.assign(motifs,serviceIcons)
+  Object.assign(motifGroups,serviceGroups)
+}
 function badge(key){
+  if(typeof serviceIcons!=='undefined'&&Object.hasOwn(serviceIcons,key)){
+    const [name,bg,src,size]=serviceIcons[key]
+    return `<span class="badge serviceBadge" style="background:${bg}"><img src="${src}" style="width:${size}%;height:${size}%" alt="${tr(name)}"></span>`
+  }
   const [label,bg,shape]=motifs[key]||motifs.day
   return `<span class="badge" style="background:${bg}"><svg aria-label="${tr(label)}" viewBox="0 0 32 32">${shape}</svg></span>`
 }

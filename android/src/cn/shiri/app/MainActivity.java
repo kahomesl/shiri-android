@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
 
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
-    private static final int IMPORT = 1, EXPORT = 2, IMAGE = 3, NOTIFICATIONS = 4, PHOTO = 5;
+    private static final int IMPORT = 1, EXPORT = 2, IMAGE = 3, NOTIFICATIONS = 4, PHOTO = 5, FOLDER = 6;
 
     private FrameLayout root;
     private WebView web;
@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
         }
         prefs = getSharedPreferences("days", MODE_PRIVATE);
         covers = new Covers(this);
+        if (widgetId == 0) BackupJob.schedule(getApplicationContext());
         root = new FrameLayout(this);
         web = new WebView(this);
         root.addView(web);
@@ -213,8 +214,7 @@ public class MainActivity extends Activity {
                     "window.openEvent(" + JSONObject.quote(id) + ")", null);
         }
         if (pendingImport != null) {
-            web.evaluateJavascript("window.onBackup(" + JSONObject.quote(pendingImport) + ")",
-                    ignored -> removeUnusedPhotos());
+            web.evaluateJavascript("window.onBackup(" + JSONObject.quote(pendingImport) + ")", null);
             pendingImport = null;
         }
     }
@@ -241,6 +241,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (updates != null) updates.close();
+        // A document provider may still be streaming the archive on a worker.
+        if (covers.hasPendingImport()) new Thread(covers::finishImport,"ImportCleanup").start();
         ready = false;
         root.removeView(web);
         web.destroy();
@@ -254,6 +256,18 @@ public class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        @JavascriptInterface public boolean openWebsite(String address) {
+            if (address == null || address.length() > 2048) return false;
+            try {
+                java.net.URI webLink = new java.net.URI(address);
+                if (!("https".equalsIgnoreCase(webLink.getScheme()) || "http".equalsIgnoreCase(webLink.getScheme()))
+                        || webLink.getHost() == null || webLink.getUserInfo() != null) return false;
+                startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(webLink.toASCIIString()))
+                        .addCategory(Intent.CATEGORY_BROWSABLE));
+                return true;
+            } catch (java.net.URISyntaxException | RuntimeException invalid) { return false; }
+        }
+
         @JavascriptInterface public void checkUpdates() {
             if (widgetId != 0) return;
             runOnUiThread(() -> {
@@ -337,16 +351,39 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void exportBackup(String json) {
-            byte[] data = json.getBytes(StandardCharsets.UTF_8);
-            if (data.length > Covers.MAX_JSON) {
+            try {
+                byte[] data = BackupJob.snapshot(getApplicationContext(), json);
+                choose(EXPORT, data, BackupJob.packed(data));
+            } catch (IOException | org.json.JSONException invalid) {
                 toast(text(R.string.too_large));
-                return;
             }
-            choose(EXPORT, data);
         }
 
         @JavascriptInterface public void importBackup() {
             choose(IMPORT, null);
+        }
+
+        @JavascriptInterface public void finishImport() { covers.finishImport(); }
+
+        @JavascriptInterface public String backupStatus() {
+            return BackupJob.status(getApplicationContext());
+        }
+
+        @JavascriptInterface public void chooseBackupFolder() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+                try { startActivityForResult(intent,FOLDER); }
+                catch (android.content.ActivityNotFoundException missing) { toast(text(R.string.picker_missing)); }
+            });
+        }
+
+        @JavascriptInterface public void backupNow() { runBackup(null); }
+
+        @JavascriptInterface public void disableBackup() {
+            BackupJob.disable(getApplicationContext());
+            backupChanged();
         }
 
         @JavascriptInterface public void pickPhoto() {
@@ -379,13 +416,29 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void choose(int request, byte[] bytes) {
+    private void backupChanged() {
+        runOnUiThread(() -> {
+            if (!isDestroyed() && ready)
+                web.evaluateJavascript("window.onBackupStatus && window.onBackupStatus()",null);
+        });
+    }
+
+    private void runBackup(Uri tree) {
+        BackupJob.manual(getApplicationContext(),tree,success -> {
+            toast(text(success ? R.string.backup_saved : R.string.auto_backup_failed));
+            backupChanged();
+        });
+        backupChanged();
+    }
+
+    private void choose(int request, byte[] bytes) { choose(request,bytes,false); }
+
+    private void choose(int request, byte[] bytes, boolean packed) {
         runOnUiThread(() -> {
             boolean read = request == IMPORT || request == PHOTO;
-            boolean packed = request == EXPORT && new String(bytes, StandardCharsets.UTF_8).contains("\"scene\":\"photo\"");
             Intent intent = new Intent(read ? Intent.ACTION_OPEN_DOCUMENT : Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
+            if (request == PHOTO || request == IMAGE) intent.putExtra(Intent.EXTRA_LOCAL_ONLY,true);
             intent.setType(request == PHOTO ? "image/*" : read ? "*/*" : request == IMAGE ? "image/png"
                     : packed ? "application/zip" : "application/json");
             if (!read) intent.putExtra(Intent.EXTRA_TITLE,
@@ -406,13 +459,17 @@ public class MainActivity extends Activity {
             updates.afterPermission();
             return;
         }
-        if (request != IMPORT && request != EXPORT && request != IMAGE && request != PHOTO) return;
+        if (request != IMPORT && request != EXPORT && request != IMAGE && request != PHOTO && request != FOLDER) return;
         byte[] bytes = pendingFile;
         pendingFile = null;
         if (result != RESULT_OK || intent == null || intent.getData() == null) return;
         Uri uri = intent.getData();
         if (!"content".equals(uri.getScheme())) {
             toast(text(R.string.local_file));
+            return;
+        }
+        if (request == FOLDER) {
+            runBackup(uri);
             return;
         }
         new Thread(() -> {
@@ -425,7 +482,7 @@ public class MainActivity extends Activity {
                 } else if (request == IMPORT) readBackup(uri);
                 else {
                     if (bytes == null) throw new IOException();
-                    try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                    try (OutputStream out = getContentResolver().openOutputStream(uri, request == EXPORT ? "w" : "wt")) {
                         if (out == null) throw new IOException();
                         if (request == EXPORT) covers.writeBackup(bytes, out);
                         else out.write(bytes);
@@ -433,7 +490,7 @@ public class MainActivity extends Activity {
                     toast(request == IMAGE ? text(R.string.image_saved) : text(R.string.backup_saved));
                 }
             } catch (IOException | RuntimeException failed) {
-                if (request == IMPORT) removeUnusedPhotos();
+                if (request == IMPORT) covers.finishImport();
                 toast(request == IMPORT ? text(R.string.bad_backup)
                         : request == PHOTO ? text(R.string.bad_photo) : text(R.string.save_failed));
             }
@@ -447,6 +504,10 @@ public class MainActivity extends Activity {
             json = covers.readBackup(in);
         }
         runOnUiThread(() -> {
+            if (isDestroyed() || isFinishing()) {
+                covers.finishImport();
+                return;
+            }
             pendingImport = json;
             deliverPending();
         });

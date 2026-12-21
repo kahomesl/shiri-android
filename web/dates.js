@@ -51,6 +51,35 @@
     return iso(Date.UTC(year, month - 1, Math.min(last, day)))
   }
 
+  const cycleMonths = Object.freeze({month:1, quarter:3, half:6, year:12, twoYears:24, threeYears:36})
+
+  // Count paid terms from the original day. Advancing Feb 28 must not turn a
+  // Jan 31 subscription into a permanent 28th-of-the-month subscription.
+  function cycleDate({date,repeat}, index = 0) {
+    if (!valid(date) || !Number.isInteger(index) || index < 0 || index > diff(date,'2099-12-31')) return null
+    if (repeat === 'week') {
+      const target = add(date,index*7)
+      return valid(target) ? target : null
+    }
+    const step = cycleMonths[repeat]
+    if (!Number.isInteger(step)) return null
+    const [y,m,d] = date.split('-').map(Number)
+    const target = clamped(y,m+step*index,d)
+    return valid(target) ? target : null
+  }
+
+  function cycleIndex(event, from = today()) {
+    const {date,repeat} = event
+    const paid = event.subscription?.index ?? 0
+    if (date >= from) return paid
+    if (repeat === 'week') return Math.max(paid,Math.ceil(diff(date,from)/7))
+    const [y,m] = date.split('-').map(Number)
+    const [year,month] = from.split('-').map(Number)
+    const index = Math.max(paid,Math.floor(((year-y)*12+month-m)/cycleMonths[repeat]))
+    const candidate = cycleDate(event,index)
+    return candidate && candidate < from ? index+1 : index
+  }
+
   const ruleText = {eve:'春节前一天',qingming:'清明节气',winter:'冬至节气',
     mother:'五月第二个星期日',father:'六月第三个星期日'}
   const ruleTextEn = {eve:'the day before Chinese New Year',qingming:'Qingming solar term',winter:'winter solstice',
@@ -104,13 +133,14 @@
   function next(event, from = today()) {
     const { date, repeat } = event
     if (!valid(date)) return null
+    if (event.subscription) {
+      return cycleDate(event,event.subscription.auto ? cycleIndex(event,from) : event.subscription.index)
+    }
     if (!repeat || repeat === 'none' || date >= from) return date
     if (from > '2099-12-31') return null
 
     let candidate
-    if (repeat === 'week') {
-      candidate = add(date, Math.ceil(diff(date, from) / 7) * 7)
-    } else if (repeat === 'year' && Object.prototype.hasOwnProperty.call(hijri,event.rule)) {
+    if (repeat === 'year' && Object.prototype.hasOwnProperty.call(hijri,event.rule)) {
       candidate = nextHijri(event.rule,from)
     } else if (repeat === 'year' && Object.prototype.hasOwnProperty.call(ruleText,event.rule)) {
       const year = Number(from.slice(0,4))
@@ -121,17 +151,7 @@
       const year = lunar(from).year
       candidate = lunarAnniversary(year, anchor)
       if (candidate < from) candidate = lunarAnniversary(year + 1, anchor)
-    } else {
-      const [, month, day] = date.split('-').map(Number)
-      const [y, m] = from.split('-').map(Number)
-      if (repeat === 'month') {
-        candidate = clamped(y, m, day)
-        if (candidate < from) candidate = clamped(y, m + 1, day)
-      } else if (repeat === 'year') {
-        candidate = clamped(y, month, day)
-        if (candidate < from) candidate = clamped(y + 1, month, day)
-      } else return null
-    }
+    } else return cycleDate(event,cycleIndex(event,from))
     return valid(candidate) ? candidate : null
   }
 
@@ -140,7 +160,7 @@
     let date = next(event, start)
     while (date && date >= start && date <= end) {
       result.push(date)
-      if (!event.repeat || event.repeat === 'none' || date === end) break
+      if (!event.repeat || event.repeat === 'none' || (event.subscription && !event.subscription.auto) || date === end) break
       date = next(event, add(date, 1))
     }
     return result
@@ -229,7 +249,8 @@
     15:'Solstice',16:"Valentine’s",17:"Women’s",19:"Mother’s",20:"Children’s",21:"Father’s",22:"Teachers’",
     101:'Ash Wed',104:'Easter',105:'Ascension',200:'Christmas',206:'Ascension',300:'Hijri NY',302:'Ramadan',304:'Arafah'}
   for(const f of allFestivals)if(compact[f.id.slice(8)])f.shortEn=compact[f.id.slice(8)]
-  const Dates = { festivals, festivalsFor, allFestivals, ruleText, ruleTextEn, today, valid, diff, add, lunar, months, solar, next, between }
+  const Dates = { festivals, festivalsFor, allFestivals, ruleText, ruleTextEn, today, valid, diff, add, lunar, months, solar, next, between,
+    cycleMonths, cycleDate, cycleIndex }
   if (commonJS) module.exports = Dates
   else globalThis.Dates = Dates
 })()

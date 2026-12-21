@@ -22,8 +22,11 @@ fi
 # Generate the same lunar occurrences for widgets, even before the first app launch.
 node -e "const d=require('./web/dates.js'); process.stdout.write(JSON.stringify(d.allFestivals.map(f=>(f.lunar||f.rule)?{...f,lunarDates:d.between(f,f.date,'2099-12-31')}:f)))" > "$work/assets/festivals.json"
 node tools/widget-art.cjs "$work/assets/widgets"
+# Make upstream icon notices available offline in Settings → About.
+cp -R web "$work/web"
+node -e 'const fs=require("node:fs"); console.log("\nconst brandNotices="+JSON.stringify(process.argv.slice(1).map(f=>fs.readFileSync(f,"utf8")).join("\n\n")))' docs/brands/* >> "$work/web/brands.js"
 "$tools/aapt2" compile --dir android/res -o "$work/res.zip"
-"$tools/aapt2" link -I "$jar" --manifest android/AndroidManifest.xml --java "$work/gen" -A web -A "$work/assets" -o "$work/unsigned.apk" "$work/res.zip"
+"$tools/aapt2" link -I "$jar" --manifest android/AndroidManifest.xml --java "$work/gen" -A "$work/web" -A "$work/assets" -o "$work/unsigned.apk" "$work/res.zip"
 javac -encoding UTF-8 --release 11 -cp "$jar" -d "$work/classes" "$work/gen/cn/shiri/app/R.java" android/src/cn/shiri/app/*.java
 "$tools/d8" --release --min-api 26 --lib "$jar" --output "$work/dex" "$work/classes/cn/shiri/app/"*.class
 (cd "$work/dex" && zip -q "$work/unsigned.apk" classes.dex)

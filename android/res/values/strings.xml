@@ -10,6 +10,8 @@
     <string name="local_file">请选择本机文件</string>
     <string name="image_saved">图片已保存</string>
     <string name="backup_saved">备份已保存</string>
+    <string name="device_storage">内部存储</string>
+    <string name="auto_backup_failed">未完成备份，请检查文件夹权限和可用空间</string>
     <string name="bad_backup">备份文件无效或缺少封面，未导入</string>
     <string name="bad_photo">无法打开这张照片，请换一张</string>
     <string name="save_failed">保存失败，请重新选择文件</string>

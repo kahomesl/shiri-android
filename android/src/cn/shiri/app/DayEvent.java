@@ -1,5 +1,6 @@
 package cn.shiri.app;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.YearMonth;
@@ -12,6 +13,7 @@ import java.util.StringJoiner;
 final class DayEvent {
     final String id, title, widgetTitle, compactTitle, repeat, scene, photo, festivalSet;
     final LocalDate date;
+    private final LocalDate anchor;
     final String[] lunarDates;
     final int[] leads;
     final LocalDate onceOn;
@@ -21,6 +23,13 @@ final class DayEvent {
     DayEvent(String id, String title, LocalDate date, String repeat, String[] lunarDates,
              boolean pinned, int lead, LocalTime time, String scene, String photo, String festivalSet, String alias, String compactTitle,
              int[] extraLeads, LocalDate onceOn) {
+        this(id,title,date,repeat,lunarDates,pinned,lead,time,scene,photo,festivalSet,alias,compactTitle,
+                extraLeads,onceOn,0,false);
+    }
+
+    DayEvent(String id, String title, LocalDate date, String repeat, String[] lunarDates,
+             boolean pinned, int lead, LocalTime time, String scene, String photo, String festivalSet, String alias, String compactTitle,
+             int[] extraLeads, LocalDate onceOn, int cycleIndex, boolean manual) {
         this.widgetTitle = alias.trim().isEmpty() ? title : alias.trim();
         this.compactTitle = compactTitle;
         this.festivalSet = festivalSet;
@@ -28,8 +37,14 @@ final class DayEvent {
         this.photo = photo;
         this.id = id;
         this.title = title;
-        this.date = date;
-        this.repeat = repeat;
+        this.anchor = date;
+        // A manual subscription has one outstanding due date until the user
+        // confirms payment. Both reminders and widgets treat it as a single date.
+        if (cycleIndex < 0) throw new DateTimeException("Invalid cycle");
+        this.date = cycleIndex == 0 ? date : "week".equals(repeat) ? date.plusWeeks(cycleIndex)
+                : date.plusMonths((long)cycleIndex * cycleMonths(repeat));
+        if (this.date.getYear() > 2099) throw new DateTimeException("Unsupported date");
+        this.repeat = manual ? "none" : repeat;
         this.lunarDates = lunarDates;
         this.pinned = pinned;
         this.leads = new int[lead < 0 ? 0 : extraLeads.length + 1];
@@ -41,6 +56,18 @@ final class DayEvent {
         this.time = time;
     }
 
+    private static int cycleMonths(String repeat) {
+        switch (repeat) {
+            case "month": return 1;
+            case "quarter": return 3;
+            case "half": return 6;
+            case "year": return 12;
+            case "twoYears": return 24;
+            case "threeYears": return 36;
+            default: return 0;
+        }
+    }
+
     LocalDate next(LocalDate from) {
         if (!date.isBefore(from)) return date;
         LocalDate target;
@@ -48,13 +75,8 @@ final class DayEvent {
             case "week":
                 target = date.plusWeeks((ChronoUnit.DAYS.between(date, from) + 6) / 7);
                 break;
-            case "month":
-                long months = ChronoUnit.MONTHS.between(YearMonth.from(date), YearMonth.from(from));
-                target = date.plusMonths(months);
-                if (target.isBefore(from)) target = date.plusMonths(months + 1);
-                break;
-            case "year":
-                if (lunarDates != null) {
+            default:
+                if ("year".equals(repeat) && lunarDates != null) {
                     String start = from.toString();
                     for (String d : lunarDates) {
                         if (d.compareTo(start) < 0) continue;
@@ -66,11 +88,12 @@ final class DayEvent {
                     }
                     return null;
                 }
-                target = date.withYear(from.getYear());
-                if (target.isBefore(from)) target = date.withYear(from.getYear() + 1);
-                break;
-            default:
-                return null;
+                int step = cycleMonths(repeat);
+                if (step == 0) return null;
+                long months = ChronoUnit.MONTHS.between(YearMonth.from(anchor), YearMonth.from(from));
+                long offset = months / step * step;
+                target = anchor.plusMonths(offset);
+                if (target.isBefore(from)) target = anchor.plusMonths(offset + step);
         }
         return target.getYear() > 2099 ? null : target;
     }

@@ -523,3 +523,85 @@ textarea{border-top:1px solid var(--line);padding:14px 0;width:100%;resize:none}
 .listLayout{margin-top:11px;background:var(--w-glass);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
 .listLayout summary{padding:15px;font-weight:600;cursor:pointer;font-size:15px}
 .listLayout .widgetAdjust{background:transparent;box-shadow:none;margin:0}
+
+/* Subscriptions */
+.subEntry,.billPlus{color:var(--blue);background:var(--surface);box-shadow:var(--float);border-radius:24px}
+.subEntry{font-size:14px;font-weight:650;vertical-align:middle;letter-spacing:0;margin:-3px 0 0 11px;gap:5px;min-height:34px;padding:0 12px}
+.billHead{min-height:72px;padding:14px 1px}
+.billHead h1{font-size:21px;letter-spacing:0}
+.billPlus{width:42px;height:42px;color:white;background:linear-gradient(155deg,#479eff,#0062ec)}
+.billOverview{position:relative;isolation:isolate;overflow:hidden;border-radius:27px;color:white;box-shadow:0 9px 24px -9px #164abb62,inset 0 1px 1px #fff9;background:radial-gradient(ellipse 66% 107% at 100% -11%,#55d7ff,transparent),linear-gradient(127deg,#102564,#1a52cc 61%,#5885fa);padding:17px 19px 16px}
+.billOverview:before,.billOverview:after{content:'';z-index:-1;position:absolute;right:-8%;top:-64%;width:52%;height:186%;border:1px solid #ecfcff57;border-radius:100%;transform:rotate(38deg);box-shadow:0 0 0 15px #e5fdff12,0 0 0 16px #e5fdff30,0 0 0 35px #c6eaff11,0 0 0 36px #b9efff38;mask-image:linear-gradient(135deg,#000 40%,transparent 76%)}
+.billOverview:after{top:-14%;right:-15%;transform:rotate(55deg);background:linear-gradient(190deg,#bcffff30,transparent 68%)}
+.billTop,.billStats,.chargeDetails>div,.backupFolder{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.billTop{font-size:14px;color:#f2f9ff;font-weight:550}
+.billTop>:last-child{border-radius:24px;background:#123b8c66;box-shadow:inset 0 0 0 1px #ffffff59;color:white;font-size:13px;line-height:32px;min-height:32px;padding:0 12px}
+.billTop select{appearance:none;padding-right:27px!important;background:#123b8c66 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") right 8px center/15px no-repeat!important}
+.billAmount{font-size:clamp(32px,11vw,44px);letter-spacing:-1.3px;line-height:1.24;font-weight:730;margin:3px 0 17px;overflow-wrap:anywhere}
+.billStats,.restoreCounts{display:grid;grid-template-columns:1fr 1fr .9fr;gap:7px;font-size:12px;font-weight:500;color:#e1ecff;padding-top:12px;border-top:1px solid #fff4}
+.billStats b,.restoreCounts b{display:block;font-size:17px;line-height:1.3;margin-top:3px;color:white;overflow-wrap:anywhere}
+.billStats>div:last-child{text-align:right}
+.billExplain{padding:11px 5px 16px;font-size:12px}
+.billFilter{display:flex;gap:1px;padding:4px;border-radius:17px;background:var(--track);margin-bottom:13px}
+.billFilter button{flex:auto;min-height:34px;font-size:13px;font-weight:550;color:var(--sub);border-radius:13px;gap:4px}
+.billFilter b{font-size:11px;min-width:16px;padding:0 3px;color:white;background:#dc3344;border-radius:15px}
+.billFilter .selected{background:var(--thumb);box-shadow:var(--float);font-weight:650;color:var(--ink)}
+.billRows{padding:1px 14px}
+.billRows p{text-align:center;padding:32px 0}
+.billRow{width:100%;min-height:76px;gap:11px;text-align:left;font-variant-numeric:tabular-nums}
+.billRow+.billRow{border-top:1px solid var(--line)}
+.billName{flex:1;min-width:0}
+.billName strong,.billName small,.billMoney small,.billMoney strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.billName strong{font-size:16px}
+.billRow small{margin-top:3px;font-size:12px}
+.billMoney{text-align:right;max-width:48%}
+.billMoney strong{font-size:14px;overflow-wrap:anywhere;white-space:normal}
+.near{color:var(--blue)}.late{color:var(--red)}
+.convert.link{margin:14px auto;display:flex;font-size:14px}
+.billIntro{text-align:center;padding:54px 18px 10px}
+.billIntro h2{font-size:22px}
+.billIntro p{font-size:15px;max-width:270px;margin:10px auto 24px}
+.serviceStack{display:flex;justify-content:center;margin-bottom:28px}
+.serviceStack i{width:70px;height:70px;box-shadow:0 8px 24px #1226672e,0 0 0 3px var(--surface);border-radius:21px}
+.serviceStack i:first-child{transform:rotate(-14deg)}
+.serviceStack i:nth-child(2){z-index:1;transform:translateY(-10px)}
+.serviceStack i:last-child{transform:rotate(14deg)}
+.serviceIcon{display:block;overflow:hidden;width:44px;height:44px;border-radius:15px;flex:none}
+.serviceIcon img{width:100%;height:100%;object-fit:cover;object-position:85% center}
+.serviceIcon .own{object-position:center}
+.iconLink{font-size:13px;margin:-7px 0 5px;min-height:32px;display:flex}
+.billForm input:not([type=checkbox]){text-align:right;flex:1;min-width:58px}
+#billCurrency{font-size:14px}
+#autoHint{padding:0 0 12px;line-height:1.65}
+#autoHint+.line{border-top:1px solid var(--line)}
+.chargeDetails,.backupBox{margin:15px 0 5px;padding:16px;background:var(--bg);border-radius:20px}
+.chargeDetails strong{font-size:19px;overflow-wrap:anywhere}
+.chargeDetails>div+div{margin-top:11px}
+.chargeDetails .save{font-size:14px;padding:7px 14px;flex:none}
+.website{margin-top:7px;max-width:100%;font-size:14px;overflow-wrap:anywhere}
+.badge.serviceBadge{overflow:hidden;box-shadow:inset 0 0 0 1px #26334a13,0 2px 6px #1d435711;grid-template:100%/100%}
+.serviceBadge img{display:block;object-fit:contain}
+.brandGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:14px 5px;padding:3px 0 18px}
+.brandGrid button{flex-direction:column;justify-content:flex-start}
+.brandGrid .badge{width:48px;height:48px;border-radius:14px}
+.brandGrid small{font-size:11.5px;line-height:1.25;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.brandGrid .chosen small{color:var(--blue);font-weight:650}
+.restoreCounts{grid-template-columns:repeat(3,1fr);background:var(--soft);color:var(--sub);padding:18px 6px;border:0;text-align:center;border-radius:18px}
+.restoreCounts b{font-size:24px;color:var(--blue)}
+.restoreDiff{padding:12px;background:var(--bg);border-radius:15px}
+.restoreDiff p{margin-top:8px;overflow-wrap:anywhere}
+.restoreButton{width:100%;margin-top:12px}
+.backupFolder{justify-content:flex-start;color:var(--blue)}
+.backupBox{overflow-wrap:anywhere;margin-top:0}
+.backupBox p{font-size:15px;margin:9px 0;color:var(--ink)}
+.backupBox small{display:block}
+.templateChoice{padding:0 9px;font-size:14px}
+.templateChoice select{max-width:60%;text-overflow:ellipsis}
+@media(max-width:375px){
+  .billRow{gap:8px}.billRows{padding:1px 10px}.billName small{font-size:11px}.billMoney strong{font-size:13px}
+  .subEntry{padding:0 9px;font-size:13px;margin-left:8px}
+  :lang(en) .subEntry svg{display:none}
+  :lang(en) .billFilter button{font-size:12px}
+}
+.credits{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 monospace;user-select:text}
+.backupBox~button.line>svg{margin-left:0}

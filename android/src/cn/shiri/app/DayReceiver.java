@@ -58,13 +58,16 @@ public final class DayReceiver extends BroadcastReceiver {
                 JSONArray extra = row.optJSONArray("extraLeads");
                 int[] offsets = new int[extra == null ? 0 : Math.min(6, extra.length())];
                 for (int j = 0; j < offsets.length; j++) offsets[j] = extra.getInt(j);
+                JSONObject subscription = row.optJSONObject("subscription");
                 result.add(new DayEvent(row.getString("id"), row.getString("title"),
                         LocalDate.parse(row.getString("date")), repeat, lunar,
                         row.optBoolean("pinned"), row.optInt("lead", -1),
                         LocalTime.parse(row.optString("time", "09:00")),
                         row.optString("scene", "sea"), row.optString("photo", ""), row.optString("festivalSet", "cn"),
                         row.optString("alias", ""), row.optString("shortEn", ""), offsets,
-                        row.has("onceOn") ? LocalDate.parse(row.getString("onceOn")) : null));
+                        row.has("onceOn") ? LocalDate.parse(row.getString("onceOn")) : null,
+                        subscription == null ? 0 : subscription.optInt("index",0),
+                        subscription != null && !subscription.getBoolean("auto")));
             } catch (JSONException | DateTimeException invalid) {
                 // One invalid record should not suppress other reminders.
             }

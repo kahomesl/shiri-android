@@ -10,6 +10,8 @@
     <string name="local_file">Choose a file on this device.</string>
     <string name="image_saved">Image saved</string>
     <string name="backup_saved">Backup saved</string>
+    <string name="device_storage">Internal storage</string>
+    <string name="auto_backup_failed">Backup failed. Check folder permissions and available space.</string>
     <string name="bad_backup">The backup is invalid or missing a cover. Nothing was imported.</string>
     <string name="bad_photo">Could not open this photo. Try another one.</string>
     <string name="save_failed">Could not save. Choose a different file.</string>

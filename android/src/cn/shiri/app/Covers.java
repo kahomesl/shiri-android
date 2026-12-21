@@ -18,7 +18,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -29,6 +31,9 @@ final class Covers {
     private static final int MAX_JPEG = 2 * 1024 * 1024;
     private final File dir;
     private final Context context;
+    // A second activity or a removed widget must not reclaim photos while the
+    // user is deciding how to merge an import.
+    private static final Map<Covers, Set<String>> pending = new WeakHashMap<>();
 
     Covers(Context context) {
         this.context = context.getApplicationContext();
@@ -86,15 +91,22 @@ final class Covers {
         return new FileInputStream(named(dir, key));
     }
 
-    private static String digest(byte[] bytes) {
+    static MessageDigest sha256() {
         try {
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(bytes);
-            StringBuilder out = new StringBuilder();
-            for (byte b : hash) out.append(Integer.toHexString((b & 255) + 256).substring(1));
-            return out.toString();
+            return MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException impossible) {
             throw new AssertionError(impossible);
         }
+    }
+
+    static String digest(byte[] bytes) {
+        return hex(sha256().digest(bytes));
+    }
+
+    static String hex(byte[] bytes) {
+        StringBuilder out = new StringBuilder();
+        for (byte b : bytes) out.append(Integer.toHexString((b & 255) + 256).substring(1));
+        return out.toString();
     }
 
     synchronized String put(byte[] jpeg) throws IOException {
@@ -119,22 +131,37 @@ final class Covers {
         return key;
     }
 
+    private static void collect(Set<String> keys, JSONObject item) throws IOException, JSONException {
+        if (!"photo".equals(item.optString("scene"))) return;
+        String key = item.getString("photo");
+        if (!key.matches("[0-9a-f]{64}")) throw new IOException();
+        keys.add(key);
+    }
+
     static Set<String> photos(String json) throws IOException {
         Set<String> keys = new HashSet<>();
         try {
-            JSONArray events = new JSONObject(json).getJSONArray("events");
-            for (int i = 0; i < events.length(); i++) {
-                JSONObject event = events.getJSONObject(i);
-                if ("photo".equals(event.optString("scene"))) {
-                    String key = event.getString("photo");
-                    if (!key.matches("[0-9a-f]{64}")) throw new IOException();
-                    keys.add(key);
-                }
-            }
+            JSONObject data = new JSONObject(json);
+            JSONArray events = data.getJSONArray("events");
+            for (int i = 0; i < events.length(); i++) collect(keys,events.getJSONObject(i));
+            JSONArray templates = data.optJSONArray("widgetTemplates");
+            for (int i = 0; templates != null && i < templates.length(); i++)
+                collect(keys,templates.getJSONObject(i).getJSONObject("style"));
         } catch (JSONException invalid) {
             throw new IOException(invalid);
         }
         return keys;
+    }
+
+    boolean hasPendingImport() {
+        synchronized (pending) { return pending.containsKey(this); }
+    }
+
+    void finishImport() {
+        synchronized (pending) {
+            if (pending.remove(this) == null) return;
+        }
+        cleanup(context.getSharedPreferences("days",0).getString("data","{\"events\":[]}"));
     }
 
     synchronized void cleanup(String json) {
@@ -142,7 +169,10 @@ final class Covers {
             File[] files = dir.listFiles();
             if (files == null) return;
             Set<String> live = photos(json);
-            // Independently selected widget pictures are local only, never part of event backups.
+            synchronized (pending) {
+                for (Set<String> incoming : pending.values()) live.addAll(incoming);
+            }
+            // Live widget backgrounds have their own lifetime outside the date list.
             for (String key : DayWidget.prefs(context).getAll().keySet()) {
                 if (!key.startsWith("style:")) continue;
                 try {
@@ -170,11 +200,18 @@ final class Covers {
             zip.setLevel(0);
             byte[] buffer = new byte[16384];
             for (String key : keys) {
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
                 zip.putNextEntry(new ZipEntry("covers/" + key + ".jpg"));
+                MessageDigest checksum = sha256();
                 try (InputStream in = open(key)) {
                     int n;
-                    while ((n = in.read(buffer)) != -1) zip.write(buffer, 0, n);
+                    while ((n = in.read(buffer)) != -1) {
+                        checksum.update(buffer,0,n);
+                        zip.write(buffer,0,n);
+                    }
                 }
+                // Never rotate away a valid backup in favor of a damaged local image.
+                if (!hex(checksum.digest()).equals(key)) throw new IOException();
                 zip.closeEntry();
             }
         }
@@ -210,6 +247,7 @@ final class Covers {
             if (first == null || !"events.json".equals(first.getName())) throw new IOException();
             String json = readJson(zip);
             Set<String> missing = photos(json);
+            synchronized (pending) { pending.put(this, new HashSet<>(missing)); }
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 String name = entry.getName();

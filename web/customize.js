@@ -78,9 +78,17 @@ function closeChoices(){
   $('sheet').hidden=false;$('sheet').scrollTop=returnScroll
 }
 function iconPicker(){
-  openChoices('icons',tr("选择图标"),Object.entries(motifGroups).map(([title,keys])=>
-    `<h3>${tr(title)}</h3><div class="motifs">${keys.map(k=>btn('motif',badge(k),draft.motif===k?'chosen':'',tr(motifs[k][0]),k)).join('')}</div>`).join(''))
-  $('choices').querySelector('.chosen')?.scrollIntoView({block:'center'})
+  const groups=Object.entries(motifGroups)
+  const services=draft.subscription||draft.motif.startsWith('svc')
+  if(services)groups.sort(([a],[b])=>Number(Object.hasOwn(serviceGroups,b))-Number(Object.hasOwn(serviceGroups,a)))
+  openChoices('icons',tr("选择图标"),groups.map(([title,keys])=>{
+    const brand=Object.hasOwn(serviceGroups,title)
+    return `<h3>${tr(title)}</h3><div class="${brand?'brandGrid':'motifs'}">${keys.map(k=>{
+      const name=tr(motifs[k][0])
+      return btn('motif',badge(k)+(brand?'<small>'+esc(name)+'</small>':''),draft.motif===k?'chosen':'',name,k)
+    }).join('')}</div>`
+  }).join(''))
+  if(!draft.subscription||draft.motif.startsWith('svc'))$('choices').querySelector('.chosen')?.scrollIntoView({block:'center'})
 }
 function liveCard(scene){
   const e={...draft,scene,title:draft.title.trim()||tr("我的日子")}
