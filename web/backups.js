@@ -64,12 +64,15 @@ function onBackup(raw){
     const templates=new Map()
     for(const t of [...(data.widgetTemplates||[]),...(from.widgetTemplates||[])])
       templates.set(templateKey(t),{kind:t.kind,picks:t.picks,style:t.style})
-    const prefs={theme:from.theme,order:from.order,holidays:from.holidays,language:from.language||'zh-CN',festivalSet:from.festivalSet||'cn'}
-    backupCandidate={add,changed,templates:[...templates.values()],prefs}
+    const prefs={theme:from.theme,accent:from.accent||"blue",reduceMotion:!!from.reduceMotion,order:from.order,holidays:from.holidays,language:from.language||'zh-CN',festivalSet:from.festivalSet||'cn'}
+    const stars=[...new Set([...(data.historyStars||[]),...(from.historyStars||[])])]
+    const addedStars=stars.length-(data.historyStars?.length||0)
+    backupCandidate={add,changed,stars,templates:[...templates.values()],prefs}
     const addedTemplates=templates.size-(data.widgetTemplates?.length||0)
     show('restoreBackup',sheetTop(tr("恢复备份"))+`
       <div class="restoreCounts"><span>${tr("新增日子")}<b>${add.length}</b></span>
       <span>${tr("有差异")}<b>${changed.length}</b></span><span>${tr("新增模板")}<b>${addedTemplates}</b></span></div>
+      ${addedStars?'<p class="restoreStars">'+tr("新增历史收藏")+' · '+addedStars+'</p>':''}
       <p class="help">${tr("默认只添加缺少的记录，手机上其他日子不会被删除。")}</p>
       ${changed.length?`<details class="restoreDiff"><summary>${tr("查看差异")}</summary>${changed.map(e=>`<p>${esc(known.get(e.id).title)} → ${esc(e.title)} · ${pretty(occurrence(e))}</p>`).join('')}</details><label class="line">${tr("用备份更新有差异的记录")}<input type="checkbox" id="restoreChanges"></label>`:''}
       <label class="line">${tr("恢复语言、节日和显示偏好")}<input id="restorePrefs" type="checkbox" ${!data.events.length?'checked':''}></label>
@@ -89,6 +92,7 @@ function applyBackup(){
   const updates=restore?{...prefs}:{}
   updates.events=[...data.events.map(e=>swaps.get(e.id)||e),...add]
   if(templates.length)updates.widgetTemplates=templates
+  if(backupCandidate.stars.length)updates.historyStars=backupCandidate.stars
   if(!commit(updates))return
   holidays=localizedHolidays()
   appearance();go('days')

@@ -114,7 +114,7 @@ public final class WidgetRows extends RemoteViewsService {
                     int trim = WidgetArt.HOST_TRIM;
                     if (!fixed && sw >= 90 && sh >= 90) {
                         SizeF small = new SizeF(sw-trim,sh-trim);
-                        layouts.putIfAbsent(small,layout(c,id,rows,style,sw,sh-trim,false,false));
+                        layouts.computeIfAbsent(small,k -> layout(c,id,rows,style,sw,sh-trim,false,false));
                     }
                 }
                 if (layouts.size() > 1) {
@@ -281,7 +281,7 @@ public final class WidgetRows extends RemoteViewsService {
             row.setViewVisibility(R.id.widget_art_gap, covers == null ? View.GONE : View.VISIBLE);
             if (covers != null) {
                 DayEvent e = entry.event;
-                colors = style.forRow(c, e.scene);
+                if (style.mode.equals("rowCover")) colors = style.forRow(c, e.scene);
                 String key = e.scene + "/" + e.photo;
                 art = covers.get(key);
                 if (art == null) {

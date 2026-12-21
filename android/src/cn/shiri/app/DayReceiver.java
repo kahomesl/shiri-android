@@ -21,8 +21,9 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 public final class DayReceiver extends BroadcastReceiver {
     static final String CHANNEL = "reminders";
@@ -32,14 +33,7 @@ public final class DayReceiver extends BroadcastReceiver {
     }
 
     static List<DayEvent> read(Context context) {
-        String json = context.getSharedPreferences("days", 0).getString("data", "{}");
-        JSONArray rows;
-        try {
-            rows = new JSONObject(json).optJSONArray("events");
-        } catch (JSONException invalid) {
-            return new ArrayList<>();
-        }
-        return eventsFrom(rows);
+        return DayData.get(context).events;
     }
 
     static List<DayEvent> eventsFrom(JSONArray rows) {
@@ -90,8 +84,8 @@ public final class DayReceiver extends BroadcastReceiver {
                 && channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
 
         SharedPreferences state = context.getSharedPreferences("day_alerts", 0);
-        Set<String> previousKeys = state.getAll().keySet();
-        SharedPreferences.Editor update = state.edit().clear();
+        Map<String,?> previous = state.getAll();
+        Map<String,String> pending = new HashMap<>();
         long first = Long.MAX_VALUE;
         for (DayEvent e : events) {
             if (e.leads.length == 0) continue;
@@ -107,20 +101,26 @@ public final class DayReceiver extends BroadcastReceiver {
                     sent = due.token;
                 } else {
                     // Recheck on resume, without blocking the next scheduled reminder.
-                    update.putString(waitingKey, due.token);
+                    pending.put(waitingKey, due.token);
                 }
             }
-            if (!sent.isEmpty()) update.putString(sentKey, sent);
+            if (!sent.isEmpty()) pending.put(sentKey, sent);
             DayEvent.Schedule next = e.upcoming(today, now, zone, sent);
             if (next.first != Long.MAX_VALUE) {
-                update.putString(nextKey, next.tokens.toString());
+                pending.put(nextKey, next.tokens.toString());
                 first = Math.min(first, next.first);
             }
         }
-        update.apply();
-        for (String key : previousKeys) {
-            if (key.startsWith("sent:") && !state.contains(key)) {
-                notifications.cancel(key.substring(5), 1);
+        // Skip only the redundant preference write. Alarms can have been lost
+        // on reboot even when every pending reminder token is unchanged.
+        if (!previous.equals(pending)) {
+            SharedPreferences.Editor update = state.edit().clear();
+            pending.forEach(update::putString);
+            update.apply();
+            for (String key : previous.keySet()) {
+                if (key.startsWith("sent:") && !pending.containsKey(key)) {
+                    notifications.cancel(key.substring(5), 1);
+                }
             }
         }
 

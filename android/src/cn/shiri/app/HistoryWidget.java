@@ -117,7 +117,7 @@ final class HistoryWidget {
         text.setTextLocale(strings.locale);
         String date = strings.date(day,false);
         String title = strings.text(R.string.history_title);
-        JSONArray all = entries(c,day);
+        JSONArray all = feed == null ? entries(c,day) : feed.rows;
         if (all.length() == 0) {
             label(title, w*.1f,h*.5f,16*dp, w*.8f,ink,true);
             return title;

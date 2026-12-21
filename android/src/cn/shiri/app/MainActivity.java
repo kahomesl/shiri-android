@@ -312,9 +312,19 @@ public class MainActivity extends Activity {
             return prefs.getString("data", "");
         }
 
+        @JavascriptInterface public boolean animationsEnabled() {
+            return android.animation.ValueAnimator.areAnimatorsEnabled();
+        }
+
+        // The app sends only display and history bookmark changes here.
+        // No cover references, alarm dates or widget settings have changed.
+        @JavascriptInterface public boolean saveDisplay(String json) {
+            return json != null && json.getBytes(StandardCharsets.UTF_8).length <= Covers.MAX_JSON
+                    && prefs.edit().putString("data",json).commit();
+        }
+
         @JavascriptInterface public boolean save(String json) {
-            if (json == null || json.getBytes(StandardCharsets.UTF_8).length > Covers.MAX_JSON) return false;
-            if (!prefs.edit().putString("data", json).commit()) return false;
+            if (!saveDisplay(json)) return false;
             covers.cleanup(json);
             DayReceiver.refresh(getApplicationContext());
             return true;

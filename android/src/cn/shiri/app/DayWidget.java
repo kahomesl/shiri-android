@@ -98,8 +98,18 @@ public class DayWidget extends AppWidgetProvider {
         return type == HistorySmall.class || type == HistoryWide.class;
     }
 
+    // Previews are regenerated for each slider move. Query only the target ID.
+    private static Class<?> provider(Context c, int id) {
+        AppWidgetProviderInfo info = AppWidgetManager.getInstance(c).getAppWidgetInfo(id);
+        if (info != null) {
+            for (Class<?> type : TYPES)
+                if (info.provider.equals(new ComponentName(c, type))) return type;
+        }
+        return null;
+    }
+
     static String listPreview(Context c, int id, String ids, String style) {
-        Class<?> type = installed(c).get(id);
+        Class<?> type = provider(c,id);
         if (!multiple(type)) return "";
         int[] bounds = dimensions(c,id,type);
         return WidgetRows.preview(c,bounds[0],bounds[1],ids,style);
@@ -107,11 +117,8 @@ public class DayWidget extends AppWidgetProvider {
 
     static String historyText(Context c, int id, String style) {
         if (style == null || style.length() > 512) return "";
-        AppWidgetProviderInfo info = AppWidgetManager.getInstance(c).getAppWidgetInfo(id);
-        if (info == null) return "";
-        Class<?> type = info.provider.equals(new ComponentName(c, HistoryWide.class)) ? HistoryWide.class :
-                info.provider.equals(new ComponentName(c, HistorySmall.class)) ? HistorySmall.class : null;
-        if (type == null) return "";
+        Class<?> type = provider(c,id);
+        if (!history(type)) return "";
         int[] bounds = dimensions(c, id, type);
         return HistoryWidget.preview(c, type == HistoryWide.class, bounds[0], bounds[1], style);
     }
@@ -143,7 +150,7 @@ public class DayWidget extends AppWidgetProvider {
     }
 
     static boolean save(Context c, int id, String json, String style) {
-        Class<?> type = installed(c).get(id);
+        Class<?> type = provider(c,id);
         if (type == null || style == null || style.length() > 512) return false;
         try {
             JSONObject look = new JSONObject(style);
@@ -198,21 +205,13 @@ public class DayWidget extends AppWidgetProvider {
     static final class Catalog {
         final List<Entry> automatic = new ArrayList<>();
         final Map<String,Entry> byId = new LinkedHashMap<>();
+        private boolean sorted;
         Catalog(Context c, List<DayEvent> events, LocalDate today) {
             for (DayEvent event : events) add(event, today, true);
-            boolean fallback = automatic.isEmpty();
-            if (fallback) {
-                try {
-                    JSONObject data = new JSONObject(c.getSharedPreferences("days", 0).getString("data", "{}"));
-                    JSONArray all = data.optJSONArray("events");
-                    fallback = data.optBoolean("holidays", true) && (all == null || all.length() == 0);
-                } catch (JSONException ignored) { fallback = false; }
-            }
+            boolean fallback = automatic.isEmpty() && DayData.get(c).suggestHolidays;
             // Explicit widget picks survive calendar changes. Only automatic suggestions follow the new set.
             String calendar = AppText.get(c).festivalSet;
             for (DayEvent event : festivals(c)) add(event, today, fallback && calendar.equals(event.festivalSet));
-            automatic.sort(Comparator.comparing((Entry e) -> !e.event.pinned)
-                    .thenComparing(e -> e.days < 0).thenComparingLong(e -> Math.abs(e.days)));
         }
         private void add(DayEvent event, LocalDate today, boolean auto) {
             LocalDate date = event.repeat.equals("none") ? event.date : event.next(today);
@@ -223,7 +222,15 @@ public class DayWidget extends AppWidgetProvider {
         }
         List<Entry> selected(Context c, int id) {
             JSONArray picks = selection(c, id);
-            if (picks.length() == 0) return automatic;
+            if (picks.length() == 0) {
+                // Hand-picked lists and the editor preview use only the ID lookup.
+                if (!sorted) {
+                    automatic.sort(Comparator.comparing((Entry e) -> !e.event.pinned)
+                            .thenComparing(e -> e.days < 0).thenComparingLong(e -> Math.abs(e.days)));
+                    sorted = true;
+                }
+                return automatic;
+            }
             List<Entry> entries = new ArrayList<>();
             for (int i = 0; i < picks.length(); i++) {
                 Entry e = byId.get(picks.optString(i));

@@ -15,6 +15,7 @@ import android.graphics.Shader;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.TextAppearanceSpan;
+import android.util.LruCache;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -113,6 +114,12 @@ final class WidgetArt {
         return render(c, style, event == null ? null : event.scene, event == null ? "" : event.photo, w, h, mini);
     }
 
+    // Rows request at most 280 × 0.48 pixels, always the quarter-size decode.
+    // Keep only bundled thumbnails across previews. Photos never enter this cache.
+    private static final LruCache<String, Bitmap> thumbnails = new LruCache<String, Bitmap>(512 * 1024) {
+        @Override protected int sizeOf(String key, Bitmap bitmap) { return bitmap.getAllocationByteCount(); }
+    };
+
     // Keep the native text columns over solid color. Only the gap between them
     // receives the picture, with a short fade into the row's palette on each side.
     static Bitmap rowCover(Context c, WidgetStyle style, DayEvent event, int dpWidth, float dpHeight, int pixelBudget) {
@@ -127,9 +134,13 @@ final class WidgetArt {
         Canvas canvas = new Canvas(result);
         boolean panel = style.mode.equals("panel");
         if (!panel) canvas.drawColor(style.base);
-        Bitmap image = decode(c, event.scene, event.photo, Math.round(w * .48f));
+        boolean photo = event.scene.equals("photo");
+        Bitmap image = photo ? null : thumbnails.get(event.scene);
+        if (image == null) {
+            image = decode(c, event.scene, event.photo, Math.round(w * .48f));
+            if (image != null && !photo) thumbnails.put(event.scene,image);
+        }
         if (image != null) {
-            boolean photo = event.scene.equals("photo");
             float picture = Math.max(.36f * style.artWidth, dpHeight * 1.72f / dpWidth);
             float width = w * picture, height = h * picture * dpWidth / dpHeight * image.getHeight() / image.getWidth();
             float left = w * .62f - width * (photo ? .5f : .74f);
@@ -139,7 +150,7 @@ final class WidgetArt {
             float half = .096f * style.artWidth;
             canvas.clipRect((.62f-half) * w, 0, (.62f+half) * w, h);
             canvas.drawBitmap(image, null, new RectF(left, top, left + width, top + height), paint);
-            image.recycle();
+            if (photo) image.recycle();
             canvas.restore();
             int base = style.base, clear = base & 0xffffff;
             if (panel) {

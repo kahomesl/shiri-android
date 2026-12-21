@@ -16,8 +16,17 @@ const subscription={currency:'CNY',amount:999,url:'',index:0,auto:false}
 
 function app(initial=empty,widgetId=0){
   const nodes={},handlers={},noop=()=>{}
-  const state={saved:initial,writes:0,finished:0,accept:true}
+  const state={saved:initial,writes:0,finished:0,accept:true,displayWrites:0,classes:{},style:{}}
+  const queue=[],timers=new Map(), motion={matches:false,addEventListener:(_,fn)=>{motion.change=fn}}
+  // Flush only input debounce timers. Never advance the daily clock or toast timers.
+  const flush=()=>{
+    let fired=0
+    for(const [fn,ms] of [...timers])if(ms<1000&&timers.delete(fn)){fn();fired++}
+    return fired
+  }
   const Native={load:()=>JSON.stringify(initial),isDark:()=>false,appearance:noop,notificationsEnabled:()=>true,
+    animationsEnabled:()=>state.animations!==false,
+    saveDisplay:raw=>{if(state.fail)return false;state.displayWrites++;return Native.save(raw)},
     configuring:()=>widgetId,
     widgets:()=>JSON.stringify([{id:widgetId,kind:'ListSmall',multi:true,configured:false,style:{},picks:[]}]),
     saveWidget:(id,picks,style)=>{state.widget={id,picks:JSON.parse(picks),style:JSON.parse(style)};return true},
@@ -26,9 +35,13 @@ function app(initial=empty,widgetId=0){
     querySelector:get,querySelectorAll:()=>[]}
   get('widgetSample').parentElement={clientWidth:0}
   const document={getElementById:get,querySelector:get,addEventListener:(type,fn)=>{handlers[type]=fn},
-    body:get('body'),documentElement:{classList:{toggle:noop}}}
-  const context=vm.createContext({document,URL,window:{Native,scrollTo:noop},crypto:webcrypto,setTimeout:noop,clearTimeout:noop,
-    requestAnimationFrame:noop,matchMedia:()=>({addEventListener:noop}),confirm:msg=>{state.prompt=msg;return state.accept}})
+    createElement:()=>({remove:noop}),head:{appendChild:el=>queue.push(el)},
+    body:get('body'),documentElement:{classList:{toggle:(k,v)=>{state.classes[k]=v}},
+      style:{setProperty:(k,v)=>{state.style[k]=v}}}}
+  const context=vm.createContext({document,URL,window:{Native,scrollTo:noop},crypto:webcrypto,
+    setTimeout:(fn,ms)=>{timers.set(fn,ms);return fn},clearTimeout:fn=>timers.delete(fn),
+    requestAnimationFrame:noop,matchMedia:q=>q.includes('reduced-motion')?motion:{addEventListener:noop},
+    confirm:msg=>{state.prompt=msg;return state.accept}})
   const run=code=>vm.runInContext(code,context)
   run(`const Clock=Date
     Date=class extends Clock{
@@ -37,7 +50,23 @@ function app(initial=empty,widgetId=0){
     }`)
   for(const script of scripts)script.runInContext(context)
   assert.equal(run('readError'),false)
-  const click=(action,value='')=>handlers.click({target:{closest:()=>({dataset:{do:action,value:String(value)}})}})
+  const click=(action,value='')=>{
+    const button={dataset:{do:action,value:String(value)}}
+    handlers.click({target:{closest:()=>button}})
+    return button
+  }
+  const load=(file,fail=false)=>{
+    const el=queue.shift()
+    assert.equal(el?.src,file)
+    if(fail)return el.onerror()
+    vm.runInContext(read(file),context,{filename:file})
+    el.onload()
+  }
+  const input=value=>{
+    const target=get('historyQuery')
+    target.value=value
+    handlers.input({target})
+  }
   const change=(id,value)=>{
     const target=get(id)
     if(typeof value==='boolean')target.checked=value
@@ -45,7 +74,7 @@ function app(initial=empty,widgetId=0){
     handlers.change({target})
   }
   const preview=d=>context.onBackup(JSON.stringify(d))
-  return {click,change,get,preview,state,run}
+  return {click,change,get,preview,state,run,queue,load,input,flush,motion}
 }
 
 test('订阅从创建、改价到月底续费只更新同一条日子，取消及转回普通日子保留原记录',()=>{
@@ -203,4 +232,315 @@ test('拒绝无效订阅与小组件模板时整份备份不写入，保留合�
   assert.equal(state.writes,0)
   preview(backup)
   assert.equal(run('backupCandidate.templates.length'),1)
+})
+
+test('旧记录默认海湾蓝，预览与系统返回不写盘，失败可重试，保存后重开沿用所选颜色',()=>{
+  const {click,state,run,get}=app({...empty,events:[example]})
+  const ink=()=>state.style['--dayInk']
+  assert.equal(ink(),run('accents.blue[1]'))
+  click('go','settings');click('colors')
+  assert.equal((get('sheet').innerHTML.match(/data-do="tryAccent"/g)||[]).length,8)
+  click('tryAccent','teal');click('tryAccent','constructor')
+  assert.equal(ink(),run('accents.teal[1]'))
+  assert.equal(run('accent()'),'blue')
+  run('appearance()')
+  assert.equal(ink(),run('accents.teal[1]'))
+  assert.equal(run('onBack()'),true)
+  assert.equal(ink(),run('accents.blue[1]'))
+  click('colors');click('saveAccent')
+  assert.equal(state.writes,0)
+  click('colors');click('tryAccent','iris')
+  state.fail=true;click('saveAccent')
+  assert.equal(run('sheet'),'colors')
+  assert.equal(state.writes,0)
+  state.fail=false;click('saveAccent')
+  assert.equal(state.displayWrites,1)
+  assert.equal(state.saved.accent,'iris')
+  assert.deepEqual(state.saved.events,[example])
+  const reopened=app(state.saved)
+  assert.equal(reopened.state.style['--dayInk'],run('accents.iris[1]'))
+  assert.equal(reopened.state.style['--nightInk'],run('accents.iris[2]'))
+})
+
+test('减少动态效果同时尊重手动开关、系统设置和安卓动画状态',()=>{
+  const {get,click,change,state,run,motion}=app()
+  let animations=0
+  get('page').animate=()=>animations++
+  click('go','settings')
+  assert.equal(animations,1)
+  change('reduceMotion',true)
+  assert.equal(state.saved.reduceMotion,true)
+  assert.equal(app(state.saved).state.classes.still,true)
+  click('go','archive');click('go','settings')
+  assert.equal(animations,1)
+  motion.matches=true;motion.change()
+  change('reduceMotion',false)
+  assert.equal(state.classes.still,true)
+  motion.matches=false;motion.change()
+  assert.equal(state.classes.still,false)
+  state.animations=false;run('onResume()')
+  assert.equal(state.classes.still,true)
+  state.animations=true;run('onResume()')
+  click('go','days')
+  assert.equal(animations,2)
+  assert.equal(state.displayWrites,2)
+})
+
+test('恢复时收藏取并集，外观偏好可选，重复导入不重复收藏，旧备份保留本地收藏',()=>{
+  const a='zh:01-18:0:1919',b='en:01-18:0:1983'
+  const {get,click,preview,state,queue}=app({...empty,events:[example],accent:'teal',historyStars:[a]})
+  const incoming={...empty,historyStars:[b,a],accent:'iris',reduceMotion:true,language:'en'}
+  preview(incoming)
+  assert.match(get('sheet').innerHTML,/新增历史收藏 · 1/)
+  click('applyBackup')
+  assert.deepEqual(state.saved.historyStars,[a,b])
+  assert.equal(state.saved.accent,'teal')
+  assert.equal(state.saved.language,'zh-CN')
+  preview(incoming)
+  assert.doesNotMatch(get('sheet').innerHTML,/新增历史收藏/)
+  get('restorePrefs').checked=true;click('applyBackup')
+  assert.deepEqual(state.saved.historyStars,[a,b])
+  assert.equal(state.saved.accent,'iris')
+  assert.equal(state.saved.language,'en')
+  assert.equal(state.classes.still,true)
+  preview(empty);click('applyBackup')
+  assert.deepEqual(state.saved.historyStars,[a,b])
+  assert.deepEqual(state.saved.events,[example])
+  assert.equal(queue.length,0)
+  assert.equal(state.displayWrites,0)
+})
+
+test('备份拒绝非法主题、动画偏好与异常收藏键，不写入或替换原有日子',()=>{
+  const {click,preview,state,run}=app({...empty,events:[example]})
+  const key='zh:02-29:0:2008'
+  for(const patch of [
+    {accent:'constructor'},{accent:'#12a'},{accent:['blue']},{reduceMotion:'false'},{reduceMotion:0},
+    ...[{},null,key,[key,key],[null],['zh:02-30:0:2008'],['es:02-29:0:2008'],
+      ['zh:02-29:-1:2008'],['zh:02-29:00:2008'],['zh:02-29:0:0000'],[key+'"><img>']].map(historyStars=>({historyStars}))
+  ]){
+    preview({...empty,...patch})
+    assert.equal(run('backupCandidate'),null,JSON.stringify(patch))
+    click('applyBackup')
+  }
+  assert.equal(state.writes,0)
+  assert.deepEqual(state.saved.events,[example])
+})
+
+test('收藏中旧库失效的行号或年份不会错误命中其他人物，也不会阻断同日有效收藏',()=>{
+  const historyStars=['zh:01-18:0:1918','zh:01-18:999:1919','zh:01-18:0:1919']
+  const {click,load,run,state}=app({...empty,historyStars})
+  click('go','calendar');load('history.js');click('history','2027-01-18');click('myStars')
+  assert.deepEqual(Array.from(run('timeline.rows'),r=>r.key),[historyStars[2]])
+  assert.equal(run('onBack()'),true)
+  assert.equal(run("sheet==='history'&&!timeline.saved"),true)
+  assert.equal(state.writes,0)
+})
+
+test('历史库在日历按需读取，加载中返回不会重新弹出，出错后可重试，切语言丢弃过时回调',()=>{
+  const {click,load,change,get,queue,run}=app()
+  assert.equal(queue.length,0)
+  click('go','calendar');click('selectDate','2027-01-19');click('history','2027-01-19')
+  assert.equal(queue.length,1)
+  assert.equal(run('sheet'),'historyLoading')
+  assert.equal(run('onBack()'),true)
+  load('history.js',true)
+  assert.equal(run('sheet'),'')
+  click('history','2027-01-19')
+  assert.equal(queue.length,1)
+  run('onBack()')
+  click('go','settings');change('language','en');click('useCalendar','western')
+  click('go','calendar');click('history','2027-01-18')
+  load('history.js')
+  assert.equal(run('sheet'),'historyLoading')
+  load('history-en.js')
+  assert.equal(run('sheet'),'history')
+  assert.match(get('sheet').innerHTML,/Jim Thorpe/)
+  run('onBack()');click('month','1')
+  assert.equal(queue.length,0)
+})
+
+test('历史数据尚未加载完成时连续切换日期，最终只加载一个文件并显示最后选择的日期',()=>{
+  const {click,load,queue,run}=app()
+  click('go','calendar')
+  for(let day=11;day<=25;day++)click('selectDate','2027-01-'+day)
+  click('history','2027-01-25')
+  assert.equal(queue.length,1)
+  load('history.js')
+  assert.equal(run('sheet'),'history')
+  assert.equal(run('timeline.date'),'2027-01-25')
+  assert.equal(run('timeline.rows.length'),require('../web/history.js')['01-25'].length)
+  assert.equal(queue.length,0)
+})
+
+test('输入后立刻选分类或点击书签仍使用最新关键词，不会被过时的定时器改回',()=>{
+  const {click,load,input,flush,run,state}=app()
+  click('go','calendar');load('history.js');click('history','2027-01-18')
+  input('鲁迅');click('historyFilter',2);flush()
+  assert.equal(run('timeline.query'),'鲁迅')
+  assert.equal(run('timeline.filter'),2)
+  assert.equal(run("timeline.rows.some(r=>r.day==='09-25'&&r.kind===2)"),true)
+  const key=run('timeline.rows[0].key')
+  input('诺曼底');click('historyStar',key);flush()
+  assert.deepEqual(state.saved.historyStars,[key])
+  assert.equal(run("timeline.rows.some(r=>r.day==='06-06'&&r.text.includes('诺曼底'))"),true)
+})
+
+test('全年搜索合并连续输入，按年、关键词、分类筛选，翻页保留位置，退出后不执行旧查询',()=>{
+  const {click,load,input,flush,get,run}=app()
+  click('go','calendar');load('history.js');click('history','2027-01-18')
+  for(const q of ['中','中国','中国','  中国  '])input(q)
+  assert.equal(flush(),1)
+  assert.ok(run('timeline.rows.length')>96)
+  assert.equal(run("timeline.rows.every(r=>r.text.includes('中国'))"),true)
+  assert.equal((get('timeRows').innerHTML.match(/<li>/g)||[]).length,48)
+  get('sheet').scrollTop=194
+  click('historyMore')
+  assert.equal((get('sheet').innerHTML.match(/<li>/g)||[]).length,96)
+  assert.equal(get('sheet').scrollTop,194)
+  click('historyFilter',2)
+  assert.equal(run('timeline.rows.length>0&&timeline.rows.every(r=>r.kind===2)'),true)
+  input('1969');flush()
+  assert.equal(run('timeline.filter'),0)
+  assert.equal(run("timeline.rows.some(r=>r.day==='07-20'&&r.year===1969)"),true)
+  input('鲁迅');flush()
+  assert.equal(run("timeline.rows.some(r=>r.day==='09-25'&&r.kind===2)"),true)
+  assert.equal(run("timeline.rows.some(r=>r.day==='10-19'&&r.kind===3)"),true)
+  input('');flush()
+  assert.equal(run("timeline.rows.every(r=>r.day==='01-18')"),true)
+  input('未完成的查询')
+  assert.equal(run('onBack()'),true)
+  assert.equal(flush(),0)
+  assert.equal(run('timeline.query'),'')
+  assert.equal(run('timeline.date'),'2027-01-18')
+  assert.equal(run('onBack()'),true)
+  assert.equal(run('timeline'),null)
+  assert.equal(run('onBack()'),true)
+  assert.equal(run('section'),'days')
+  assert.equal(run('onBack()'),false)
+})
+
+test('简繁共享历史收藏，英文独立且忽略大小写，收藏内搜索和取消只影响对应语言',()=>{
+  const {click,load,input,flush,change,state,run,queue}=app()
+  const zh='zh:01-18:0:1919',en='en:01-18:0:1983'
+  function open(file){
+    click('go','calendar')
+    if(file)load(file)
+    click('history','2027-01-18')
+  }
+  open('history.js')
+  click('historyStar',en)
+  assert.equal(state.writes,0)
+  state.fail=true;click('historyStar',zh)
+  assert.equal(state.writes,0)
+  state.fail=false
+  assert.match(click('historyStar',zh).outerHTML,/aria-pressed="true"/)
+  assert.deepEqual(state.saved.historyStars,[zh])
+  click('close');click('go','settings');change('language','zh-TW')
+  open('history-zh-TW.js');click('myStars')
+  assert.equal(run('timeline.rows.length'),1)
+  assert.equal(run('timeline.rows[0].key'),zh)
+  assert.match(run('timeline.rows[0].text'),/世界大戰/)
+  click('close');click('go','settings');change('language','en');click('useCalendar','western')
+  open('history-en.js');click('myStars')
+  assert.equal(run('timeline.rows.length'),0)
+  click('myStars');click('historyStar',en);click('myStars')
+  input('ThOrPE');flush()
+  assert.equal(run('timeline.rows[0].key'),en)
+  click('historyStar',en)
+  assert.equal(run('timeline.rows.length'),0)
+  assert.deepEqual(state.saved.historyStars,[zh])
+  click('close');click('go','settings');change('language','zh-CN')
+  open();click('myStars');click('historyStar',zh)
+  assert.deepEqual(state.saved.historyStars,[])
+  assert.equal(state.displayWrites,4)
+  assert.equal(queue.length,0)
+})
+
+test('平年搜索可跳转闰日，按原始序号定位，按天前后翻到三月，边界不越界',()=>{
+  const {click,get,load,input,flush,run}=app()
+  click('go','calendar');load('history.js');click('history','2027-01-18')
+  input('晴空塔');flush()
+  const row=run("timeline.rows.find(r=>r.day==='02-29')")
+  assert.ok(row)
+  let focused=-1
+  get('.historyTop').getBoundingClientRect=()=>({bottom:100})
+  get('.historyList').children=Array.from(run("historySource()['02-29']"),(_,i)=>({
+    classList:{add:name=>{if(name==='historyFocus')focused=i}},getBoundingClientRect:()=>({top:400})
+  }))
+  click('historyJump',row.day+':'+row.index)
+  assert.match(run('selected'),/-02-29$/)
+  assert.equal(run('D.valid(selected)&&selected===timeline.date'),true)
+  assert.equal(run('timeline.rows')[focused].key,row.key)
+  click('historyStep',1)
+  assert.match(run('timeline.date'),/-03-01$/)
+  click('historyStep',-1);click('historyStep',-1)
+  assert.match(run('selected'),/-02-28$/)
+  for(const [date,delta] of [['1901-01-01',-1],['2099-12-31',1]]){
+    run('switchHistoryDate("'+date+'")')
+    click('historyStep',delta)
+    assert.equal(run('timeline.date'),date)
+  }
+})
+
+test('跨过闰日时自动更新当天，手选日期在次日恢复后保持不动',()=>{
+  const {click,load,run}=app()
+  run("D.today=()=> '2028-02-28';onResume()")
+  click('go','calendar');load('history.js');click('history','2028-02-28')
+  run("D.today=()=> '2028-02-29';onResume()")
+  assert.equal(run('timeline.date'),'2028-02-29')
+  assert.equal(run("timeline.rows.every(r=>r.day==='02-29')"),true)
+  click('historyStep',-1)
+  run("D.today=()=> '2028-03-01';onResume()")
+  assert.equal(run('timeline.date'),'2028-02-28')
+  assert.equal(run('month'),'2028-02')
+})
+
+test('当月排期缓存复用，跨月、数据变更或本地日期改变后刷新',()=>{
+  const {click,get,load,run}=app({...empty,events:[example]})
+  run('let calls=0; const original=D.between;D.between=(...args)=>{calls++;return original(...args)}')
+  click('go','calendar');load('history.js')
+  assert.equal(run('calls'),1)
+  click('selectDate','2027-01-31');click('selectDate','2027-01-18');click('monthList')
+  assert.equal(run('calls'),1)
+  click('month',1)
+  assert.equal(run('calls'),2)
+  assert.match(get('page').innerHTML,/2027\.02\.28/)
+  run("changeEvent({...data.events[0],title:'云盘续费'},'')")
+  assert.equal(run('calls'),3)
+  assert.match(get('page').innerHTML,/云盘续费/)
+  click('month',-1)
+  assert.equal(run('calls'),4)
+  run("D.today=()=> '2027-01-19'; onResume()")
+  assert.equal(run('calls'),5)
+  assert.equal(run('monthCache.today'),'2027-01-19')
+})
+
+test('搬瓦工与 RackNerd 和 VMISS 同列于云服务，选择时按语言填入空标题',()=>{
+  for(const [language,label] of [['zh-CN','搬瓦工'],['zh-TW','搬瓦工'],['en','BandwagonHost']]){
+    const {click,run,get}=app()
+    run('data.language='+JSON.stringify(language))
+    const keys=Array.from(run("serviceGroups['AI 与云服务']"))
+    assert.deepEqual(keys.slice(keys.indexOf('svcBandwagon'),keys.indexOf('svcBandwagon')+3),['svcBandwagon','svcRacknerd','svcVmiss'])
+    click('newBill');click('motifs')
+    assert.ok(get('choices').innerHTML.includes('<small>'+label+'</small>'))
+    click('motif','svcBandwagon')
+    assert.equal(get('title').value,label)
+    assert.equal(run('draft.motif'),'svcBandwagon')
+  }
+})
+
+test('从全年历史进入某日再返回时恢复查询、日期和滚动位置',()=>{
+  const {click,load,input,flush,get,run}=app()
+  click('go','calendar');load('history.js');click('history','2027-01-18')
+  input('1969');flush();get('sheet').scrollTop=193
+  const r=run("timeline.rows.find(r=>r.day==='07-20')")
+  const target={classList:{add(){}},getBoundingClientRect:()=>({top:240})}
+  get('.historyList').children=Array(128).fill(target)
+  get('.historyTop').getBoundingClientRect=()=>({bottom:160})
+  click('historyJump',r.day+':'+r.index)
+  assert.equal(run('timeline.date'),'2027-07-20')
+  input('尚未提交');run('onBack()');flush()
+  assert.equal(run('timeline.query'),'1969')
+  assert.equal(run('timeline.date'),'2027-01-18')
+  assert.equal(get('sheet').scrollTop,193)
 })

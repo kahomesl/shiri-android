@@ -36,10 +36,6 @@ function localizedHolidays(list=english()?D.festivalsFor(data.festivalSet||'cn')
     title:english()?e.titleEn:data.language==='zh-TW'?e.titleTw:e.title}))
 }
 let holidays=localizedHolidays()
-function historyFor(date){
-  const source=english()?historyDaysEn:data.language==='zh-TW'?historyDaysTw:historyDays
-  return source[date.slice(5)]
-}
 // Christmas is included in both the original and Western calendars.
 const holidayOrigin=id=>id==='festival107'?'festival23':id
 const customized=h=>data.events.some(e=>holidayOrigin(e.origin)===holidayOrigin(h.id))
@@ -63,6 +59,9 @@ function validate(d){
     Object.keys(themes).includes(d.theme)&&Object.keys(rank).includes(d.order))
   check(d.language===undefined||['zh-CN','zh-TW','en'].includes(d.language))
   check(d.festivalSet===undefined||['cn','western','orthodox','islamic'].includes(d.festivalSet))
+  check(d.accent===undefined||typeof d.accent==='string'&&Object.hasOwn(accents,d.accent))
+  check(d.reduceMotion===undefined||typeof d.reduceMotion==='boolean')
+  if(d.historyStars!==undefined)check(validStars(d.historyStars))
   if(d.widgetTemplates!==undefined)check(validTemplates(d.widgetTemplates))
   const ids=new Set()
   for(const e of d.events){
@@ -103,7 +102,11 @@ function commit(values){
     const next={...data,...values}
     validate(next)
     const raw=JSON.stringify(next)
-    if(host){if(!host.save(raw)) throw Error('storage')}
+    if(host){
+      const appearanceOnly=Object.keys(values).every(k=>['historyStars','theme','accent','reduceMotion'].includes(k))
+      const ok=appearanceOnly&&host.saveDisplay?host.saveDisplay(raw):host.save(raw)
+      if(!ok)throw Error('storage')
+    }
     else localStorage.setItem('shiri',raw)
     data=next
     return true
@@ -124,6 +127,7 @@ function appearance(){
   document.title=tr("拾日")
   const dark=data.theme==='dark'||(data.theme==='auto'&&(host?host.isDark():mm.matches))
   document.documentElement.classList.toggle('dark',dark)
+  syncMotion();paintAccent(sheet==='colors'&&trial||accent())
   if(host)host.appearance(dark)
 }
 function btn(action,content,cls='',title='',value=''){
@@ -133,34 +137,39 @@ const tool=(key,title,action=key,val='')=>btn(action,icon(key),'tool',title,val)
 const options=(obj,value)=>Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}" ${String(value)===k?'selected':''}>${esc(tr(v))}</option>`).join('')
 const subhead=(title,desc='',actions='')=>`<header><div><h1>${title}</h1>${desc?'<p>'+desc+'</p>':''}</div><div class="tools">${actions}</div></header>`
 function show(type,html){
+  sheetIn(type)
   sheet=type;$('sheet').innerHTML=html;$('sheet').scrollTop=0
   $('overlay').hidden=false;document.body.classList.add('modal')
 }
-function dismiss(force=false){
+function dismiss(force=false,offset=0){
   if(choice){closeChoices();if(!force)return false}
+  if(dragSheet){dragSheet=null;$('sheet').style.transform=''}
   if(sheet==='restoreBackup')finishBackupImport()
   if(!force&&sheet==='edit'&&dirty&&!confirm(tr("放弃还没保存的修改？")))return false
-  $('overlay').hidden=true;$('sheet').innerHTML='';sheet='';dirty=false
+  if(sheet==='colors'){trial='';paintAccent(accent())}
+  if(sheet==='history'||sheet==='historyLoading'){clearTimeout(historyTimer);historyRequest=null;timeline=null}
+  sheetOut(force,offset);sheet='';dirty=false
   document.body.classList.remove('modal');return true
 }
 function sheetTop(title,save=''){
   return `<div class="sheetTop">${tool('close',tr("关闭"))}<h2>${title}</h2>${save?btn(save,tr("保存"),'save'):'<span></span>'}</div>`
 }
 function go(name){
-  const changed=section!==name
+  const previous=section
   dismiss(true);section=name;searching=false;query='';group='';tab='all'
   if(section==='subscriptions')billFilter='all'
   if(section==='calendar'){selected='';month=today.slice(0,7)}
   window.scrollTo(0,0);render()
-  if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    $('page').animate?.([{opacity:.45,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
-      {duration:240,easing:'cubic-bezier(.2,.75,.2,1)'})
+  if(previous!==name){
+    const order=['days','subscriptions','calendar','archive','settings']
+    reveal($('page'),order.indexOf(name)>order.indexOf(previous)?16:-16)
+  }
 }
 function render(){
   const links={days:tr("日子"),calendar:tr("日历"),plus:section==='subscriptions'?tr("添加订阅"):tr("添加日子"),archive:tr("归档"),settings:tr("设置")}
   $('nav').setAttribute?.('aria-label',english()?'Main navigation':data.language==='zh-TW'?'主導覽':'主导航')
   $('nav').innerHTML=Object.entries(links).map(([key,label])=>key==='plus'?btn('new',icon(key,29),'add',label):
-    btn('go',icon(key,24)+label,section===key?'here':'',label,key)).join('')
+    btn('go',icon(key,24)+label,(section==='subscriptions'?'days':section)===key?'here':'',label,key)).join('')
   if(section==='days'||section==='archive') home()
   if(section==='calendar') calendar()
   if(section==='settings') settings()
@@ -191,10 +200,15 @@ function home(){
     subhead(arch?tr("归档"):tr("拾日")+btn('go',icon('membership',16)+tr("订阅管理"),'subEntry',tr("订阅管理"),'subscriptions'),arch?tr("已归档的日子不再提醒"):english()?weekday(today)+', '+pretty(today):md(today)+' '+weekday(today)+`　${tr("农历")}`+lunarLabel(D.lunar(today)),actions))+'<div id="results"></div>'
   results()
 }
+// Selection and text filters share one set of date calculations until data or day changes.
+let homeCache
 function results(){
   const arch=section==='archive',key=query.trim().toLowerCase()
-  const all=arch?data.events.filter(e=>e.archived):active()
-  let rows=all.map(e=>row(e)).filter(({e,date,n})=>(!group||e.group===group)&&
+  if(!homeCache||homeCache.data!==data||homeCache.today!==today||homeCache.arch!==arch){
+    const all=arch?data.events.filter(e=>e.archived):active()
+    homeCache={data,today,arch,rows:all.map(e=>row(e))}
+  }
+  let rows=homeCache.rows.filter(({e,date,n})=>(!group||e.group===group)&&
     (tab==='all'||(tab==='soon'?n>=0:n<0))&&(!key||[e.title,e.group,e.note,e.date,date,pretty(date)].join(' ').toLowerCase().includes(key)))
   const compare=(a,b)=>data.order==='name'?a.e.title.localeCompare(b.e.title,data.language||'zh-CN'):data.order==='new'?0:
     (a.n<0)!==(b.n<0)?(a.n<0?1:-1):Math.abs(a.n)-Math.abs(b.n)
@@ -457,58 +471,17 @@ function save(){
   toast(draft.lead>=0&&!draft.archived?reminderText(plan):tr("已保存"))
   if(!draft.archived&&draft.lead>=0&&host&&!host.notificationsEnabled())host.requestNotifications()
 }
-function openHistoryToday(index){
-  if(widgetId||readError||(sheet==='edit'&&dirty))return
-  today=D.today()
-  go('calendar')
-  showHistory(today,0,index)
-}
-function historyDate(){
-  return selected||(month===today.slice(0,7)?today:month+'-01')
-}
-function historyCard(){
-  const date=historyDate(), events=historyFor(date)
-  const [year,title]=events[0]
-  return btn('history',`<span class="historyCopy">
-    <span class="historyHeading"><strong>${tr("历史上的今天")}</strong><small>${md(date)}</small></span>
-    <span class="historyLead"><b>${year}${english()?'':' 年'}</b> ${esc(title)}</span>
-    <span class="historyLink">${english()?'See all '+events.length+' entries':`${tr("查看全部")} `+events.length+` ${tr("条")}`}${icon('right',14)}</span>
-  </span><img alt="" src="history-book.svg">`,'historyCard','',date)
-}
-function showHistory(date,filter=0,index){
-  const events=historyFor(date), labels=[tr("全部"),tr("事件"),tr("诞辰"),tr("逝世")]
-  const counts=[events.length,0,0,0]
-  for(const [,,type=1] of events)counts[type]++
-  const rows=events.filter(([,,type=1])=>!filter||type===filter).sort((a,b)=>a[0]-b[0])
-  show('history',`<div class="historyPanel">
-    <div class="historyTop">
-      ${sheetTop(`${tr("历史上的今天")} <small>`+md(date)+'</small>')}
-      <div class="historyFilters" role="group" aria-label="${tr("历史分类")}">
-        ${labels.map((name,i)=>`<button type="button" data-do="historyFilter" data-value="${i}" aria-pressed="${filter===i}">${name}<span>${counts[i]}</span></button>`).join('')}
-      </div>
-    </div>
-    ${rows.length?`<ol class="historyList">${rows.map(([year,text,type=1])=>
-      `<li><strong>${year}${english()?'':' 年'}</strong>${!filter&&type!==1?`<small>${labels[type]}</small>`:''}<div>${esc(text)}</div></li>`).join('')}</ol>`:
-      `<p class="empty">${tr("当天暂无")}${labels[filter]}${tr("记录")}</p>`}
-    <details class="historySource"><summary>${tr("资料来源")}</summary>
-      <p>${tr("拾日根据以下资料选编、改写。历史条目按 CC BY-SA 4.0 共享。")}</p>
-      ${english()?'<p>English Wikipedia contributors<br>https://en.wikipedia.org/wiki/'+monthName(date,'long')+'_'+Number(date.slice(8))+'<br>via https://history.muffinlabs.com/<br>https://creativecommons.org/licenses/by-sa/3.0/</p>':`<p>${tr("中文维基百科贡献者《")}${md(date)}》<br>https://zh.wikipedia.org/wiki/${md(date)}</p>
-      <p>PrintNow / TodayInHistory · MIT<br>https://github.com/PrintNow/TodayInHistory</p>`}
-      <p>https://creativecommons.org/licenses/by-sa/4.0/</p>
-    </details></div>`)
-  // The widget indexes the original collection, before the timeline sorts it by year.
-  if(Number.isInteger(index)&&events[index]){
-    const panel=$('sheet'), target=panel.querySelector('.historyList').children[rows.indexOf(events[index])]
-    target.classList.add('historyFocus')
-    const header=panel.querySelector('.historyTop').getBoundingClientRect()
-    panel.scrollTop=Math.max(0,target.getBoundingClientRect().top-header.bottom-10)
-  }
-}
+let monthCache
 function calendar(){
+  if(!historySource())loadHistory()
   const start=month+'-01', days=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).getUTCDate()
   const end=month+'-'+days
   const leading=(new Date(start).getUTCDay()+6)%7
-  const rows=active().flatMap(e=>D.between(e,start,end).map(d=>row(e,d))).sort((a,b)=>a.date.localeCompare(b.date))
+  if(!monthCache||monthCache.month!==month||monthCache.data!==data||monthCache.today!==today){
+    const rows=active().flatMap(e=>D.between(e,start,end).map(d=>row(e,d))).sort((a,b)=>a.date.localeCompare(b.date))
+    monthCache={month,data,today,rows}
+  }
+  const {rows}=monthCache
   const dates=new Set(rows.map(r=>r.date))
   let grid='<span></span>'.repeat(leading)
   for(let i=1;i<=days;i++){
@@ -521,7 +494,7 @@ function calendar(){
     `<div class="card calendar"><div class="monthTitle"><label>${english()?monthName(start,'long')+' '+month.slice(0,4):month.slice(0,4)+'年'+Number(month.slice(5))+'月'} ${icon('down',16)}
       <input type="month" min="1901-01" max="2099-12" id="month" value="${month}"></label><div>${tool('left',tr("上个月"),'month','-1')}${tool('right',tr("下个月"),'month','1')}</div></div>
       <div class="grid">${Array.from(english()?['M','T','W','T','F','S','S']:'一二三四五六日',k=>'<span>'+k+'</span>').join('')}${grid}</div></div>
-      ${historyCard()}
+      <div id="historySlot">${historyCard()}</div>
       <div class="subTitle"><h3>${selected?md(selected)+' '+weekday(selected):tr("本月日子")}</h3>${selected?btn('monthList',tr("查看整月"),'link'):''}</div>`+
       (shown.length?list(shown):empty(tr("还没有日子"),'',btn('new',tr("添加日子"),'primary')))
 }
@@ -546,6 +519,9 @@ function settings(){
   const tile=(k,title,side,action=k)=>btn(action,symbol(k)+'<span>'+title+'</span><small>'+side+'</small>'+icon('right',15),'line')
   $('page').innerHTML=subhead(tr("设置"))+
     `<div class="card"><label class="line">${symbol('moon')}<span>${tr("外观")}</span><select id="theme">${options(themes,data.theme)}</select></label>
+      ${tile('palette',tr("主题色"),'<i class="accentDot"></i>'+tr(accents[accent()][0]),'colors')}
+      <label class="line">${symbol('motion')}<span>${tr("减少动态效果")}</span><input id="reduceMotion" type="checkbox" ${data.reduceMotion?'checked':''}></label>
+      </div><div class="card preferences">
       <label class="line">${symbol('globe')}<span>${tr("语言")}</span><select id="language">${options(languageNames,data.language||'zh-CN')}</select></label>
       ${english()?tile('calendar','Holidays',holidayCalendars[data.festivalSet||'cn'][0],'chooseCalendar'):''}
       <label class="line">${symbol('sparkle')}<span>${tr("显示常用节日")}</span><input id="holidays" type="checkbox" ${data.holidays?'checked':''}></label>
@@ -557,7 +533,7 @@ function settings(){
       ${tile('upload',tr("导出备份"),data.events.length+(english()&&data.events.length===1?' date':` ${tr("个日子")}`),'export')}
       ${tile('download',tr("导入备份"),tr("预览并合并"),'import')}</div>
       <p class="help">${tr("日子、订阅、照片、偏好和小组件模板一起备份。可直接导入 JSON 或 ZIP。文件未加密，请妥善保管。")}</p>
-      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.3.0')}</div>
+      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.4.0')}</div>
       <p class="help">${tr("点「检查更新」从 GitHub 获取新版。更新前会校验安装包和签名，日子和照片保存在手机里。")}</p>`
 }
 async function poster(e){
@@ -590,10 +566,16 @@ function changeEvent(e,msg){
 function textSheet(title,html){show('info',sheetTop(title)+'<div class="prose">'+html+'</div>')}
 
 document.addEventListener('click',ev=>{
+  if(closing)return
   const b=ev.target.closest('[data-do]')
   if(!b){if(!widgetId&&ev.target===$('overlay'))dismiss();return}
   const {do:act,value:v}=b.dataset,e=find(current)
   switch(act){
+    case 'colors':showAccents();break
+    case 'tryAccent':tryAccent(v);break
+    case 'saveAccent':
+      if(trial===accent()||commit({accent:trial})){dismiss();settings()}
+      break
     case 'chooseCalendar':chooseCalendar();break
     case 'useCalendar':useLanguage('en',v);break
     case 'go':go(v);break
@@ -611,7 +593,11 @@ document.addEventListener('click',ev=>{
     case 'close':dismiss();break
     case 'search':
       searching=!searching;query='';group='';tab='all';home();$('q')?.focus();break
-    case 'tab':tab=v;results();break
+    case 'tab':{
+      const tabs=['all','soon','past'],x=tabs.indexOf(v)-tabs.indexOf(tab)
+      if(x){tab=v;results();reveal($('results').querySelector?.('.list'),Math.sign(x)*14)}
+      break
+    }
     case 'filter':filter();break
     case 'group':group=v;dismiss();results();break
     case 'order':if(commit({order:v})){dismiss();results()}break
@@ -661,11 +647,12 @@ document.addEventListener('click',ev=>{
     case 'today':month=today.slice(0,7);selected=today;calendar();break
     case 'month':{
       const next=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+Number(v),1)).toISOString().slice(0,7)
-      if(D.valid(next+'-01')){month=next;selected='';calendar()}break
+      if(D.valid(next+'-01')){month=next;selected='';calendar();reveal($('page').querySelector?.('.grid'),Number(v)*22)}break
     }
     case 'selectDate':selected=selected===v?'':v;calendar();break
     case 'history':showHistory(v);break
-    case 'historyFilter':showHistory(historyDate(),Number(v));break
+    case 'historyReturn':case 'historyDay':case 'historyFilter':case 'historyStar':case 'myStars':case 'historyStep':case 'historyJump':case 'historyMore':
+      historyAction(act,v,b);break
     case 'monthList':selected='';calendar();break
     case 'calc':calculator();break
     case 'addDays':calculator('offset');break
@@ -689,7 +676,7 @@ document.addEventListener('click',ev=>{
     case 'cancelWidget':host.cancelWidget();break
     case 'saveWidget':saveWidget();break
     case 'updates':if(host)host.checkUpdates();else toast(tr("请在安卓应用中检查更新"));break
-    case 'info':textSheet(tr("拾日 2.3.0"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p><details><summary>${tr("图标")} · Licenses</summary><pre class="credits">${esc(typeof brandNotices==='string'?brandNotices:'docs/brands')}</pre></details>`);break
+    case 'info':textSheet(tr("拾日 2.4.0"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p><details><summary>${tr("图标")} · Licenses</summary><pre class="credits">${esc(typeof brandNotices==='string'?brandNotices:'docs/brands')}</pre></details>`);break
     case 'backups':backupPanel();break
     case 'backupFolder':host?.chooseBackupFolder();break
     case 'backupNow':host?.backupNow();break
@@ -712,6 +699,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',({target:t})=>{
   if(sheet==='chooseWidget'&&widget.appearance)widgetStyleInput(t)
   if(t.id==='q'){query=t.value;results()}
+  if(t.id==='historyQuery')queryHistory(t.value)
   if(sheet==='edit'&&['title','note','alias','billAmount','billURL'].includes(t.id))editInput(t)
   if(sheet==='calc'&&t.id==='offset')calculate()
 })
@@ -726,18 +714,23 @@ document.addEventListener('change',({target:t})=>{
     else useLanguage(t.value)
     return
   }
+  if(t.id==='reduceMotion'){commit({reduceMotion:t.checked});syncMotion();settings()}
   if(t.id==='theme'){commit({theme:t.value});appearance();settings()}
   if(t.id==='holidays'){commit({holidays:t.checked});settings()}
 })
 function onBack(){
+  if(closing)return true
   if(sheet==='chooseWidget'&&choice){closeChoices();return true}
   if(widgetId){host.cancelWidget();return true}
   if(sheet==='chooseWidget'){widgetSettings();return true}
+  if(sheet==='history'&&timeline.back){returnToHistory();return true}
+  if(sheet==='history'&&(timeline.saved||timeline.query)){showHistory(timeline.date);return true}
   if(sheet){dismiss();return true}
   if(searching||section!=='days'||group||tab!=='all'){go('days');return true}
   return false
 }
 function onResume(){
+  syncMotion()
   if(widgetId)return
   const now=D.today()
   if(sheet==='edit'&&draft.lead>=0&&!choice)notifyFields()
@@ -746,7 +739,7 @@ function onResume(){
     const previousDate=historyDate()
     if(!selected&&month===today.slice(0,7))month=now.slice(0,7)
     today=now;render()
-    if(sheet==='history'&&previousDate!==historyDate())showHistory(historyDate())
+    if((sheet==='history'||sheet==='historyLoading')&&previousDate!==historyDate())showHistory(historyDate())
     if(sheet==='detail')openEvent(current,viewedDate)
   }else if(section==='settings')settings()
   else if(sheet==='detail')openEvent(current,viewedDate)

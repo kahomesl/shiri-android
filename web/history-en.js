@@ -2,7 +2,7 @@
 // Via Muffinlabs Today in History https://history.muffinlabs.com/ (CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/).
 // Selected, cleaned, abridged and rearranged for Shiri under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/.
 // [year, text, kind] — event (omitted), birth (2), death (3). The first event is the daily feature.
-const historyDaysEn={
+var historyDaysEn={
   "01-01":[
     [1801,"Giuseppe Piazzi discovers Ceres, the largest object in the asteroid belt."],
     [1600,"Scotland recognises January 1 as the start of the year, instead of March 25."],

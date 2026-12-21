@@ -79,11 +79,12 @@ const serviceIcons = {
   "svcHetzner": ["Hetzner","#ffffff","brands/hetzner.svg",71],
   "svcCloudflare": ["Cloudflare","#ffffff","brands/cloudflare.svg",77],
   "svcNamecheap": ["Namecheap","#ffffff","brands/namecheap.svg",77],
+  "svcBandwagon": ["搬瓦工","#33251d","brands/bandwagon.svg",78],
   "svcRacknerd": ["RackNerd","#07101c","brands/racknerd.svg",77],
   "svcVmiss": ["VMISS","#ffffff","brands/vmiss.svg",82]
 };
 const serviceGroups = {
   "国内订阅": ["svcBilibili","svcIqiyi","svcTencentvideo","svcYouku","svcNeteasecloudmusic","svcBaidupan","svcQuark","svcAlipan","svcZhihu","svcTaobao","svcWechat","svcQq","svcDouyin","svcXiaohongshu","svcWeibo","svcDouban","svcKeep","svcXimalaya","svcXiaoyuzhou","svcZsxq","svcDingtalk","svcFeishu","svcCaiyun"],
   "海外订阅": ["svcNetflix","svcYoutube","svcSpotify","svcIcloud","svcApplemusic","svcAppletv","svcYoutubemusic","svcMicrosoft","svcGoogle","svcGithub","svcDropbox","svcNotion","svcFigma","svcCanva","svcEvernote","svcDuolingo","svcTelegram","svcDiscord","svcTwitch","svcX","svcSteam","svcTidal","svcAudible","svcPlex","svcPatreon","svcBitwarden","svc1password","svcProtonmail"],
-  "AI 与云服务": ["svcChatgpt","svcClaude","svcGemini","svcDeepseek","svcDoubao","svcKimi","svcQwen","svcGrok","svcPerplexity","svcCursor","svcCopilot","svcMidjourney","svcSuno","svcMinimax","svcHunyuan","svcMistral","svcZhipu","svcAlibaba","svcTencent","svcHuawei","svcGooglecloud","svcAzure","svcAws","svcDigitalocean","svcVultr","svcHetzner","svcCloudflare","svcNamecheap","svcRacknerd","svcVmiss"]
+  "AI 与云服务": ["svcChatgpt","svcClaude","svcGemini","svcDeepseek","svcDoubao","svcKimi","svcQwen","svcGrok","svcPerplexity","svcCursor","svcCopilot","svcMidjourney","svcSuno","svcMinimax","svcHunyuan","svcMistral","svcZhipu","svcAlibaba","svcTencent","svcHuawei","svcGooglecloud","svcAzure","svcAws","svcDigitalocean","svcVultr","svcHetzner","svcCloudflare","svcNamecheap","svcBandwagon","svcRacknerd","svcVmiss"]
 };

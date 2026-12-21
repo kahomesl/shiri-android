@@ -4,8 +4,6 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 
-import org.json.JSONException;
-import org.json.JSONObject;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -13,7 +11,6 @@ import java.util.Locale;
 /** Native controls, reminders and home-screen widgets use the language saved by the app. */
 final class AppText {
     private static AppText current;
-    private static String snapshot;
     final String language, festivalSet;
     final boolean english;
     final Locale locale;
@@ -21,24 +18,17 @@ final class AppText {
     private final DateTimeFormatter shortDate, fullDate;
 
     static synchronized AppText get(Context c) {
-        String data = c.getSharedPreferences("days", 0).getString("data", "");
-        if (current == null || !data.equals(snapshot)) {
-            JSONObject settings;
-            try { settings = new JSONObject(data); }
-            catch (JSONException invalid) { settings = new JSONObject(); }
-            current = new AppText(c, settings);
-            snapshot = data;
-        }
+        DayData data = DayData.get(c);
+        if (current == null || !current.language.equals(data.language) || !current.festivalSet.equals(data.festivalSet))
+            current = new AppText(c, data);
         return current;
     }
 
-    private AppText(Context c, JSONObject data) {
-        String tag = data.optString("language");
-        english = "en".equals(tag);
-        language = english || "zh-TW".equals(tag) ? tag : "zh-CN";
+    private AppText(Context c, DayData data) {
+        language = data.language;
+        english = "en".equals(language);
         locale = english ? Locale.US : Locale.forLanguageTag(language);
-        String group = data.optString("festivalSet");
-        festivalSet = english && group.matches("western|orthodox|islamic") ? group : "cn";
+        festivalSet = data.festivalSet;
         Configuration config = new Configuration();
         config.setLocale(locale);
         resources = c.createConfigurationContext(config).getResources();

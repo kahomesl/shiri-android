@@ -22,7 +22,7 @@ Shiri selects, edits, abridges, categorizes and reorders historical entries. The
 
 ## 品牌标识 · Brand marks
 
-BandwagonHost、RackNerd 和 VMISS 封面中的第三方名称及标识归各自权利人所有，不在 MIT 授权范围内。使用这些封面不代表合作或背书。
+BandwagonHost、RackNerd 和 VMISS 封面和服务图标中的第三方名称及标识归各自权利人所有，不在 MIT 授权范围内。使用这些封面不代表合作或背书。
 
 The names and marks in `web/art/bandwagon.svg`, `web/art/racknerd.svg` and `web/art/vmiss.svg` belong to their respective owners and are excluded from the MIT grant. Their inclusion implies no affiliation or endorsement.
 

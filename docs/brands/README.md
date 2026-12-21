@@ -8,7 +8,7 @@ These offline icons help users identify services. Names, trademarks and marks be
 - [Lobe Icons](https://github.com/lobehub/lobe-icons) · @lobehub/icons-static-svg 1.107.0 · [MIT](lobe-icons-license.txt)
 - [SVGLOGO](https://github.com/HeyHuazi/SVGLOGO) · [MIT](SVGLOGO-license.txt)
 - [HD-Icons](https://github.com/xushier/HD-Icons) · [MIT](HD-Icons-license.txt)
-- [Shiri covers](../../NOTICE.md) · RackNerd and VMISS
+- [Shiri covers](../../NOTICE.md) · BandwagonHost (BH monogram), RackNerd and VMISS
 
 导入时仅保留静态图形，按需提取独立标志、调整留白、居中并设置单色图形的填色。对照表链接到原始版本。
 
@@ -95,5 +95,6 @@ Static SVG marks were isolated where applicable, centered and optically sized. M
 | Hetzner | [hetzner.svg](../../web/brands/hetzner.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/hetzner.svg) |
 | Cloudflare | [cloudflare.svg](../../web/brands/cloudflare.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/cloudflare.svg) |
 | Namecheap | [namecheap.svg](../../web/brands/namecheap.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/namecheap.svg) |
+| 搬瓦工 BandwagonHost | [bandwagon.svg](../../web/brands/bandwagon.svg) | [Shiri cover](../../web/art/bandwagon.svg) · 取自品牌字标的首字母组合 / BH monogram adapted from the wordmark |
 | RackNerd | [racknerd.svg](../../web/brands/racknerd.svg) | [Shiri cover](../../web/art/racknerd.svg) |
 | VMISS | [vmiss.svg](../../web/brands/vmiss.svg) | [Shiri cover](../../web/art/vmiss.svg) |

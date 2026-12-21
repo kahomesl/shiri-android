@@ -3,7 +3,7 @@
 // https://github.com/PrintNow/TodayInHistory (MIT, vendor/today-in-history-LICENSE.txt)
 // 本文件中的历史条目按 CC BY-SA 4.0 共享 https://creativecommons.org/licenses/by-sa/4.0/
 // [年, 文字, 类型]，1 或省略为事件，2 为诞辰，3 为逝世。首项用于每日精选。
-const historyDays={
+var historyDays={
   "01-01":[
     [1912,"孙中山在南京宣誓就任中华民国临时大总统。"],
     [1801,"意大利天文学家皮亚齐观测到谷神星。"],
