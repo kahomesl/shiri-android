@@ -104,5 +104,5 @@ test('新增服务封面与绘图源一致，静态图、配色与桌面组件�
     assert.deepEqual(palette[scene],colors)
     seen.add(svg)
   }
-  assert.equal(seen.size,79)
+  assert.equal(seen.size,81)
 })

@@ -102,6 +102,8 @@ const widgetColors={
   svcIqiyi:["#092d23","#8aff68","#ffffff","#8aff68"],
   svcTencentvideo:["#083673","#ffbd36","#ffffff","#ffbd36"],
   svcYouku:["#e6faff","#ff456f","#111d35","#b8395e"],
+  svcUuBooster:["#12162f","#00edcf","#ffffff","#00edcf"],
+  svcUuRemote:["#e7f4ff","#008bff","#111d35","#075fae"],
   svcNeteasecloudmusic:["#350e23","#ff715b","#ffffff","#ff715b"],
   svcBaidupan:["#edf6ff","#3482ff","#111d35","#2a64c2"],
   svcQuark:["#07234d","#60fcef","#ffffff","#60fcef"],

@@ -8,7 +8,7 @@
 
 **Shiri** is an open-source, ad-free Android countdown app for birthdays, anniversaries and subscription renewals. See six dates on one 2×2 home screen widget. Works offline without an account.
 
-## 2.4.1 · 选图标，配封面
+## 2.4.2 · 选图标，配封面
 
 <p align="center">
   <img src="docs/match-icon.png" width="31%" alt="订阅编辑页自动匹配网易云音乐的黑胶唱片封面">
@@ -16,7 +16,7 @@
   <img src="docs/service-tv.png" width="31%" alt="哔哩哔哩的小电视专属插画">
 </p>
 
-从「订阅管理」新建订阅，点「选择服务图标」，就能看到配好的封面。82 个服务各有一张，含 79 张新插画和原有的 3 张 VPS 封面。桌面小组件使用日子封面时也会同步更新。
+从「订阅管理」新建订阅，点「选择服务图标」，就能看到配好的封面。84 个服务各有一张专属封面。打开「国内订阅」，就能找到这次新增的 UU加速器和 UU远程。桌面小组件使用日子封面时也会同步更新。
 
 - **自己选图**　点封面选一张内置插画，或从相册挑照片。以后改图标会保留这张图。要恢复自动匹配，点「封面 → 跟随服务图标 → 使用」并保存。
 - **旧版升级**　不会批量改动原有日子。之前使用默认存钱罐的订阅，重新选服务图标即可匹配。其他旧封面可手动切换为跟随。
@@ -43,7 +43,7 @@
 
 首页点「订阅管理」，可以直接新增，也可以把已有公历倒数日转为订阅。两处共用同一条记录，修改续费日期后，日历、提醒和已选中该日子的桌面小组件也会更新。
 
-- **选服务**　点「选择服务图标」。内置 82 枚离线标志，涵盖影音会员、网盘、AI、VPS 等。「AI 与云服务」分组可找到搬瓦工、RackNerd 和 VMISS。名称留空时会自动填入服务名。普通倒数日也能用这些图标。
+- **选服务**　点「选择服务图标」。内置 84 枚离线标志，涵盖影音会员、网盘、AI、VPS 等。「AI 与云服务」分组可找到搬瓦工、RackNerd 和 VMISS。名称留空时会自动填入服务名。普通倒数日也能用这些图标。
 - **看费用**　支持 23 种货币和 7 种周期，从每周到每三年。切换卡片右上角的币种只影响统计，清单仍显示各币种的订阅。未来 30 天含今天，手动续费只计下一期。月均、年均按周期折算，周付按每年 52 期估算。
 - **记续费**　手动续费到期后会显示逾期，点「已续费」并确认后只顺延一期。自动续费在日期过去后滚动到下一期。拾日不会付款、取消服务或读取账单。归档后停止计算和提醒。
 
@@ -71,7 +71,7 @@
 
 - **倒数与正数**　按自然日显示还剩多少天、今天或已经过去多少天。支持置顶、分类、搜索、归档和日期计算。
 - **生日与节日**　支持公历、农历、按周／月／年重复。每个日子可在当天及提前 1、2、3、7、14、30 天中多选，按手机本地时间提醒。保存前可查看下次提醒。若重复日子的提前提醒已错过，而当天提醒时间还没到，可选择仅这一次当天提醒。首次使用提醒请允许通知，系统省电可能延后送达。
-- **封面与图标**　内置 168 张插画、60 枚通用图标和 82 枚服务图标，也可以从系统相册选图。
+- **封面与图标**　内置 170 张插画、60 枚通用图标和 84 枚服务图标，也可以从系统相册选图。
 - **历史上的今天**　在日历里点选任意日期，按事件、诞辰或逝世浏览。简繁中文共用 13,953 条内容，英文另有 14,140 条，均覆盖 2 月 29 日。
 
 ![拾日三语界面，逐行封面设置、English holiday calendars 与繁體中文日曆](docs/languages.png)
@@ -101,19 +101,19 @@
 Shiri counts down to a date or shows how many days have passed. Pin a trip, set an annual lunar birthday reminder or keep a photo from an anniversary on your Android home screen.
 
 - **Install and update.** Download the APK from [GitHub Releases](https://github.com/kahomesl/shiri-android/releases/latest) on Android 8.0 or later. Keep Android System WebView up to date. From version 1.6.0 onward, use **Settings → Check for updates**. Update in place to keep your data. Stop if Android reports a signature mismatch.
-- **Service covers.** Each of the 82 service icons has its own illustration. Choose an icon for a new subscription to preview its cover. A photo or a manually selected illustration stays in place when you switch icons. Tap the cover, choose **Match service icon** and save to resume automatic matching. Existing covers are left untouched on upgrade.
+- **Service covers.** All 84 services have matching illustrations, including UU Game Booster and UU Remote. Choose an icon for a new subscription to preview its cover. A photo or a manually selected illustration stays in place when you switch icons. Tap the cover, choose **Match service icon** and save to resume automatic matching. Existing covers are left untouched on upgrade.
 - **Appearance.** Preview eight accent colors in **Settings → Accent color**. Drag down on a panel header to dismiss it. Turn on **Reduce motion** to skip transitions.
 - **On This Day.** Open the calendar and search across all dates by name, keyword or year. Tap a result’s date, then go back to resume reading. Bookmarks are included in backups. The two Chinese editions share bookmarks, while English has its own set. Historical data loads locally when you first open the calendar.
 - **Widgets.** Long-press the home screen and find Shiri under Widgets. Choose a 1×1, 2×1, 2×2 or 4×2 single date, a 2×2 or 4×2 countdown list, or an On This Day card. Pick the order, individual covers, colors, opacity and text size. Lists fit four to six rows per screen and scroll for more. Version 2.2.0 adds a shared glass panel and a text-only style alongside per-row covers. Use **List layout** to adjust padding, spacing, image width and rounding on launchers such as Samsung One UI. For long names, set a short **Widget title** in the date editor.
 - **Languages and holidays.** Go to **设置 → 语言 → English**. Keep Chinese holidays or select Western Christian, Eastern Orthodox (Julian tradition) or Islamic holidays. Islamic dates use civil estimates and may differ from local moon sightings. Change the choice later under **Settings → Holidays**. Simplified and Traditional Chinese keep the original holiday calendar. Personal dates and hand-picked widgets survive the switch.
 - **Calendar.** Set weekly, monthly or annual reminders, including annual Chinese lunar dates. Choose any combination of the day itself and 1, 2, 3, 7, 14 or 30 days before, at one local time. Check the next alert before saving. If you missed the advance alert for a recurring date, you can add a one-time alert on the day while it is still ahead. Browse 14,140 English historical entries offline, with separate filters for events, births and deaths. Power saving may delay alerts.
-- **Subscriptions.** Tap **Subscriptions** on the home screen to add a plan or convert an existing Gregorian countdown. The same record appears in the countdown list, calendar and selected widgets. Pick from 82 offline service icons including BandwagonHost, RackNerd and VMISS, seven billing cycles and 23 currencies. Totals are per currency. The 30-day forecast includes today and only the next manual renewal. Auto-renew advances the date. Manual renewals stay overdue until confirmed. Shiri does not make payments.
+- **Subscriptions.** Tap **Subscriptions** on the home screen to add a plan or convert an existing Gregorian countdown. The same record appears in the countdown list, calendar and selected widgets. Pick from 84 offline service icons including BandwagonHost, RackNerd and VMISS, seven billing cycles and 23 currencies. Totals are per currency. The 30-day forecast includes today and only the next manual renewal. Auto-renew advances the date. Manual renewals stay overdue until confirmed. Shiri does not make payments.
 - **Backups.** Auto backup is off by default. Select a folder in **Settings → Auto backup** to save immediately. Android schedules a daily check for changes. Shiri keeps the latest seven automatic backups for the current folder grant. Import a JSON or ZIP file to preview changes. By default Shiri only adds missing dates. After moving phones, add a matching widget and choose **Saved layouts** to restore its dates, order and appearance.
 - **Privacy.** No ads, analytics or accounts. Dates and photos are local. Shiri contacts GitHub for manual updates. Account links open in your browser. Backups are unencrypted and may sync if you select a cloud folder.
 
 ## Build
 
-源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.1 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
+源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.2 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
 
 Use JDK 21, Node.js 20.9+ with npm, Bash, zip, OpenSSL and the Android SDK. Set `ANDROID_HOME` to the SDK location. The script looks for Platform 37.0 or 37 and Build Tools 37.0.0, with a fallback to 36 and 36.0.0. Override `ANDROID_JAR` or `BUILD_TOOLS` for other paths.
 

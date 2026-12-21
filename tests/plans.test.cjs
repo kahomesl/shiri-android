@@ -545,14 +545,14 @@ test('从全年历史进入某日再返回时恢复查询、日期和滚动位�
   assert.equal(get('sheet').scrollTop,193)
 })
 
-test('82 个图标分别匹配 82 张封面，原有插画和 VPS 封面仍然可选',()=>{
+test('84 个图标分别匹配 84 张封面，原有插画和 VPS 封面仍然可选',()=>{
   const {run,click,get}=app()
   const covers=run('serviceCovers'), keys=Object.keys(run('serviceIcons'))
-  assert.equal(keys.length,82)
-  assert.equal(new Set(Object.values(covers)).size,82)
+  assert.equal(keys.length,84)
+  assert.equal(new Set(Object.values(covers)).size,84)
   const gallery=Object.values(run('sceneGroups')).flat()
-  assert.equal(new Set(gallery).size,168)
-  assert.equal(gallery.length,168)
+  assert.equal(new Set(gallery).size,170)
+  assert.equal(gallery.length,170)
   click('newBill')
   for(const key of keys){
     const scene=covers[key]
@@ -643,5 +643,29 @@ test('服务封面与选择方式可随备份和清单模板恢复，保留原�
     click('detail',row.id);click('edit');click('motif','svcNetflix')
     assert.equal(run('draft.scene'),row.followCover?'svcNetflix':'sea')
     run('dismiss(true)')
+  }
+})
+
+test('UU加速器和UU远程在国内订阅中相邻，三种语言下切换名称、图标和对应封面',()=>{
+  for(const [language,boost,remote] of [['zh-CN','UU加速器','UU远程'],['zh-TW','UU加速器','UU遠程'],['en','UU Game Booster','UU Remote']]){
+    const {click,run,get,change,state}=app({...empty,language})
+    const group=Array.from(run("serviceGroups['国内订阅']"))
+    const at=group.indexOf('svcUuBooster')
+    assert.ok(at>=0&&group[at+1]==='svcUuRemote')
+    click('newBill')
+    for(const [key,label,src] of [['svcUuBooster',boost,'uubooster'],['svcUuRemote',remote,'uuremote']]){
+      click('motifs')
+      assert.ok(get('choices').innerHTML.includes('<small>'+label+'</small>'))
+      click('motif',key)
+      assert.equal(get('title').value,label)
+      assert.match(get('coverField').innerHTML,new RegExp('art/'+key+'[.]svg'))
+      assert.ok(get('[data-do="motifs"]').innerHTML.includes('brands/'+src+'.svg'))
+    }
+    change('billAmount','12');change('billCurrency','CNY');click('save')
+    const entry=state.saved.events[0]
+    assert.equal(entry.scene,'svcUuRemote')
+    assert.equal(entry.motif,'svcUuRemote')
+    assert.equal(entry.followCover,true)
+    assert.equal(app(state.saved).run('data.events[0].scene'),'svcUuRemote')
   }
 })

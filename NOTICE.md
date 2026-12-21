@@ -26,6 +26,6 @@ BandwagonHost、RackNerd 和 VMISS 封面和服务图标中的第三方名称及
 
 The names and marks in `web/art/bandwagon.svg`, `web/art/racknerd.svg` and `web/art/vmiss.svg` belong to their respective owners and are excluded from the MIT grant. Their inclusion implies no affiliation or endorsement.
 
-[订阅图标及逐项来源](docs/brands/README.md) 使用 Simple Icons、Lobe Icons、SVGLOGO、HD-Icons 和现有封面中的标志。这些标志也出现在对应的服务封面中。服务名称和图标仅用于识别，归各自权利人所有，不表示官方授权或推荐。
+[订阅图标及逐项来源](docs/brands/README.md) 使用 Simple Icons、Lobe Icons、SVGLOGO、HD-Icons、网易 UU 官网和现有封面中的标志。这些标志也出现在对应的服务封面中。服务名称和图标仅用于识别，归各自权利人所有，不表示官方授权或推荐。
 
-[Subscription icons and individual credits](docs/brands/README.md) include marks from Simple Icons, Lobe Icons, SVGLOGO, HD-Icons and the existing covers. The same marks also appear on the matching service covers. Service names and marks are used solely for identification and belong to their respective owners. Their inclusion implies no affiliation or endorsement.
+[Subscription icons and individual credits](docs/brands/README.md) include marks from Simple Icons, Lobe Icons, SVGLOGO, HD-Icons, the NetEase UU websites and the existing covers. The same marks also appear on the matching service covers. Service names and marks are used solely for identification and belong to their respective owners. Their inclusion implies no affiliation or endorsement.

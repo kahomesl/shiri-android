@@ -104,6 +104,8 @@ const phrases={
   "知识星球":["Zsxq","知識星球"],
   "钉钉":["DingTalk","釘釘"],
   "飞书":["Feishu","飛書"],
+  "UU加速器":["UU Game Booster","UU加速器"],
+  "UU远程":["UU Remote","UU遠程"],
   "彩云天气":["Caiyun Weather","彩雲天氣"],
   "豆包":["Doubao","豆包"],
   "千问":["Qwen","千問"],
