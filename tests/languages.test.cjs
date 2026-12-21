@@ -70,3 +70,15 @@ test('中英繁历史数据覆盖闰年每一天，三类内容齐全，繁简�
     assert(en[key].every(([y,text])=>Number.isInteger(y)&&text.trim()))
   }
 })
+
+test('桌面简称随日子保存，主标题与搜索不变，旧记录和空简称保持兼容',()=>{
+  const {run}=app()
+  run("validate(data);data.events[0].alias=' VPS ';validate(data)")
+  assert.equal(run("prepare(data.events[0]).alias"),'VPS')
+  assert.equal(run("prepare(data.events[0]).title"),personal.title)
+  run("data.events[0].alias='  '")
+  assert.equal(run("prepare(data.events[0]).alias"),undefined)
+  for(const alias of ['换行\n标题','a'.repeat(17),5]){
+    assert.throws(()=>run("data.events[0].alias="+JSON.stringify(alias)+";validate(data)"))
+  }
+})

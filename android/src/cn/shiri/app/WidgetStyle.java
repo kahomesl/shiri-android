@@ -14,9 +14,9 @@ import java.io.InputStreamReader;
 
 final class WidgetStyle {
     final String mode, scene, photo;
-    final int lines;
+    final int lines, margin;
     final int base, accent, ink, digits, alpha;
-    final float scale;
+    final float scale, spacing, curve, artWidth;
     private final JSONObject overrides;
     private static JSONObject palette;
 
@@ -32,7 +32,7 @@ final class WidgetStyle {
 
     static boolean valid(JSONObject style, boolean multi) {
         String mode = style.optString("mode", multi ? "split" : "cover");
-        if (!mode.matches(multi ? "split|solid|gradient|image|rowCover" : "cover|full|solid|gradient")) return false;
+        if (!mode.matches(multi ? "split|solid|gradient|image|rowCover|panel|clear" : "cover|full|solid|gradient")) return false;
         int lines = style.optInt("lines", 4);
         if (lines < 4 || lines > 6) return false;
         String scene = style.optString("scene", "first");
@@ -43,6 +43,10 @@ final class WidgetStyle {
         }
         int transparency = style.optInt("transparency", 0);
         int font = style.optInt("font", 100);
+        if (multi && (style.optInt("margin") < 0 || style.optInt("margin") > 8
+                || style.optInt("spacing") < 0 || style.optInt("spacing") > 200
+                || style.optInt("curve") < 0 || style.optInt("curve") > 100
+                || style.optInt("artWidth",100) < 60 || style.optInt("artWidth",100) > 100)) return false;
         return transparency >= 0 && transparency <= 100 && font >= 75 && font <= 140;
     }
 
@@ -87,7 +91,12 @@ final class WidgetStyle {
         accent = Color.parseColor(style.optString("accent", colors.optString(1)));
         ink = foreground(Color.parseColor(style.optString("ink", colors.optString(2))));
         digits = foreground(Color.parseColor(style.optString("digits", colors.optString(3))));
-        alpha = Math.round(255 * (100 - style.optInt("transparency", 0)) / 100f);
+        int fade = style.optInt("transparency", mode.equals("panel") ? 15 : 0);
+        alpha = mode.equals("clear") ? 0 : Math.round(255 * (100 - fade) / 100f);
+        margin = style.optInt("margin",0);
+        spacing = style.optInt("spacing",100) / 100f;
+        curve = style.optInt("curve",100) / 100f;
+        artWidth = style.optInt("artWidth",100) / 100f;
         scale = style.optInt("font", 100) / 100f;
     }
 
@@ -97,7 +106,7 @@ final class WidgetStyle {
 
     // A custom color can work on a light row but disappear on a dark one.
     private int foreground(int requested) {
-        if (!mode.equals("rowCover")) return requested;
+        if (!mode.equals("rowCover") && !mode.equals("panel")) return requested;
         return readableOn(base,requested);
     }
 

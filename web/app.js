@@ -14,6 +14,7 @@ const pretty=s=>english()?md(s)+', '+s.slice(0,4):s.slice(0,4)+'年'+md(s)
 const dayline=s=>pretty(s)+' · '+weekday(s)
 const names={none:'不重复',week:'每周',month:'每月',year:'每年'}
 const leads=[-1,0,1,2,3,7,14,30]
+const reminderDays=e=>e.lead<0?[]:[e.lead,...(e.extraLeads||[])]
 const dayUnit=n=>english()?(Math.abs(n)===1?'day':'days'):'天'
 const before=n=>english()?(n<0?'None':n===0?'On the day':n+' '+dayUnit(n)+' before'):n<0?tr('不提醒'):n===0?tr('当天'):'提前 '+n+' 天'
 const groups={生活:'leaf',生日:'cake',纪念日:'heart',工作:'work',旅行:'plane',学习:'book',节日:'lantern'}
@@ -66,6 +67,7 @@ function validate(d){
   for(const e of d.events){
     check(typeof e.id==='string'&&/^[a-f0-9]{24}$/.test(e.id)&&!ids.has(e.id))
     ids.add(e.id)
+    check(e.alias===undefined||typeof e.alias==='string'&&e.alias.length<=16&&!/[\r\n]/.test(e.alias))
     for (const [s,len] of [[e.title,60],[e.group,12],[e.note,500]]) check(typeof s==='string'&&s.length<=len)
     const original=D.allFestivals.find(f=>f.id===e.origin)
     check(e.title.trim()&&e.group.trim()&&!e.festival&&(!e.origin||original)&&
@@ -74,12 +76,18 @@ function validate(d){
       Object.keys(motifs).includes(e.motif)&&validCover(e)&&
       Object.keys(names).includes(e.repeat)&&(!e.lunar||['none','year'].includes(e.repeat))&&
       leads.includes(e.lead)&&typeof e.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time))
+    if(e.extraLeads!==undefined)check(e.lead>=0&&Array.isArray(e.extraLeads)&&e.extraLeads.length<=6&&
+      e.extraLeads.every((n,i)=>leads.includes(n)&&n>(i?e.extraLeads[i-1]:e.lead)))
+    if(e.onceOn!==undefined)check(e.lead>0&&e.repeat!=='none'&&D.valid(e.onceOn)&&D.next(e,e.onceOn)===e.onceOn)
   }
 }
 function prepare(e){
   const clean={}
   for(const k of ['id','title','date','repeat','lunar','lead','time','group','note','pinned','archived','scene','motif','origin']) clean[k]=e[k]
+  if(e.alias?.trim())clean.alias=e.alias.trim()
   if(e.scene==='photo') clean.photo=e.photo
+  if(e.extraLeads?.length) clean.extraLeads=e.extraLeads
+  if(e.onceOn) clean.onceOn=e.onceOn
   if(e.rule&&e.repeat==='year') clean.rule=e.rule
   if((e.lunar||e.rule)&&e.repeat==='year') clean.lunarDates=D.between(e,e.date,'2099-12-31')
   return clean
@@ -236,7 +244,8 @@ function openEvent(id,date){
     line('tag',esc(category(e.group))+(english()?
       (e.rule?' · '+D.ruleTextEn[e.rule]:rec?' · '+tr(names[e.repeat])+(e.lunar?' (lunar)':''):''):(e.rule?` ${tr("· 每年")}`+ruleName(e.rule):rec?' · '+(e.lunar?tr("农历"):tr("公历"))+tr(names[e.repeat])+tr("重复"):'')))+
     line('calendar',(english()?'Lunar '+lunar.year+' / '+lunarLabel(lunar):tr("农历")+lunar.year+'年'+lunarLabel(lunar))+(e.date!==r.date&&!e.festival?`　${tr("始于")} `+pretty(e.date):''))+
-    (e.lead>=0?line('bell',e.archived?tr("已暂停提醒"):before(e.lead)+' '+e.time+(english()?'':` ${tr("提醒")}`)+(host&&!host.notificationsEnabled()?tr("（通知未开启）"):'')):'')+
+    (e.lead>=0?line('bell',e.archived?tr("已暂停提醒"):reminderDays(e).map(before).join(' · ')+
+      '\n'+reminderText(reminderPlan(e))+(host&&!host.notificationsEnabled()?tr("（通知未开启）"):'')):'')+
     (e.note?line('note',esc(e.note)):'')+`</div><div class="actRow">${e.festival?action('plus',tr("加入我的日子"),'adopt'):
      action('edit',tr("编辑"))+(!e.archived?action('pin',e.pinned?tr("取消置顶"):tr("置顶")):'')+action(e.archived?'restore':'archive',e.archived?tr("恢复"):tr("归档"),'move')}
     ${action('image',tr("存图"))}${!e.festival?action('trash',tr("删除")):''}</div>`)
@@ -261,10 +270,64 @@ function dateFields(){
   <div class="hint">${draft.lunar?`${tr("公历")} `+dayline(s):weekday(s)+` ${tr("· 农历")}`+(english()?' ':'')+lunarLabel(D.lunar(s))}</div>
   <label class="line">${tr("重复")}<select id="repeat">${options(draft.lunar?{none:names.none,year:names.year}:names,draft.repeat)}</select></label>
   ${draft.rule?`<div class="hint">${tr("每年按")}`+ruleName(draft.rule)+`${tr("计算。修改日期或重复周期后改用普通日期。")}</div>`:''}`
+  notifyFields()
+}
+
+// Match DayEvent.upcoming in local time. Compare reminder dates, not only the
+// nearest occurrence (a weekly alert can be scheduled more than a week ahead).
+function reminderPlan(e,day=D.today(),now=Date.now()){
+  const target=D.next(e,day)
+  const at=d=>new Date(d+'T'+e.time).getTime()
+  let next=Infinity,covered=false
+  for(const lead of reminderDays(e)){
+    let date=D.next(e,D.add(day,lead))
+    if(!date)continue
+    let alarm=at(D.add(date,-lead))
+    if(alarm<=now&&e.repeat!=='none'){
+      date=D.next(e,D.add(date,1))
+      if(!date)continue
+      alarm=at(D.add(date,-lead))
+    }
+    if(alarm>now){
+      if(date===target)covered=true
+      next=Math.min(next,alarm)
+    }
+  }
+  const missed=e.lead>0&&e.repeat!=='none'&&!!target&&!covered&&at(target)>now
+  const once=missed&&e.onceOn===target
+  if(once)next=Math.min(next,at(target))
+  return {target,missed,once,next}
+}
+function reminderText(plan){
+  if(!Number.isFinite(plan.next))return tr("没有待发送的提醒")
+  const t=new Date(plan.next)
+  const date=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())
+  return tr("下次提醒")+' · '+pretty(date)+' '+pad(t.getHours())+':'+pad(t.getMinutes())
+}
+let showLeads,skipOnce
+function setReminderDays(days){
+  const values=days.sort((a,b)=>a-b)
+  draft.lead=values[0]??-1
+  if(values.length>1)draft.extraLeads=values.slice(1)
+  else delete draft.extraLeads
+  skipOnce=''
+  delete draft.onceOn
 }
 function notifyFields(){
-  $('notify').innerHTML=`<label class="line">${tr("提醒")}<select id="lead">${leads.map(x=>`<option value="${x}" ${draft.lead===x?'selected':''}>${before(x)}</option>`).join('')}</select></label>
-  ${draft.lead>=0?`<label class="line">${tr("提醒时间")}<input type="time" id="time" value="${draft.time}"></label>`:''}`
+  const days=reminderDays(draft)
+  const plan=days.length&&draft.time&&!draft.archived?reminderPlan(draft):null
+  const label=showLeads?tr("提前天数 · 可多选"):days.length?days.map(before).join(' · '):tr("不提醒")
+  const chips=leads.map(n=>{
+    const on=n<0?!days.length:days.includes(n)
+    const text=n>0?n+' '+dayUnit(n):before(n)
+    return `<button type="button" class="chip${on?' active':''}" data-do="lead" data-value="${n}" aria-label="${before(n)}" aria-pressed="${on}">${text}</button>`
+  }).join('')
+  const missed=plan?.missed?`<div id="missedAlert"><p>${md(plan.target)} · ${tr("本次提前提醒时间已过")}</p>
+    <div class="segments">${btn('extraAlert',tr("仅本次当天提醒"),plan.once?'active':'','','once')}${btn('extraAlert',tr("跳过本次"),skipOnce===plan.target?'active':'','','skip')}</div></div>`:''
+  $('notify').innerHTML=`<button type="button" class="line" data-do="showLeads" aria-expanded="${showLeads}">${tr("提醒")}<small>${label}</small>${icon('right',16)}</button>`+
+    (showLeads?`<div class="leadGrid">${chips}</div>`:'')+
+    (days.length?`<label class="line">${tr("提醒时间")}<input type="time" id="time" value="${draft.time}"></label>`:'')+
+    missed+(plan?`<p class="nextAlert" aria-live="polite">${reminderText(plan)}</p>`:'')
 }
 function category(value){
   return Object.hasOwn(groups,value)?tr(value):value
@@ -279,6 +342,13 @@ function editor(e,adopt=false){
   if(!e&&group){draft.group=group;if(Object.hasOwn(groups,group))draft.motif=groups[group]}
   if(adopt) draft={...draft,id:uid(),date:viewedDate||occurrence(e),origin:e.id,festival:false}
   dirty=false;pickedIcon=!!e
+  showLeads=draft.lead>=0;skipOnce=''
+  // An existing reminder may already have been delivered. Editing a title
+  // should not require opting out of a second reminder.
+  if(showLeads&&!draft.onceOn&&data.events.some(item=>item.id===draft.id)){
+    const plan=reminderPlan(draft)
+    if(plan.missed)skipOnce=plan.target
+  }
   show('edit',sheetTop(e&&!adopt?tr("编辑日子"):tr("添加日子"),'save')+`
     <div class="formBox">
       <div class="titleInput">${btn('motifs',badge(draft.motif),'iconField',tr("选择图标"))}<input type="text" id="title" maxlength="60" placeholder="${tr("给这个日子起个名字")}" value="${esc(draft.title)}" aria-label="${tr("日子名称")}"></div>
@@ -288,32 +358,34 @@ function editor(e,adopt=false){
       <label class="line">${tr("置顶显示")}<input id="pinned" type="checkbox" ${draft.pinned?'checked':''}></label>
     </div>
     <div class="formBox"><div id="coverField"></div>
+      <label class="line aliasField">${tr("桌面简称")}<input id="alias" type="text" maxlength="16" placeholder="${tr("选填，默认显示全名")}" value="${esc(draft.alias||'')}"></label>
       <textarea placeholder="${tr("添加备注")}" aria-label="${tr("备注")}" id="note" maxlength="500" rows="2">${esc(draft.note)}</textarea>
     </div>`)
-  dateFields();notifyFields();tagFields();coverField()
+  dateFields();tagFields();coverField()
 }
 function editInput(t){
   dirty=true
   switch(t.id){
-    case 'title':case 'note':case 'time':draft[t.id]=t.value;break
+    case 'alias':draft.alias=t.value;break
+    case 'title':case 'note':draft[t.id]=t.value;break
+    case 'time':draft.time=t.value;skipOnce='';notifyFields();break
     case 'repeat':
-      if(draft.repeat!==t.value){draft.repeat=t.value;delete draft.rule;dateFields()}
+      if(draft.repeat!==t.value){draft.repeat=t.value;delete draft.rule;skipOnce='';dateFields()}
       break
     case 'date':
       if(!D.valid(t.value)){toast(tr("请选择 1901 至 2099 年内的日期"));dateFields();return}
-      if(draft.date!==t.value)delete draft.rule
+      if(draft.date!==t.value){delete draft.rule;skipOnce=''}
       draft.date=t.value;dateFields();break
     case 'ly':case 'lm':case 'ld':{
       const y=+$('ly').value, m=+$('lm').value,d=+$('ld').value
       const months=D.months(y)
       const mon=months.find(x=>x.month===m)||months.find(x=>x.month===Math.abs(m))
       const s=D.solar(y,mon.month,Math.min(mon.days,d))
-      if(draft.date!==s)delete draft.rule
+      if(draft.date!==s){delete draft.rule;skipOnce=''}
       if(D.valid(s))draft.date=s
       else{draft.date=s<'1901'?'1901-01-01':'2099-12-31';toast(tr("已调整到可用日期范围"))}
       dateFields();break
     }
-    case 'lead':draft.lead=Number(t.value);notifyFields();break
     case 'group':{
       const name=t.value||prompt(tr("新分类名称（最多 12 个字）"),'')?.trim()
       if(name&&name.length<=12){
@@ -335,10 +407,17 @@ function save(){
   if(!draft.title){toast(tr("请先填上日子名称"));$('title').focus();return}
   if(draft.lead>=0&&!draft.time){toast(tr("请选择提醒时间"));return}
   if(!draft.time)draft.time='09:00'
-  const trigger=D.add(occurrence(draft),-draft.lead)
-  if(!draft.archived&&draft.lead>=0&&draft.repeat==='none'&&new Date(trigger+'T'+draft.time).getTime()<=Date.now()){
-    if(!confirm(tr("这次提醒时间已经过去。关闭提醒并保存日子？")))return
-    draft.lead=-1
+  const plan=reminderPlan(draft)
+  if(!plan.once)delete draft.onceOn
+  if(!draft.archived&&draft.lead>=0){
+    if(plan.missed&&!plan.once&&skipOnce!==plan.target){
+      notifyFields();$('missedAlert').scrollIntoView({block:'center'})
+      toast(tr("请选择本次提醒方式"));return
+    }
+    if(draft.repeat==='none'&&!Number.isFinite(plan.next)){
+      if(!confirm(tr("这次提醒时间已经过去。关闭提醒并保存日子？")))return
+      setReminderDays([])
+    }
   }
   const record=prepare(draft)
   if(record.scene==='photo'&&host&&record.photo.startsWith('data:')){
@@ -351,7 +430,7 @@ function save(){
   else if(section==='calendar'){
     selected=occurrence(draft);month=selected.slice(0,7);dismiss(true);render()
   } else go('days')
-  toast(tr("已保存"))
+  toast(draft.lead>=0&&!draft.archived?reminderText(plan):tr("已保存"))
   if(!draft.archived&&draft.lead>=0&&host&&!host.notificationsEnabled())host.requestNotifications()
 }
 function openHistoryToday(index){
@@ -453,7 +532,7 @@ function settings(){
       ${tile('upload',tr("导出备份"),data.events.length+(english()&&data.events.length===1?' date':` ${tr("个日子")}`),'export')}
       ${tile('download',tr("导入备份"),tr("合并记录"),'import')}</div>
       <p class="help">${tr("换机或卸载前请先导出备份。有相册封面时会导出 ZIP 文件，恢复时直接选取，无需解压。备份未加密，请妥善保管。")}</p>
-      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.1.1')}</div>
+      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.2.0')}</div>
       <p class="help">${tr("点「检查更新」从 GitHub 获取新版。更新前会校验安装包和签名，日子和照片保存在手机里。")}</p>`
 }
 async function poster(e){
@@ -512,8 +591,20 @@ document.addEventListener('click',ev=>{
         dismiss();render();toast(tr("已删除"))
       }break
     case 'image':poster(e);break
+    case 'showLeads':showLeads=!showLeads;notifyFields();break
+    case 'lead':{
+      const n=Number(v),days=reminderDays(draft)
+      setReminderDays(n<0?[]:days.includes(n)?days.filter(d=>d!==n):[...days,n])
+      dirty=true;notifyFields();break
+    }
+    case 'extraAlert':{
+      const target=reminderPlan(draft).target
+      if(v==='once'){draft.onceOn=target;skipOnce=''}
+      else{delete draft.onceOn;skipOnce=target}
+      dirty=true;notifyFields();break
+    }
     case 'lunar':
-      if(draft.lunar!==(v==='1'))delete draft.rule
+      if(draft.lunar!==(v==='1')){delete draft.rule;skipOnce=''}
       draft.lunar=v==='1';dirty=true
       if(draft.lunar&&['month','week'].includes(draft.repeat)){draft.repeat='none';toast(tr("农历支持每年重复，已取消原重复周期"))}
       dateFields();break
@@ -549,7 +640,8 @@ document.addEventListener('click',ev=>{
     case 'chooseWidget':chooseWidget(v);break
     case 'widgetTab':widgetTab(v);break
     case 'widgetMode':widgetMode(v);break
-    case 'widgetLines':widget.style.lines=Number(v);widgetAppearance();break
+    case 'widgetLines':widget.style.lines=Number(v);widget.page=0;widgetAppearance();break
+    case 'widgetPage':widget.page=Number(v);widgetAppearance();break
     case 'widgetGallery':widgetGallery();break
     case 'widgetImage':widgetImage(v);break
     case 'widgetPalette':widget.palette=widget.palette===v?'':v;widgetAppearance();break
@@ -562,7 +654,7 @@ document.addEventListener('click',ev=>{
     case 'cancelWidget':host.cancelWidget();break
     case 'saveWidget':saveWidget();break
     case 'updates':if(host)host.checkUpdates();else toast(tr("请在安卓应用中检查更新"));break
-    case 'info':textSheet(tr("拾日 2.1.1"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p>`);break
+    case 'info':textSheet(tr("拾日 2.2.0"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p>`);break
     case 'export':{
       const json=JSON.stringify(data)
       if(host)host.exportBackup(json)
@@ -580,7 +672,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',({target:t})=>{
   if(sheet==='chooseWidget'&&widget.appearance)widgetStyleInput(t)
   if(t.id==='q'){query=t.value;results()}
-  if(sheet==='edit'&&['title','note'].includes(t.id))editInput(t)
+  if(sheet==='edit'&&['title','note','alias'].includes(t.id))editInput(t)
   if(sheet==='calc'&&t.id==='offset')calculate()
 })
 document.addEventListener('change',({target:t})=>{
@@ -606,6 +698,7 @@ function onBack(){
 function onResume(){
   if(widgetId)return
   const now=D.today()
+  if(sheet==='edit'&&draft.lead>=0&&!choice)notifyFields()
   if(now!==today){
     const previousDate=historyDate()
     if(!selected&&month===today.slice(0,7))month=now.slice(0,7)

@@ -498,3 +498,28 @@ textarea{border-top:1px solid var(--line);padding:14px 0;width:100%;resize:none}
 }
 
 .sampleStrip b{font-family:sans-serif}
+
+#notify [data-do=showLeads]{white-space:nowrap;flex-wrap:nowrap}
+#notify [data-do=showLeads] small{overflow:hidden;text-overflow:ellipsis;color:var(--blue)}
+#notify [aria-expanded=true] svg{transform:rotate(90deg)}
+.leadGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 10px}
+.leadGrid .chip{min-height:39px;font-size:13px;padding:5px 2px;border-radius:14px}
+.leadGrid .chip.active{background:var(--blue);color:var(--panel)}
+#missedAlert{padding:12px;background:var(--soft);border-radius:17px;margin:0 0 10px}
+#missedAlert p{margin-bottom:9px;color:var(--ink)}
+#missedAlert button{flex:1;min-height:36px;white-space:normal;padding-inline:4px}
+.nextAlert{padding-bottom:13px;color:var(--blue);font-variant-numeric:tabular-nums}
+
+/* The editor uses the actual native list rows, including per-event photo crops. */
+.aliasField input{min-width:0;width:62%;text-align:right;color:var(--ink);font-size:15px}
+.nativeRows{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.widgetPaging{position:absolute;bottom:7px;right:7px;display:flex;align-items:center;gap:1px;background:var(--w-glass);box-shadow:var(--w-lift);font-size:11px;border-radius:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.widgetPaging button{color:var(--blue);height:33px;width:30px}
+.widgetModes.listModes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.widgetModes.listModes button{grid-column:span 3;font-size:12px;min-width:0;white-space:normal}
+.widgetModes.listModes button:nth-child(-n+3){grid-column:span 4}
+.widgetModes [data-value=panel]:before{background:repeating-linear-gradient(0deg,transparent 0 30%,#89a3c380 31% 34%),radial-gradient(circle at 65% 52%,#a494ff 0 10%,transparent 15%),linear-gradient(145deg,#fff,#b4dafa);box-shadow:inset 0 0 0 1px #7294bc35,0 2px 4px #47709e17}
+.widgetModes [data-value=clear]:before{background:repeating-conic-gradient(#9ab0c94d 0 25%,#e0eaff40 0 50%) center/12px 12px}
+.listLayout{margin-top:11px;background:var(--w-glass);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.listLayout summary{padding:15px;font-weight:600;cursor:pointer;font-size:15px}
+.listLayout .widgetAdjust{background:transparent;box-shadow:none;margin:0}

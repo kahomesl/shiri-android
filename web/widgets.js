@@ -9,7 +9,7 @@ const historyWidget=w=>w.kind==='HistorySmall'||w.kind==='HistoryWide'
 function widgetSettings(){
   const all=widgets()
   const rows=all.map((w,i)=>{
-    const names=w.picks.filter(available).map(id=>find(id).title)
+    const names=w.picks.filter(available).map(id=>find(id).alias||find(id).title)
     const desc=historyWidget(w)?tr("每日自动更新 · 点桌面组件打开日历"):
       w.picks.length?(names.join(' · ')||tr("需要重新选择")):tr("自动选择")
     return btn('chooseWidget',icon('widget',20)+'<span class="itemText"><strong>'+esc(w.title)+
@@ -50,7 +50,7 @@ function widgetChoice(){
     const pos=picks.indexOf(e.id), {n,date}=row(e)
     const suffix=english()?dayUnit(n)+(n<0?' ago':' left'):tr(n<0?'天前':'天后')
     return btn('widgetPick',badge(e.motif)+'<span class="itemText"><strong>'+esc(e.title)+
-      '</strong><small>'+date.replaceAll('-','.')+' · '+(n===0?tr("今天"):Math.abs(n)+' '+suffix)+
+      '</strong><small>'+(e.alias?esc(e.alias)+' · ':'')+date.replaceAll('-','.')+' · '+(n===0?tr("今天"):Math.abs(n)+' '+suffix)+
       '</small></span>'+check(pos<0?false:widget.multi?pos+1:true),'item',e.title,e.id)
   }
   const selected=ordering&&picks.map((id,i)=>'<div class="orderRow"><span>'+ (i+1) +'</span><strong>'+esc(find(id).title)+'</strong>'+

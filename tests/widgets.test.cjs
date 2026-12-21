@@ -349,3 +349,51 @@ test('历史组件的背景图默认海风，插画和照片可切换，保存�
   assert.deepEqual(ui.save().style,{mode:'image',scene:'ink'})
   assert.equal(ui.calls.length,2)
 })
+
+test('三种清单外观保留排版参数，独立配色互不污染',()=>{
+  const layout={margin:4,spacing:80,curve:45,artWidth:85,lines:6,font:115}
+  const {widget,widgetMode,paletteFor}=widgetDraft('ListSmall',{...layout,mode:'rowCover',ink:'#226655'})
+  widgetMode('panel')
+  assert.deepEqual(widget.style,{...layout,mode:'panel'})
+  assert.equal(paletteFor('panel','sea',{base:'#ffffff',ink:'#ffffff'}).ink,'#000000')
+  widget.style.base='#213450'
+  widgetMode('clear')
+  assert.equal(widget.style.base,undefined)
+  widget.style.ink='#ffffee'
+  widgetMode('rowCover')
+  assert.equal(widget.style.ink,'#226655')
+  widgetMode('panel')
+  assert.equal(widget.style.base,'#213450')
+  widgetMode('clear')
+  assert.equal(widget.style.ink,'#ffffee')
+})
+
+test('额外留白只向内收，窄网格上仍给六行留出高度',()=>{
+  const insets=vm.runInNewContext(styleSource+'; listInsets')
+  for(const [w,h] of [[110,115],[126,158],[145,148],[165,190],[314,148]]){
+    const base=insets(h,48,w,6)
+    for(let i=0;i<=8;i++){
+      const {top,side}=insets(h,48,w,6,i)
+      assert(top>=base.top && side>=base.side)
+      assert.equal(top-base.top,side-base.side)
+      assert(Math.hypot(48-top,48-side)<48)
+      assert(w-2*side>=76 && h-2*top>=72)
+    }
+  }
+})
+
+test('原生预览按每屏行数传递手选顺序，只传日子编号和外观，照片草稿不写入磁盘',()=>{
+  const calls=[],sample={parentElement:{clientWidth:340,style:{}},style:{}}
+  const host={listPreview:(id,ids,look)=>{calls.push([id,JSON.parse(ids),JSON.parse(look)]);return 'YWJj'}}
+  const widget={id:5,kind:'ListSmall',multi:true,width:126,height:158,page:0,
+    style:{mode:'panel',margin:2},samples:Array.from({length:8},(_,i)=>({e:{id:String(i),title:'不应传入',alias:'短名',scene:'sea'}}))}
+  const draw=vm.runInNewContext(styleSource+';drawWidgetPreview',{host,widget,widgetColors,$:()=>sample,
+    document:{createElement:()=>({getContext:()=>({})})}})
+  draw()
+  assert.match(sample.innerHTML,/class="nativeRows".*data:image\/png;base64,YWJj/)
+  assert.deepEqual(calls[0],[5,['0','1','2','3','4','5'],{mode:'panel',margin:2,lines:6}])
+  widget.page=1
+  widget.style={mode:'rowCover',lines:6,photo:'data:image/jpeg;base64,YQ=='}
+  draw()
+  assert.deepEqual(calls[1],[5,['6','7'],{mode:'rowCover',lines:6}])
+})

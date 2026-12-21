@@ -269,6 +269,10 @@ public class MainActivity extends Activity {
             return DayWidget.configs(getApplicationContext()).toString();
         }
 
+        @JavascriptInterface public String listPreview(int id, String ids, String style) {
+            return DayWidget.listPreview(getApplicationContext(),id,ids,style);
+        }
+
         @JavascriptInterface public String historyText(int id, String style) {
             if (widgetId != 0 && widgetId != id) return "";
             return DayWidget.historyText(getApplicationContext(), id, style);

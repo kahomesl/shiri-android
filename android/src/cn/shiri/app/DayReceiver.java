@@ -55,12 +55,16 @@ public final class DayReceiver extends BroadcastReceiver {
                     lunar = new String[dates.length()];
                     for (int j = 0; j < lunar.length; j++) lunar[j] = dates.getString(j);
                 }
+                JSONArray extra = row.optJSONArray("extraLeads");
+                int[] offsets = new int[extra == null ? 0 : Math.min(6, extra.length())];
+                for (int j = 0; j < offsets.length; j++) offsets[j] = extra.getInt(j);
                 result.add(new DayEvent(row.getString("id"), row.getString("title"),
                         LocalDate.parse(row.getString("date")), repeat, lunar,
                         row.optBoolean("pinned"), row.optInt("lead", -1),
                         LocalTime.parse(row.optString("time", "09:00")),
                         row.optString("scene", "sea"), row.optString("photo", ""), row.optString("festivalSet", "cn"),
-                        row.optString("shortEn", "")));
+                        row.optString("alias", ""), row.optString("shortEn", ""), offsets,
+                        row.has("onceOn") ? LocalDate.parse(row.getString("onceOn")) : null));
             } catch (JSONException | DateTimeException invalid) {
                 // One invalid record should not suppress other reminders.
             }
@@ -78,27 +82,36 @@ public final class DayReceiver extends BroadcastReceiver {
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
         notifications.createNotificationChannel(new NotificationChannel(
                 CHANNEL, AppText.get(context).text(R.string.reminders), NotificationManager.IMPORTANCE_DEFAULT));
+        NotificationChannel channel = notifications.getNotificationChannel(CHANNEL);
+        boolean enabled = notifications.areNotificationsEnabled() && channel != null
+                && channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
 
         SharedPreferences state = context.getSharedPreferences("day_alerts", 0);
         Set<String> previousKeys = state.getAll().keySet();
         SharedPreferences.Editor update = state.edit().clear();
         long first = Long.MAX_VALUE;
         for (DayEvent e : events) {
-            if (e.lead < 0) continue;
+            if (e.leads.length == 0) continue;
             String sentKey = "sent:" + e.id;
             String nextKey = "next:" + e.id;
+            String waitingKey = "waiting:" + e.id;
             String sent = state.getString(sentKey, "");
-            String pending = state.getString(nextKey, "");
-            LocalDate due = e.due(pending, today, now, zone);
-            if (due != null && !pending.equals(sent) && notifications.areNotificationsEnabled()) {
-                show(context, notifications, e, today, due, tomorrow - now);
-                sent = pending;
+            DayEvent.Alert due = e.due(state.getString(nextKey, ""), today, now, zone);
+            if (due == null) due = e.due(state.getString(waitingKey, ""), today, now, zone);
+            if (due != null && !due.token.equals(sent)) {
+                if (enabled) {
+                    show(context, notifications, e, today, due.target, tomorrow - now);
+                    sent = due.token;
+                } else {
+                    // Recheck on resume, without blocking the next scheduled reminder.
+                    update.putString(waitingKey, due.token);
+                }
             }
             if (!sent.isEmpty()) update.putString(sentKey, sent);
-            LocalDate next = e.upcoming(today, now, zone, sent);
-            if (next != null) {
-                update.putString(nextKey, e.token(next));
-                first = Math.min(first, e.trigger(next, zone));
+            DayEvent.Schedule next = e.upcoming(today, now, zone, sent);
+            if (next.first != Long.MAX_VALUE) {
+                update.putString(nextKey, next.tokens.toString());
+                first = Math.min(first, next.first);
             }
         }
         update.apply();

@@ -69,7 +69,7 @@ final class WidgetArt {
         p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
         canvas.drawPath(corners,p);
         p.setXfermode(null);
-        float stroke = Math.min(.9f, h*.05f), rim = inset + stroke*.5f, r = radius-rim;
+        float stroke = Math.min(.9f, h*.05f), rim = inset + stroke*.5f, r = Math.max(0, radius-rim);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(stroke);
         // Opposing highlights give the rim a curved rather than uniformly outlined edge.
@@ -81,8 +81,8 @@ final class WidgetArt {
         if (alpha < 255) canvas.drawColor(alpha << 24,PorterDuff.Mode.DST_IN);
     }
 
-    static void stripGlass(Canvas canvas, float w, float h, int alpha) {
-        glass(canvas,w,h,Math.min(14,h*.48f),alpha,0);
+    static void stripGlass(Canvas canvas, float w, float h, WidgetStyle style) {
+        glass(canvas,w,h,Math.min(14,h*.48f)*style.curve,style.alpha,0);
     }
 
     static CharSequence legible(Context c, CharSequence text, int foreground, int alpha) {
@@ -115,35 +115,70 @@ final class WidgetArt {
 
     // Keep the native text columns over solid color. Only the gap between them
     // receives the picture, with a short fade into the row's palette on each side.
-    static Bitmap rowCover(Context c, WidgetStyle style, DayEvent event, int dpWidth, float dpHeight) {
+    static Bitmap rowCover(Context c, WidgetStyle style, DayEvent event, int dpWidth, float dpHeight, int pixelBudget) {
         int w = Math.min(280, dpWidth * 2), h = Math.max(1, Math.min(60, Math.round(dpHeight * 2)));
+        if (w*h > pixelBudget) {
+            double shrink = Math.sqrt(pixelBudget/(double)(w*h));
+            w = Math.max(1,(int)(w*shrink));
+            h = Math.max(1,(int)(h*shrink));
+        }
         Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         if (style.alpha == 0) return result;
         Canvas canvas = new Canvas(result);
-        canvas.drawColor(style.base);
+        boolean panel = style.mode.equals("panel");
+        if (!panel) canvas.drawColor(style.base);
         Bitmap image = decode(c, event.scene, event.photo, Math.round(w * .48f));
         if (image != null) {
             boolean photo = event.scene.equals("photo");
-            float picture = Math.max(.36f, dpHeight * 1.72f / dpWidth);
+            float picture = Math.max(.36f * style.artWidth, dpHeight * 1.72f / dpWidth);
             float width = w * picture, height = h * picture * dpWidth / dpHeight * image.getHeight() / image.getWidth();
             float left = w * .62f - width * (photo ? .5f : .74f);
             float top = (h - height) * .5f;
             Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
             canvas.save();
-            canvas.clipRect(.524f * w, 0, .716f * w, h);
+            float half = .096f * style.artWidth;
+            canvas.clipRect((.62f-half) * w, 0, (.62f+half) * w, h);
             canvas.drawBitmap(image, null, new RectF(left, top, left + width, top + height), paint);
             image.recycle();
             canvas.restore();
             int base = style.base, clear = base & 0xffffff;
+            if (panel) {
+                // Mask only the illustration. The shared glass remains continuous between rows.
+                paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+                base = Color.TRANSPARENT;
+                clear = Color.WHITE;
+            }
             paint.setShader(new LinearGradient(0, 0, w, 0, new int[]{base, clear, clear, base},
-                    new float[]{.524f, .565f, .675f, .716f}, Shader.TileMode.CLAMP));
+                    new float[]{.62f-half, .62f-half*.57f, .62f+half*.57f, .62f+half}, Shader.TileMode.CLAMP));
             canvas.drawRect(0, 0, w, h, paint);
         }
-        stripGlass(canvas,dpWidth,dpHeight,style.alpha);
+        if (panel) {
+            canvas.drawColor(style.alpha << 24,PorterDuff.Mode.DST_IN);
+        } else stripGlass(canvas,dpWidth,dpHeight,style);
         return result;
     }
 
     static Bitmap listBackground(Context c, WidgetStyle style, DayEvent first, int w, int h) {
+        if ("panel".equals(style.mode)) {
+            Bitmap panel = canvasBitmap(c,w,h);
+            Canvas g = new Canvas(panel);
+            int pw = panel.getWidth(), ph = panel.getHeight();
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            g.drawColor(style.base);
+            paint.setShader(new LinearGradient(0,0,pw,ph,new int[]{0x44ffffff,0x08ffffff,0x1e79b6fe},
+                    new float[]{0,.47f,1},Shader.TileMode.CLAMP));
+            g.drawRect(0,0,pw,ph,paint);
+            paint.setShader(null);
+            paint.setColor(style.ink);
+            paint.setAlpha(44);
+            paint.setStrokeWidth(Math.max(1, .4f*ph/h));
+            for (int i=1;i<style.lines;i++) {
+                float y = ph*i/(float)style.lines;
+                g.drawLine(pw*.065f,y,pw*.935f,y,paint);
+            }
+            glass(g,w,h,Math.min(12, Math.min(w,h)*.15f)*style.curve,style.alpha,0);
+            return panel;
+        }
         if ("first".equals(style.scene)) return render(c, style, first, w, h, false);
         return render(c, style, style.scene, style.photo, w, h, false);
     }
@@ -164,7 +199,7 @@ final class WidgetArt {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         // A shared list image already sits inside the safe viewport.
         boolean list = style.lines > 0;
-        float radius = list ? Math.min(16,Math.min(w,h)*.35f) : cardRadius(c,w,h);
+        float radius = list ? Math.min(16,Math.min(w,h)*.35f)*style.curve : cardRadius(c,w,h);
         canvas.drawColor(style.base);
         if (style.mode.equals("gradient")) {
             paint.setShader(new LinearGradient(0, 0, width, height, style.base, style.accent, Shader.TileMode.CLAMP));

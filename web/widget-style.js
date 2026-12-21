@@ -11,6 +11,7 @@ function widgetTab(tab){
   widget.appearance=tab==='style'
   $('sheet').scrollTop=0
   $('sheet').querySelectorAll('[data-do=widgetTab]').forEach(b=>b.classList.toggle('selected',b.dataset.value===tab))
+  widget.page=0
   if(widget.appearance)widgetAppearance()
   else widgetChoice()
 }
@@ -56,7 +57,7 @@ function paletteFor(mode,scene,style,history=false){
   const follow=['cover','full','rowCover'].includes(mode)
   const colors=widgetColors[follow?scene:mode]||widgetColors.solid
   const p=Object.fromEntries(colorKeys.map((k,i)=>[k,style[k]||colors[i]]))
-  if(mode==='rowCover'){
+  if(mode==='rowCover'||mode==='panel'){
     p.ink=readableOn(p.base,p.ink)
     p.digits=readableOn(p.base,p.digits)
   }else if(history){
@@ -70,7 +71,7 @@ function paletteFor(mode,scene,style,history=false){
 function widgetAppearance(){
   const {style:s,multi,history}=widget, mode=backgroundMode()
   const types=history?{gradient:tr("渐变色"),solid:tr("纯色"),image:tr("背景图")}:
-    multi?{rowCover:tr("逐行封面"),split:tr("双色分栏"),image:tr("背景图"),solid:tr("纯色"),gradient:tr("渐变色")}:
+    multi?{rowCover:tr("逐行封面"),panel:tr("一体玻璃"),clear:tr("极简透明"),split:tr("双色分栏"),image:tr("背景图"),solid:tr("纯色"),gradient:tr("渐变色")}:
     {cover:tr("渐变小图"),full:tr("整张封面"),solid:tr("纯色"),gradient:tr("渐变色")}
   if(history&&mode==='image'&&(!s.scene||s.scene==='first'))s.scene='sea'
   widget.samples=history?[]:previewRows()
@@ -78,15 +79,24 @@ function widgetAppearance(){
   const fields={base:mode==='image'?tr("遮罩色"):mode==='gradient'?tr("起始色"):mode==='split'?tr("标题底色"):tr("背景色")}
   if(mode==='split'||mode==='gradient')fields.accent=mode==='split'?tr("数字底色"):tr("结束色")
   Object.assign(fields,history?{ink:tr("正文"),digits:tr("年份")}:{ink:tr("文字"),digits:tr("数字")})
+  if(mode==='clear')delete fields.base
   const key=widget.palette
-  const slider=(k,title,min,max,value)=>`<label class="widgetSlider"><b>${title}</b><output id="value-${k}">${value}%</output>
-    <input type="range" aria-label="${title}" data-appearance="${k}" min="${min}" max="${max}" step="5" value="${value}" style="--fill:${sliderFill(value,min,max)}"></label>`
-  $('widgetChoice').innerHTML=`<div class="wallpaper"><div id="widgetSample">${history?`<i class="sampleImage historyBg"></i><img class="sampleHistory" alt="${tr("历史上的今天预览")}">`:''}</div></div>
+  const pages=multi?Math.ceil(widget.samples.length/listLines()):1
+  widget.page=Math.max(0,Math.min(widget.page||0,pages-1))
+  const paging=pages<=1?'':'<div class="widgetPaging">'+
+    btn('widgetPage',icon('left',17),'',tr('前一屏'),(widget.page+pages-1)%pages)+
+    '<span>'+(widget.page+1)+' / '+pages+'</span>'+
+    btn('widgetPage',icon('right',17),'',tr('后一屏'),(widget.page+1)%pages)+'</div>'
+  const slider=(k,title,min,max,value,step=5)=>`<label class="widgetSlider"><b>${title}</b><output id="value-${k}">${value}${k==='margin'?' dp':'%'}</output>
+    <input type="range" aria-label="${title}" data-appearance="${k}" min="${min}" max="${max}" step="${step}" value="${value}" style="--fill:${sliderFill(value,min,max)}"></label>`
+  $('widgetChoice').innerHTML=`<div class="wallpaper"><div id="widgetSample">${history?`<i class="sampleImage historyBg"></i><img class="sampleHistory" alt="${tr("历史上的今天预览")}">`:''}</div>${paging}</div>
     ${history?`<p class="widgetHint">${widget.kind==='HistorySmall'?tr("每天自动更新一条往事。轻点打开日历，查看当天全部记录。"):tr("每天自动更新。上下滑动查看全部往事，轻点条目打开日历。")}</p>`:''}
     ${!automatic&&!picks.length?`<p class="widgetHint">${tr("这是示例预览。请在「选择日子」中勾选要显示的日子。")}</p>`:''}
     ${multi?`<div class="widgetLines"><b>${tr("每屏显示")}</b><div>${[4,5,6].map(n=>btn('widgetLines',n+` ${tr("行")}`,listLines()===n?'chosen':'','',n)).join('')}</div></div>`:''}
     <div class="widgetHead"><h3>${tr("背景")}</h3>${btn('resetWidget',tr("恢复默认"),'link')}</div>
-    <div class="widgetModes">${Object.entries(types).map(([k,label])=>btn('widgetMode',label,k===mode?'chosen':'','',k)).join('')}</div>
+    <div class="widgetModes${multi?' listModes':''}">${Object.entries(types).map(([k,label])=>btn('widgetMode',label,k===mode?'chosen':'','',k)).join('')}</div>
+    ${mode==='panel'?`<p class="widgetHint">${tr("每行保留自己的封面，共用一块半透明玻璃背景。")}</p>`:''}
+    ${mode==='clear'?`<p class="widgetHint">${tr("仅显示文字和天数。可以按壁纸明暗更换字色。")}</p>`:''}
     ${mode==='rowCover'?`<p class="widgetHint">${tr("每行跟随日子自己的封面。文字或天数与底色太接近时，会自动调整颜色。")}</p>`:''}
     ${mode==='image'?`<div class="widgetImages">${history?'':btn('widgetImage',tr("跟随首项"),(!s.scene||s.scene==='first')?'chosen':'',tr("跟随首个日子的封面"),'first')}
       ${btn('widgetGallery',s.scene&&s.scene!=='first'&&s.scene!=='photo'?tr(scenes[s.scene]):tr("内置插画"),s.scene&&s.scene!=='first'&&s.scene!=='photo'?'chosen':'',tr("选择背景插画"))}
@@ -98,9 +108,17 @@ function widgetAppearance(){
       '<i style="background:'+c+'"></i>',c===colors[key]?'chosen':'',c,c)).join('')}</div>
       <div class="widgetHex"><input aria-label="${tr("自定义色值")}" data-appearance="hex" type="text" maxlength="7" spellcheck="false"
         autocomplete="off" value="${colors[key]}" placeholder="#RRGGBB">${btn('widgetColor',tr("自动配色"),'link','','auto')}</div></div>`:''}
-    <div class="widgetAdjust">${slider('transparency',tr("背景透明度"),0,100,s.transparency??0)}
+    <div class="widgetAdjust">${mode==='clear'?'':slider('transparency',tr("背景透明度"),0,100,s.transparency??(mode==='panel'?15:0))}
     ${slider('font',tr("字体大小"),75,140,s.font??100)}</div>
-    <p class="widgetHint">${tr("透明度仅影响背景。")}${history?tr("长句会自动换行，空间不足时适当缩小字号。"):multi?tr("按桌面宽度调节字号，长标题会先缩小，仍放不下才省略。"):tr("文字过长时会自动缩小或省略。")}</p>`
+    ${multi?`<details class="listLayout"${widget.advanced?' open':''}><summary>${tr("清单布局")}</summary>
+      <div class="widgetAdjust">${slider('margin',tr("额外留白"),0,8,s.margin??0,1)}
+      ${slider('spacing',tr("行间距"),0,200,s.spacing??100,10)}
+      ${['rowCover','panel'].includes(mode)?slider('artWidth',tr("封面宽度"),60,100,s.artWidth??100):''}
+      ${mode==='clear'?'':slider('curve',tr("圆角程度"),0,100,s.curve??100)}</div>
+      </details>`:''}
+    <p class="widgetHint">${mode==='clear'?'':tr("透明度仅影响背景。")}${history?tr("长句会自动换行，空间不足时适当缩小字号。"):multi?tr("若桌面仍裁切四角，可增加留白。长标题可在编辑日子时设置桌面简称。"):tr("文字过长时会自动缩小或省略。")}</p>`
+  const layout=multi&&$('widgetChoice').querySelector('.listLayout')
+  if(layout)layout.ontoggle=()=>{widget.advanced=layout.open}
   drawWidgetPreview()
 }
 
@@ -131,14 +149,23 @@ function widgetStyleInput(t){
     widget.style[widget.palette]=value
     $('widgetChoice').querySelector('.widgetPaint .chosen i').style.background=value
     $('widgetChoice').querySelectorAll('.colorSwatches button').forEach(b=>b.classList.toggle('chosen',b.dataset.value===value))
-  }else if(k==='transparency'||k==='font'){
+  }else if(['transparency','font','margin','spacing','curve','artWidth'].includes(k)){
     widget.style[k]=Number(t.value)
     t.style?.setProperty('--fill',sliderFill(t.value,t.min,t.max))
-    $('value-'+k).textContent=t.value+'%'
+    $('value-'+k).textContent=t.value+(k==='margin'?' dp':'%')
   }else return
   if(widget.history&&k==='transparency'){
     $('widgetSample').style.setProperty('--opacity',1-widget.style.transparency/100)
     $('widgetSample').style.setProperty('--halo',widgetHalo(widget.ink,widget.style.transparency))
+    return
+  }
+  if(widget.multi){
+    // Avoid rebuilding remote rows once per pointer sample during a slider drag.
+    const current=widget, target=$('widgetSample')
+    clearTimeout(current.pendingPreview)
+    current.pendingPreview=setTimeout(()=>{
+      if(widget===current&&target&&target===$('widgetSample'))drawWidgetPreview()
+    },55)
     return
   }
   if(widget.history&&k==='font'){
@@ -193,11 +220,12 @@ function fitTitle(normal,width,column,em){
 }
 
 // Use the outer mask and the full viewport, including partially scrolled rows.
-function listInsets(height,radius=48){
+function listInsets(height,radius=48,width=130,lines=6,margin=0){
   const top=Math.min(22,Math.round(height*.14))
   const dy=Math.max(0,radius-top)
   const side=Math.max(3,Math.ceil(radius-Math.sqrt(Math.max(0,(radius-1)**2-dy**2))))
-  return {top,side}
+  const extra=Math.min(margin,Math.max(0,Math.floor(Math.min((width-2*side-76)/2,(height-2*top-12*lines)/2))))
+  return {top:top+extra,side:side+extra}
 }
 
 function imageBackground(src,base){
@@ -230,7 +258,8 @@ function drawWidgetPreview(){
   const sample=$('widgetSample'), rows=widget.samples, s=widget.style
   const mode=backgroundMode(), scale=(s.font??100)/100
   if(!widget.history&&!rows.length){sample.innerHTML=`<b>${tr("请先选择日子")}</b>`;return}
-  const {e,n,date}=rows[0]||{}
+  const {e:original,n,date}=rows[0]||{}
+  const e=original?.alias?{...original,title:original.alias}:original
   const colors=paletteFor(mode,e?.scene,s,widget.history)
   const {base,accent,ink,digits}=colors
   const avail=sample.parentElement.clientWidth-20
@@ -245,15 +274,15 @@ function drawWidgetPreview(){
   const radius=widget.outerRadius??Math.min(48,Math.floor(Math.min(outerW,outerH)/2))
   const edge=Math.min(outerW,outerH)
   const cardRadius=Math.min(edge/2,radius*edge/Math.max(1,edge-hostTrim))
-  const {top,side}=widget.multi?listInsets(outerH,radius):{top:0,side:0}
+  const {top,side}=widget.multi?listInsets(outerH,radius,outerW,listLines(),s.margin):{top:0,side:0}
   const w=Math.max(24,outerW-2*side),h=Math.max(12,outerH-2*top)
   const mini=widget.kind==='Mini'||w<98
   const big=!mini&&h>=88&&(widget.kind!=='DayWidget'||w>=212)
   const wide=big&&(widget.kind==='Wide'||w>=212)
-  const zoom=Math.min(1,avail/outerW,204/outerH)
+  const zoom=Math.min(widget.multi?1.18:1,avail/outerW,204/outerH)
   sample.parentElement.style.height=(outerH*zoom+32)+'px'
   widget.ink=ink
-  sample.style.cssText=`width:${w}px;height:${h}px;position:absolute;transform:scale(${zoom});color:${ink};--digits:${digits};--opacity:${1-(s.transparency??0)/100};--radius:${widget.multi?Math.min(16,Math.min(w,h)*.35):cardRadius}px;--halo:${widgetHalo(ink,s.transparency)};--digit-halo:${widgetHalo(digits,s.transparency)}`
+  sample.style.cssText=`width:${w}px;height:${h}px;position:absolute;transform:scale(${zoom});color:${ink};--digits:${digits};--opacity:${1-(s.transparency??0)/100};--radius:${widget.multi?Math.min(16,Math.min(w,h)*.35)*(s.curve??100)/100:cardRadius}px;--halo:${widgetHalo(ink,s.transparency)};--digit-halo:${widgetHalo(digits,s.transparency)}`
   if(widget.history)return drawHistoryPreview(sample,mode,colors)
   const pen=document.createElement('canvas').getContext('2d')
   pen.font='bold 100px sans-serif'
@@ -263,19 +292,34 @@ function drawWidgetPreview(){
     if(mode==='split')bg='linear-gradient(90deg,'+base+' 64.9%,'+accent+' 64.9%)'
     const image=mode==='image', inside=image?w-16:w
     const lines=listLines(),rowHeight=h/lines
-    const gap=Math.min(4,rowHeight*(lines===4 ? .078 : .06))
+    const gap=Math.min(4,rowHeight*(lines===4 ? .078 : .06)*(s.spacing??100)/100)
     const maxFont=(rowHeight-2*gap)/1.32
     const normal=Math.min(maxFont,Math.min(16,w/12.6,rowHeight*.48)*scale)
     const textWidth=widgetTextWidth(inside)
     const titleWidth=mode==='rowCover'?textWidth*1.85/3.53-5.5:textWidth*1.85/2.85-(image?3:10)
     const src=!s.scene||s.scene==='first'?e:s
     const back=image?`<i class="sampleImage" style="background:${imageBackground(src,base)}"></i>`:''
-    if(image)bg='transparent'
-    sample.innerHTML=back+rows.slice(0,lines).map(({e,n})=>{
+    const start=(widget.page||0)*lines
+    const page=rows.slice(start,start+lines)
+    if(host?.listPreview){
+      // Background photos can be unsaved drafts. Keep that layer local to this editor.
+      const look={...s,mode,lines}
+      delete look.photo
+      delete look.scene
+      const png=host.listPreview(widget.id,JSON.stringify(page.map(r=>r.e.id)),JSON.stringify(look))
+      if(png){
+        sample.innerHTML=back+'<img class="nativeRows" alt="" src="data:image/png;base64,'+png+'">'
+        return
+      }
+    }
+    if(mode==='clear')sample.style.setProperty('--opacity',0)
+    if(image||mode==='clear')bg='transparent'
+    sample.innerHTML=back+page.map(({e,n})=>{
+      if(e.alias)e={...e,title:e.alias}
       const em=pen.measureText(e.title).width/100
       if(e.festival&&e.shortEn&&english()&&em*Math.min(9,normal)*1.04>titleWidth-1)e={...e,title:e.shortEn}
       const font=fitTitle(normal,textWidth,titleWidth,pen.measureText(e.title).width/100)
-      if(mode==='rowCover')return coverStrip(e,n,s,w,rowHeight-2*gap,font,maxFont,scale,gap,normal,pen)
+      if(mode==='rowCover'||mode==='panel')return coverStrip(e,n,s,w,rowHeight-2*gap,font,maxFont,scale,gap,normal,pen)
       const {units,label}=widgetCount(n,'list',pen)
       return `<div class="sampleStrip${image?' onImage':''}" style="height:${rowHeight-2*gap}px;top:${gap}px;margin-bottom:${2*gap}px;font-size:${font}px">
         <i style="background:${bg}"></i><b>${esc(e.title)}</b><b style="font-size:${Math.min(maxFont,normal+scale,(textWidth*.35-3)/units)}px">${label}</b></div>`

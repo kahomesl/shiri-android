@@ -3,6 +3,8 @@
 // Shared by the live preview and the packaged Android renderer. Last two colors
 // are the title and the number. On the split list the second color fills the count.
 const widgetColors={
+  panel:['#edf5ff','#c1d8fa','#172941','#134480'],
+  clear:['#000000','#000000','#ffffff','#ffffff'],
   image:['#102037','#2e85d7','#ffffff','#ffffff'],
   split:['#ffffff','#2e85d7','#151d28','#ffffff'],
   solid:['#fbfcff','#2e85d7','#1b304a','#225dcc'],

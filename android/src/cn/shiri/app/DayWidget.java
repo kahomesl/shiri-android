@@ -98,6 +98,13 @@ public class DayWidget extends AppWidgetProvider {
         return type == HistorySmall.class || type == HistoryWide.class;
     }
 
+    static String listPreview(Context c, int id, String ids, String style) {
+        Class<?> type = installed(c).get(id);
+        if (!multiple(type)) return "";
+        int[] bounds = dimensions(c,id,type);
+        return WidgetRows.preview(c,bounds[0],bounds[1],ids,style);
+    }
+
     static String historyText(Context c, int id, String style) {
         if (style == null || style.length() > 512) return "";
         AppWidgetProviderInfo info = AppWidgetManager.getInstance(c).getAppWidgetInfo(id);
@@ -303,7 +310,7 @@ public class DayWidget extends AppWidgetProvider {
         view.setInt(R.id.widget_title, "setGravity", gravity);
         view.setInt(R.id.widget_count, "setGravity", gravity);
         AppText strings = AppText.get(c);
-        String title = e == null ? strings.text(R.string.app_name) : e.event.title;
+        String title = e == null ? strings.text(R.string.app_name) : e.event.widgetTitle;
         long days = e == null ? 0 : e.days;
         String number = e == null ? strings.text(R.string.choose)
                 : days == 0 ? strings.text(R.string.today) : String.valueOf(Math.abs(days));
