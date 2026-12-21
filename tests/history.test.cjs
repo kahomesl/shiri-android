@@ -50,7 +50,7 @@ function calendar(today,overrides={}){
   const context={historyDays:{...days,...overrides},Dates:{...require('../web/dates.js'),today:()=>today,festivals:[]},
     document,widgetId:0,choice:'',setTimeout:noop,clearTimeout:noop,localStorage:{getItem:()=>null},
     window:{scrollTo:noop},matchMedia:()=>({addEventListener:noop})}
-  vm.runInNewContext(['i18n.js','icons.js','look.js','timeline.js','app.js'].map(read).join('\n'),context)
+  vm.runInNewContext(['i18n.js','icons.js','look.js','pickers.js','timeline.js','app.js'].map(read).join('\n'),context)
   const click=(action,value)=>handlers.click({target:{closest:()=>({dataset:{do:action,value}})}})
   click('go','calendar')
   return {nodes,click,resume:d=>{today=d;handlers.visibilitychange()},openWidget:context.openHistoryToday}

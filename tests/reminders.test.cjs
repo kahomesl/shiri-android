@@ -7,7 +7,7 @@ const {join}=require('node:path')
 const {tmpdir}=require('node:os')
 const {webcrypto}=require('node:crypto')
 const Dates=require('../web/dates.js')
-const src=['i18n','widget-colors','icons','customize','look','timeline','app'].map(name=>
+const src=['i18n','widget-colors','icons','customize','look','pickers','timeline','app'].map(name=>
   readFileSync(join(__dirname,'..','web',name+'.js'),'utf8')).join('\n')
 const day='2026-12-21'
 const at=d=>new Date(d+'T09:00').getTime()

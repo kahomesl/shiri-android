@@ -146,7 +146,13 @@ function dismiss(force=false,offset=0){
   if(choice){closeChoices();if(!force)return false}
   if(dragSheet){dragSheet=null;$('sheet').style.transform=''}
   if(sheet==='restoreBackup')finishBackupImport()
-  if(!force&&sheet==='edit'&&dirty&&!confirm(tr("放弃还没保存的修改？")))return false
+  if(!force&&sheet==='edit'&&dirty){
+    const editing=draft
+    ask(tr("放弃还没保存的修改？"),draft.title.trim()||tr("未保存的修改会丢失。"),tr("放弃"),()=>{
+      if(sheet==='edit'&&draft===editing){dirty=false;dismiss()}
+    },true)
+    return false
+  }
   if(sheet==='colors'){trial='';paintAccent(accent())}
   if(sheet==='history'||sheet==='historyLoading'){clearTimeout(historyTimer);historyRequest=null;timeline=null}
   sheetOut(force,offset);sheet='';dirty=false
@@ -263,7 +269,6 @@ function openEvent(id,date){
       btn('convert',icon('membership',17)+tr("转为订阅"),'convert link','',e.id):''))
 }
 
-const dateInput=(id,s)=>`<input type="date" id="${id}" min="1901-01-01" max="2099-12-31" value="${s}">`
 function lunarInputs(){
   const {year,month,day}=D.lunar(draft.date)
   const months=D.months(year)
@@ -340,7 +345,7 @@ function notifyFields(){
     <div class="segments">${btn('extraAlert',tr("仅本次当天提醒"),plan.once?'active':'','','once')}${btn('extraAlert',tr("跳过本次"),skipOnce===plan.target?'active':'','','skip')}</div></div>`:''
   $('notify').innerHTML=`<button type="button" class="line" data-do="showLeads" aria-expanded="${showLeads}">${tr("提醒")}<small>${label}</small>${icon('right',16)}</button>`+
     (showLeads?`<div class="leadGrid">${chips}</div>`:'')+
-    (days.length?`<label class="line">${tr("提醒时间")}<input type="time" id="time" value="${draft.time}"></label>`:'')+
+    (days.length?`<label class="line">${tr("提醒时间")}${dateInput('time',draft.time)}</label>`:'')+
     missed+(plan?`<p class="nextAlert" aria-live="polite">${reminderText(plan)}</p>`:'')
 }
 function category(value){
@@ -447,24 +452,31 @@ function setMotif(key){
   closeChoices()
 }
 function save(){
-  draft.title=$('title').value.trim();draft.note=$('note').value.trim()
-  if(!draft.title){toast(tr("请先填上日子名称"));$('title').focus();return}
+  const title=$('title').value.trim(),note=$('note').value.trim()
+  if(!title){toast(tr("请先填上日子名称"));$('title').focus();return}
   if(draft.subscription&&!readCharge())return
   if(draft.lead>=0&&!draft.time){toast(tr("请选择提醒时间"));return}
   if(!draft.time)draft.time='09:00'
   const plan=reminderPlan(draft)
-  if(!plan.once)delete draft.onceOn
-  if(!draft.archived&&draft.lead>=0){
-    if(plan.missed&&!plan.once&&skipOnce!==plan.target){
-      notifyFields();$('missedAlert').scrollIntoView({block:'center'})
-      toast(tr("请选择本次提醒方式"));return
-    }
-    if(draft.repeat==='none'&&!Number.isFinite(plan.next)){
-      if(!confirm(tr("这次提醒时间已经过去。关闭提醒并保存日子？")))return
-      setReminderDays([])
-    }
+  const notify=!draft.archived&&draft.lead>=0
+  if(notify&&plan.missed&&!plan.once&&skipOnce!==plan.target){
+    notifyFields();$('missedAlert').scrollIntoView({block:'center'})
+    toast(tr("请选择本次提醒方式"));return
   }
-  const record=prepare(draft)
+  const record=prepare({...draft,title,note})
+  if(!plan.once)delete record.onceOn
+  if(notify&&draft.repeat==='none'&&!Number.isFinite(plan.next)){
+    const editing=draft
+    ask(tr("提醒时间已过"),tr("这次提醒时间已经过去。关闭提醒并保存日子？"),tr("关闭提醒并保存"),()=>{
+      if(sheet!=='edit'||draft!==editing)return
+      record.lead=-1;delete record.extraLeads
+      saveRecord(record,plan)
+    })
+    return
+  }
+  saveRecord(record,plan)
+}
+function saveRecord(record,plan){
   if(record.scene==='photo'&&host&&record.photo.startsWith('data:')){
     record.photo=host.storePhoto(record.photo.split(',')[1])
     if(!record.photo){toast(tr("保存照片失败，请检查手机剩余空间"));return}
@@ -482,26 +494,17 @@ function save(){
 let monthCache
 function calendar(){
   if(!historySource())loadHistory()
-  const start=month+'-01', days=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).getUTCDate()
-  const end=month+'-'+days
-  const leading=(new Date(start).getUTCDay()+6)%7
+  const start=month+'-01', end=month+'-'+monthDays(month)
   if(!monthCache||monthCache.month!==month||monthCache.data!==data||monthCache.today!==today){
     const rows=active().flatMap(e=>D.between(e,start,end).map(d=>row(e,d))).sort((a,b)=>a.date.localeCompare(b.date))
     monthCache={month,data,today,rows}
   }
   const {rows}=monthCache
   const dates=new Set(rows.map(r=>r.date))
-  let grid='<span></span>'.repeat(leading)
-  for(let i=1;i<=days;i++){
-    const iso=month+'-'+pad(i),lunar=D.lunar(iso)
-    grid+=btn('selectDate',i+'<small>'+(english()?lunarLabel(lunar):lunarLabel(lunar).split('月')[lunar.day===1?0:1]+(lunar.day===1?'月':''))+'</small>',
-      [iso===today?'isToday':'',iso===selected?'picked':'',dates.has(iso)?'marked':''].join(' '),dayline(iso),iso)
-  }
   const shown=selected?rows.filter(r=>r.date===selected):rows
   $('page').innerHTML=subhead(tr("日历"),'',btn('today',tr("今天"),'link')+tool('calc',tr("日期计算器")))+
-    `<div class="card calendar"><div class="monthTitle"><label>${english()?monthName(start,'long')+' '+month.slice(0,4):month.slice(0,4)+'年'+Number(month.slice(5))+'月'} ${icon('down',16)}
-      <input type="month" min="1901-01" max="2099-12" id="month" value="${month}"></label><div>${tool('left',tr("上个月"),'month','-1')}${tool('right',tr("下个月"),'month','1')}</div></div>
-      <div class="grid">${Array.from(english()?['M','T','W','T','F','S','S']:'一二三四五六日',k=>'<span>'+k+'</span>').join('')}${grid}</div></div>
+    `<div class="card calendar"><div class="monthTitle">${dateInput('month',month)}<div>${tool('left',tr("上个月"),'month','-1')}${tool('right',tr("下个月"),'month','1')}</div></div>
+      <div class="grid">${dayGrid(month,selected,dates)}</div></div>
       <div id="historySlot">${historyCard()}</div>
       <div class="subTitle"><h3>${selected?md(selected)+' '+weekday(selected):tr("本月日子")}</h3>${selected?btn('monthList',tr("查看整月"),'link'):''}</div>`+
       (shown.length?list(shown):empty(tr("还没有日子"),'',btn('new',tr("添加日子"),'primary')))
@@ -510,7 +513,7 @@ function calculator(mode='interval'){
   const start=$('start')?.value||today
   show('calc',sheetTop(tr("日期计算器"))+`<div class="segments wide">${btn('calc',tr("日期间隔"),mode==='interval'?'active':'')}${btn('addDays',tr("日期推算"),mode==='offset'?'active':'')}</div>
     <label class="line">${tr("起始日期")}${dateInput('start',start)}</label>
-    ${mode==='interval'?`<label class="line">${tr("结束日期")}${dateInput('end',D.add(start,30))}</label>`:
+    ${mode==='interval'?`<label class="line">${tr("结束日期")}${dateInput('end',start>'2099-12-01'?'2099-12-31':D.add(start,30))}</label>`:
       `<div class="line">${menuField('sign',tr("日期推算"),[[1,tr("往后")],[-1,tr("往前")]],1)}
       <label><input type="number" id="offset" inputmode="numeric" min="0" max="73000" value="100"> ${tr("天")}</label></div>`}
     <div id="answer"></div>`)
@@ -581,6 +584,12 @@ document.addEventListener('click',ev=>{
   if(!b){if(!widgetId&&ev.target===$('overlay'))dismiss();return}
   const {do:act,value:v}=b.dataset,e=find(current)
   switch(act){
+    case 'dateOpen':openDate(v);break
+    case 'dateView':case 'dateMove':case 'dateToday':case 'dateDay':case 'dateMonth':case 'dateYear':
+      moveDate(act,v);break
+    case 'wheelPick':setWheel(b.parentElement,+v);break
+    case 'dateDone':finishDate();break
+    case 'dialogAccept':closeMenu(true);break
     case 'menu':openMenu(v);break
     case 'menuClose':closeMenu();break
     case 'menuPick':pickMenu(+v);break
@@ -624,9 +633,12 @@ document.addEventListener('click',ev=>{
     case 'pin':changeEvent({...e,pinned:!e.pinned},e.pinned?tr("已取消置顶"):tr("已置顶"));break
     case 'move':changeEvent({...e,archived:!e.archived,pinned:false},e.archived?tr("已恢复到日子"):tr("已归档，提醒已暂停"));break
     case 'trash':
-      if(confirm(tr("确定删除「")+e.title+tr("」？删除后无法撤销。"))&&commit({events:data.events.filter(x=>x.id!==e.id)})){
-        dismiss();render();toast(tr("已删除"))
-      }break
+      if(e&&!e.festival)ask(tr("删除日子"),tr("确定删除「")+e.title+tr("」？删除后无法撤销。"),tr("删除"),()=>{
+        if(find(e.id)===e&&commit({events:data.events.filter(x=>x.id!==e.id)})){
+          dismiss();render();toast(tr("已删除"))
+        }
+      },true)
+      break
     case 'image':poster(e);break
     case 'showLeads':showLeads=!showLeads;notifyFields();break
     case 'lead':{
@@ -696,7 +708,9 @@ document.addEventListener('click',ev=>{
     case 'backups':backupPanel();break
     case 'backupFolder':host?.chooseBackupFolder();break
     case 'backupNow':host?.backupNow();break
-    case 'disableBackup':if(confirm(tr("关闭后不再自动写入，已保存的备份将保留。")))host.disableBackup();break
+    case 'disableBackup':
+      ask(tr("关闭自动备份"),tr("关闭后不再自动写入，已保存的备份将保留。"),tr("关闭自动备份"),()=>host.disableBackup(),true)
+      break
     case 'applyBackup':applyBackup();break
     case 'export':{
       const json=JSON.stringify(data)
@@ -765,8 +779,10 @@ function onResume(){
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();onBack()}
+  if(e.target.classList?.contains('clockWheel'))wheelKey(e)
   if(e.key==='Enter'&&!e.isComposing&&e.target.id==='customGroup'){e.preventDefault();saveGroup()}
 })
+$('picker').oncancel=e=>{e.preventDefault();onBack()}
 mm.addEventListener('change',appearance)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)onResume()})
 function midnight(){

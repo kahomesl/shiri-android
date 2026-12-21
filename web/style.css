@@ -125,8 +125,7 @@ input[type=checkbox]{appearance:none;width:48px;height:29px;border-radius:18px;b
 input[type=checkbox]:checked{background:#30c763}
 input[type=checkbox]:after{content:"";width:25px;height:25px;border-radius:50%;background:white;box-shadow:0 1px 4px #22273338;position:absolute;top:2px;left:2px;transition:transform .24s var(--bounce)}
 input[type=checkbox]:checked:after{transform:translateX(19px)}
-.menuField,input[type=date],input[type=time]{color:var(--blue);font-weight:500;text-align:right;text-align-last:right;max-width:68%;min-height:40px;font-size:15px}
-input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{display:none}
+.menuField{color:var(--blue);font-weight:500;text-align:right;text-align-last:right;max-width:68%;min-height:40px;font-size:15px}
 .modal{overflow:hidden}
 #overlay{position:fixed;inset:0;background:#0d192f52;display:flex;align-items:flex-end;justify-content:center;z-index:4;animation:fade .21s}
 .dark #overlay{background:#0008}
@@ -175,14 +174,13 @@ textarea{border-top:1px solid var(--line);padding:14px 0;width:100%;resize:none}
 #answer{margin-top:17px;border-radius:16px;background:var(--soft);text-align:center;padding:22px}
 #answer strong{font-size:24px}#answer p{margin:6px 0 12px}
 #offset{width:110px;font-size:18px;font-weight:600;color:var(--blue);text-align:right}
-#toast{pointer-events:none;position:fixed;z-index:10;bottom:92px;left:50%;width:max-content;max-width:85%;transform:translateX(-50%);opacity:0;color:#fff;background:#1b273eeb;border-radius:24px;padding:11px 19px;box-shadow:0 6px 22px #0002;transition:opacity .2s}
-#toast.show{opacity:1}
+#toast{pointer-events:none;position:fixed;z-index:10;bottom:92px;left:50%;width:max-content;max-width:85%;transform:translate(-50%,6px);opacity:0;color:var(--ink);background:var(--surface);backdrop-filter:blur(12px);border:1px solid var(--rim);border-radius:24px;padding:11px 19px;box-shadow:0 6px 22px #0002;transition:opacity .2s,transform .22s var(--ease)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 .prose p{margin:8px 0 14px;line-height:1.85;font-size:15px;color:var(--ink)}
 .calendar{padding:10px 10px 13px}
 .monthTitle{padding:1px 4px 6px 9px}
-.monthTitle label{position:relative;display:flex;align-items:center;gap:5px;min-height:40px;font-size:19px;font-weight:680;letter-spacing:-.25px}
-.monthTitle label svg{color:var(--blue)}
-.monthTitle input{position:absolute;inset:0;opacity:0;width:100%;max-width:none;height:100%;cursor:pointer}
+.monthTitle .monthField{position:relative;display:flex;align-items:center;gap:5px;min-height:40px;font-size:19px;font-weight:680;letter-spacing:-.25px}
+.monthTitle .monthField svg{color:var(--blue)}
 .monthTitle>div{display:flex;align-items:center;gap:2px}
 .monthTitle .tool{color:var(--blue);height:40px;width:40px}
 .monthTitle .tool svg{width:21px;height:21px;stroke-width:2.3}
@@ -240,7 +238,7 @@ textarea{border-top:1px solid var(--line);padding:14px 0;width:100%;resize:none}
   .historyCard img{width:21vw}
   .historyFilters button{font-size:13px;gap:3px}
   .historyList{--year:56px;--gutter:24px;font-size:14px}
-  .monthTitle label{font-size:17px}
+  .monthTitle .monthField{font-size:17px}
   .monthTitle .tool{width:35px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -492,7 +490,7 @@ textarea{border-top:1px solid var(--line);padding:14px 0;width:100%;resize:none}
 :lang(en) .widgetHint{overflow-wrap:anywhere}
 :lang(en) .historyHeading{font-size:16px}
 @media(max-width:365px){
-  :lang(en) .monthTitle label{font-size:16px}
+  :lang(en) .monthTitle .monthField{font-size:16px}
   :lang(en) .line>small{font-size:12px}
   :lang(en) .line{font-size:14px}
   :lang(en) .tabRail button{font-size:12px}
@@ -757,4 +755,84 @@ body:not(.configuring) #sheet .sheetTop:before{content:"";position:absolute;widt
 @media(max-width:350px){
   .menuTotals button{gap:6px;padding:10px;font-size:14px}.menuTotals i{width:31px;height:31px}
   .menuTotals b{margin-right:27px;font-size:15px}
+}
+
+/* Calendar, reminder time and confirmations use the same floating sheet. */
+.dateField{font-variant-numeric:tabular-nums;letter-spacing:-.18px}
+#dateFields .segments{flex-shrink:0}
+#dateBody{display:flex;flex-direction:column;min-height:0}
+.dateNav,.dateArrows,.dateFoot{display:flex;align-items:center}
+.dateNav{justify-content:space-between;padding:4px 5px 10px;gap:5px}
+.monthJump{font-size:19px;font-weight:680;letter-spacing:-.32px;min-height:40px;padding-left:4px}
+.monthJump svg{color:var(--blue);stroke-width:2.4}
+.dateArrows{gap:7px}
+.dateArrows button{width:38px;height:38px;color:var(--blue);border-radius:50%;background:var(--soft)}
+.dateArrows button:disabled{opacity:.32}
+.dateGrid{overflow:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:5px;padding:5px;font-variant-numeric:tabular-nums}
+.dateGrid.grid{gap:1px;padding:3px}
+.dateGrid.grid button{border-radius:14px;padding:5px 0 6px}
+.dateGrid.grid .nearby{font-size:14px;color:var(--sub);opacity:.59}
+.dateGrid.grid .picked{color:white;box-shadow:none}
+.dateGrid.grid .picked small{color:#fff}
+.dateGrid button:active{background-color:var(--soft)}
+.monthGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.yearGrid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:300px}
+.monthGrid button,.yearGrid button{height:48px;flex:none;border-radius:15px;font-weight:580;background:var(--track)}
+.yearGrid button{height:43px}
+.monthGrid .picked,.yearGrid .picked{background:var(--action);color:white}
+.dateFoot{gap:7px;margin:9px 5px 0;border-top:1px solid var(--line);padding-top:11px;min-height:49px;font-size:14px}
+.dateFoot svg{color:var(--blue)}
+.dateFoot b{font-weight:550}
+.dateFoot .link{margin-left:auto;border-radius:22px;font-size:14px;flex:none;background:var(--soft);padding:8px 14px}
+.clockFace,.clockUnits{display:grid;grid-template-columns:1fr 1fr;position:relative;text-align:center;width:100%;max-width:370px;margin:auto}
+.clockUnits{color:var(--sub);font-size:13px;margin:9px auto 3px}
+.clockFace{--row:49px;isolation:isolate;font-variant-numeric:tabular-nums;margin:0 auto 7px}
+.clockFace:before,.clockFace b{position:absolute;top:40%;height:var(--row);line-height:var(--row);left:0;right:0;pointer-events:none}
+.clockFace:before{z-index:-1;background:var(--soft);border-radius:16px;content:''}
+.clockFace b{font-size:24px;color:var(--blue);font-weight:650}
+.clockWheel{height:calc(5 * var(--row));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-type:y mandatory;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 43%,#000 57%,transparent)}
+.clockWheel::-webkit-scrollbar{display:none}
+.clockWheel:before,.clockWheel:after{content:'';display:block;height:calc(2 * var(--row))}
+.clockWheel div{cursor:pointer;scroll-snap-align:center;height:var(--row);line-height:var(--row);font-size:23px;font-weight:500;color:var(--sub)}
+.clockWheel .chosen{font-size:29px;color:var(--blue);font-weight:680}
+.clockWheel:focus-visible{outline:2px solid var(--blue);outline-offset:-3px;border-radius:18px}
+.menuBody.messagePanel{padding:0 19px 18px;overflow:auto;overscroll-behavior:contain}
+.messagePanel .sheetTop{display:flex;flex-direction:column;gap:12px;padding:24px 0 7px;flex:none}
+.messagePanel .sheetTop i{width:48px;height:48px;border-radius:17px;background:var(--soft);display:grid;place-items:center;color:var(--blue)}
+.messagePanel.caution i{background:#ff3b3017;color:var(--red)}
+.messagePanel>p{white-space:pre-line;font-size:14px;line-height:1.62;margin:0 4px 19px;overflow-wrap:anywhere}
+.dialogButtons{display:flex;gap:9px;flex-wrap:wrap}
+.dialogButtons button{flex:1 1 auto;min-height:46px;font-size:15px;font-weight:620;border-radius:25px;line-height:1.3;padding:10px 15px}
+.dialogCancel{background:var(--track)}
+.caution .dialogButtons .primary{background:#d3263b;box-shadow:0 4px 12px #d3263b25}
+.progressRing{width:23px;height:23px;border:2.5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spinUpdate .72s linear infinite}
+@keyframes spinUpdate{to{transform:rotate(360deg)}}
+@media(max-height:550px){
+  .dateGrid.grid button{min-height:37px}.dateGrid.grid small{display:none}
+  .dateNav{padding:0 4px}.dateFoot{margin-top:2px;padding-top:3px}
+  .clockFace{--row:38px}.clockUnits{margin-top:0}
+}
+@media(max-height:370px){
+  .clockFace{--row:36px}.clockFace:before,.clockFace b{top:33.333%}
+  .clockWheel{height:calc(3 * var(--row))}.clockWheel:before,.clockWheel:after{height:var(--row)}
+}
+@media(max-width:350px){
+  .dateField,.dateFoot{font-size:13px}.monthJump{font-size:17px}.dateArrows{gap:4px}
+  .dateFoot .link{padding-inline:10px}.dateGrid.grid button{font-size:15px;border-radius:11px}
+}
+
+/* A short landscape viewport needs the date controls beside the calendar. */
+@media(min-width:535px) and (max-height:500px){
+  #picker:has(.datePanel){max-width:790px;bottom:5px}
+  .menuBody.datePanel{display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto 1fr auto;max-height:calc(100vh - 12px);padding:6px 9px;gap:0 8px}
+  #dateBody{display:contents}
+  .datePanel .sheetTop{grid-template-columns:37px 1fr 49px;margin:0;gap:4px;padding:10px 0 5px;min-height:52px}
+  .datePanel .sheetTop h2,.datePanel .sheetTop .save{font-size:14px}
+  .datePanel .dateNav{flex-direction:column;justify-content:center;gap:0}
+  .datePanel .dateGrid{grid-column:2;grid-row:1/4;max-height:calc(100vh - 28px);align-self:center;width:100%}
+  .datePanel .grid button{min-height:clamp(28px,12vh,41px);font-size:15px}
+  .dateGrid.grid span{padding:2px 0}
+  .datePanel .dateFoot{flex-direction:column;gap:1px;font-size:13px;text-align:center}
+  .datePanel .dateFoot .link{margin:3px auto;min-height:30px;padding:5px 14px}
+  .datePanel .dateFoot svg{display:none}
 }

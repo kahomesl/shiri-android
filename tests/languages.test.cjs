@@ -8,7 +8,7 @@ const Dates=require('../web/dates.js')
 const personal={id:'a'.repeat(24),title:'周末 · Sunday',group:'工作',date:'2030-11-10',scene:'sea',
   motif:'day',lead:1,time:'08:30',repeat:'year',lunar:true,archived:false,pinned:true,note:'节日与紀念日'}
 const old={version:1,events:[personal],theme:'auto',order:'near',holidays:true}
-const source=['i18n','icons','customize','widgets','widget-style','look','timeline','app'].map(name=>
+const source=['i18n','icons','customize','widgets','widget-style','look','pickers','timeline','app'].map(name=>
   readFileSync(join(__dirname,'..','web',name+'.js'),'utf8')).join('\n')
 function app(){
   const nodes={},handlers={},noop=()=>{}

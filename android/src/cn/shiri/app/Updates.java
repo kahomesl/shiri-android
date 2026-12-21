@@ -1,7 +1,5 @@
 package cn.shiri.app;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -30,20 +28,22 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
+import java.util.HashMap;
 import javax.net.ssl.HttpsURLConnection;
 
 /** User-initiated GitHub Releases checks. No credentials or event data are sent. */
 final class Updates {
-    static final int PERMISSION = 6;
+    static final int PERMISSION = 7; // MainActivity uses 1–6 for document pickers and notifications.
     private static final String REPO = "kahomesl/shiri-android";
     private static final String LATEST = "https://api.github.com/repos/" + REPO + "/releases/latest";
-    private final Activity activity;
+    private final MainActivity activity;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private AlertDialog dialog;
+    private int sequence, dialogId;
+    private Runnable onAccept;
     private File pending;
-    private boolean busy, closed;
+    private volatile boolean closed;
 
-    Updates(Activity a) { activity = a; }
+    Updates(MainActivity a) { activity = a; }
 
     private String text(int id, Object... args) { return AppText.get(activity).text(id,args); }
 
@@ -54,20 +54,45 @@ final class Updates {
 
     void close() {
         closed = true;
-        if (dialog != null) dialog.dismiss();
+        onAccept = null;
+        dialogId = 0;
         discard();
     }
 
+    // All dialog transitions run on the UI thread. Only the native side holds the action.
+    private void show(String title, String message, String action, String cancel, Runnable next) {
+        sequence = sequence == Integer.MAX_VALUE ? 1 : sequence + 1;
+        dialogId = sequence;
+        onAccept = next;
+        HashMap<String,Object> fields = new HashMap<>();
+        fields.put("id", dialogId);
+        fields.put("title", title);
+        fields.put("message", message);
+        fields.put("action", action);
+        fields.put("cancel", cancel);
+        activity.updateDialog(new JSONObject(fields));
+    }
+
+    private void dismiss() {
+        onAccept = null;
+        dialogId = 0;
+        activity.updateDialog(null);
+    }
+
+    void reply(int id, boolean accepted) {
+        if (closed || id != dialogId || onAccept == null) return;
+        Runnable next = onAccept;
+        dismiss();
+        if (accepted) next.run();
+        else discard();
+    }
+
     private void message(String text) {
-        if (dialog != null) dialog.dismiss();
-        dialog = new AlertDialog.Builder(activity).setTitle(text(R.string.check_updates)).setMessage(text)
-                .setPositiveButton(text(R.string.understood), null).show();
+        show(text(R.string.check_updates), text, text(R.string.understood), "", () -> {});
     }
 
     private void progress(String text) {
-        if (dialog != null) dialog.dismiss();
-        dialog = new AlertDialog.Builder(activity).setTitle(text(R.string.check_updates)).setMessage(text)
-                .setCancelable(false).show();
+        show(text(R.string.check_updates), text, "", "", null);
     }
 
     private static byte[] small(InputStream in) throws IOException {
@@ -123,9 +148,7 @@ final class Updates {
     }
 
     void check() {
-        if (busy || closed) return;
-        discard();
-        busy = true;
+        if (closed || dialogId != 0 || pending != null) return;
         progress(text(R.string.checking));
         new Thread(() -> {
             try {
@@ -155,21 +178,17 @@ final class Updates {
                 boolean available = newer(version,current.versionName);
                 main.post(() -> {
                     if (closed) return;
-                    busy = false;
                     if (!available) {
                         message(text(R.string.up_to_date, current.versionName));
                         return;
                     }
-                    dialog.dismiss();
-                    dialog = new AlertDialog.Builder(activity).setTitle(text(R.string.new_version, version))
-                            .setMessage(text(R.string.update_info, current.versionName))
-                            .setPositiveButton(text(R.string.download_update),(d,b) -> download(address,version,size,digest.substring(7)))
-                            .setNegativeButton(text(R.string.cancel),null).show();
+                    show(text(R.string.new_version, version), text(R.string.update_info, current.versionName),
+                            text(R.string.download_update), text(R.string.cancel),
+                            () -> download(address,version,size,digest.substring(7)));
                 });
             } catch (Exception failed) {
                 main.post(() -> {
                     if (closed) return;
-                    busy = false;
                     message(text(R.string.check_failed));
                 });
             }
@@ -191,11 +210,11 @@ final class Updates {
     }
 
     private void download(String address, String version, int size, String hash) {
-        busy = true;
         progress(text(R.string.downloading));
         new Thread(() -> {
             File file = null;
             try {
+                if (closed) return;
                 file = File.createTempFile("shiri-", ".apk", activity.getCacheDir());
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
                 HttpsURLConnection link = connect(address);
@@ -205,7 +224,7 @@ final class Updates {
                         byte[] data = new byte[32768];
                         int total = 0;
                         for (int n; (n = in.read(data))!=-1;) {
-                            if ((total+=n)>size) throw new IOException();
+                            if (closed || (total+=n)>size) throw new IOException();
                             digest.update(data,0,n);
                             out.write(data,0,n);
                         }
@@ -219,32 +238,29 @@ final class Updates {
                 File apk = file;
                 main.post(() -> {
                     if (closed) { apk.delete(); return; }
-                    busy = false;
-                    dialog.dismiss();
                     pending = apk;
                     if (activity.getPackageManager().canRequestPackageInstalls()) afterPermission();
-                    else dialog = new AlertDialog.Builder(activity).setTitle(text(R.string.allow_title))
-                            .setMessage(text(R.string.allow_message))
-                            .setNegativeButton(text(R.string.cancel),(d,b) -> discard()).setOnCancelListener(d -> discard())
-                            .setPositiveButton(text(R.string.go_settings),(d,b) -> {
-                                try {
-                                    activity.startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                            Uri.parse("package:"+activity.getPackageName())),PERMISSION);
-                                } catch (RuntimeException failed) {
-                                    discard();
-                                    message(text(R.string.cannot_open));
-                                }
-                            }).show();
+                    else show(text(R.string.allow_title), text(R.string.allow_message),
+                            text(R.string.go_settings), text(R.string.cancel), this::requestPermission);
                 });
             } catch (Exception error) {
                 if (file != null) file.delete();
                 main.post(() -> {
                     if (closed) return;
-                    busy = false;
                     message(text(R.string.verify_failed));
                 });
             }
         }).start();
+    }
+
+    private void requestPermission() {
+        try {
+            activity.startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:"+activity.getPackageName())),PERMISSION);
+        } catch (RuntimeException failed) {
+            discard();
+            message(text(R.string.cannot_open));
+        }
     }
 
     void afterPermission() {
@@ -256,7 +272,6 @@ final class Updates {
         }
         File apk = pending;
         pending = null;
-        busy = true;
         progress(text(R.string.opening_installer));
         new Thread(() -> {
             PackageInstaller installer = activity.getPackageManager().getPackageInstaller();
@@ -273,6 +288,7 @@ final class Updates {
                         for (int n; (n = in.read(data))!=-1;) out.write(data,0,n);
                         session.fsync(out);
                     }
+                    if (closed) throw new IOException();
                     Intent result = new Intent(activity,InstallResult.class);
                     int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
                     session.commit(PendingIntent.getBroadcast(activity,id,result,flags).getIntentSender());
@@ -287,9 +303,8 @@ final class Updates {
                 boolean ok = sent;
                 main.post(() -> {
                     if (closed) return;
-                    busy = false;
-                    dialog.dismiss();
-                    if (!ok) message(text(R.string.install_failed));
+                    if (ok) dismiss();
+                    else message(text(R.string.install_failed));
                 });
             }
         }).start();

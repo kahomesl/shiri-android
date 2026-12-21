@@ -8,6 +8,18 @@
 
 **Shiri** is an open-source, ad-free Android countdown app for birthdays, anniversaries and subscription renewals. See six dates on one 2×2 home screen widget. Works offline without an account.
 
+## 2.4.4 · 选择日期和提醒时间
+
+<p align="center">
+  <img src="docs/date-picker.png" width="31%" alt="选择公历日期时可对照农历，点年月即可跳转">
+  <img src="docs/time-picker.png" width="31%" alt="深色模式下的双列提醒时间滚轮">
+  <img src="docs/renew-confirm.png" width="31%" alt="确认续费前查看金额和下一次续费日期">
+</p>
+
+- **选日期**　添加日子、订阅续费和日期计算器共用月历。点年月可快速切换月份，再点年份可跳到其他年份。横屏时选择控件移到月历旁边。
+- **设提醒**　转动小时、分钟两列滚轮，或轻点要选的数字。日期和时间都在点「完成」后才会填回表单。按返回、点空白处或下滑标题栏可以取消。
+- **确认操作**　删除、放弃修改、关闭提醒、确认续费、转回普通倒数日、关闭自动备份、覆盖本机记录和检查更新都使用主题面板。相册、系统文件选择器、权限和安装确认由 Android 显示。
+
 ## 2.4.3 · 人民币合计与全新选择面板
 
 <p align="center">
@@ -116,6 +128,7 @@ Shiri counts down to a date or shows how many days have passed. Pin a trip, set 
 - **Install and update.** Download the APK from [GitHub Releases](https://github.com/kahomesl/shiri-android/releases/latest) on Android 8.0 or later. Keep Android System WebView up to date. From version 1.6.0 onward, use **Settings → Check for updates**. Update in place to keep your data. Stop if Android reports a signature mismatch.
 - **Service covers.** All 85 services have matching illustrations, including UU Game Booster, UU Remote and an original monthly giving design for UNICEF. Choose an icon for a new subscription to preview its cover. A photo or a manually selected illustration stays in place when you switch icons. Tap the cover, choose **Match service icon** and save to resume automatic matching. Existing covers are left untouched on upgrade.
 - **Appearance.** Preview eight accent colors in **Settings → Accent color**. Drag down on a panel header to dismiss it. Turn on **Reduce motion** to skip transitions.
+- **Date and time pickers.** Tap the month heading to jump to another month or year. Scroll or tap the two time wheels. Tap **Done** to apply or use Back to cancel. Confirmations and update prompts follow the same theme. Permissions and installation remain under Android control.
 - **On This Day.** Open the calendar and search across all dates by name, keyword or year. Tap a result’s date, then go back to resume reading. Bookmarks are included in backups. The two Chinese editions share bookmarks, while English has its own set. Historical data loads locally when you first open the calendar.
 - **Widgets.** Long-press the home screen and find Shiri under Widgets. Choose a 1×1, 2×1, 2×2 or 4×2 single date, a 2×2 or 4×2 countdown list, or an On This Day card. Pick the order, individual covers, colors, opacity and text size. Lists fit four to six rows per screen and scroll for more. Version 2.2.0 adds a shared glass panel and a text-only style alongside per-row covers. Use **List layout** to adjust padding, spacing, image width and rounding on launchers such as Samsung One UI. For long names, set a short **Widget title** in the date editor.
 - **Languages and holidays.** Go to **设置 → 语言 → English**. Keep Chinese holidays or select Western Christian, Eastern Orthodox (Julian tradition) or Islamic holidays. Islamic dates use civil estimates and may differ from local moon sightings. Change the choice later under **Settings → Holidays**. Simplified and Traditional Chinese keep the original holiday calendar. Personal dates and hand-picked widgets survive the switch.
@@ -126,7 +139,7 @@ Shiri counts down to a date or shows how many days have passed. Pin a trip, set 
 
 ## Build
 
-源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.3 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
+源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.4 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
 
 Use JDK 21, Node.js 20.9+ with npm, Bash, zip, OpenSSL and the Android SDK. Set `ANDROID_HOME` to the SDK location. The script looks for Platform 37.0 or 37 and Build Tools 37.0.0, with a fallback to 36 and 36.0.0. Override `ANDROID_JAR` or `BUILD_TOOLS` for other paths.
 

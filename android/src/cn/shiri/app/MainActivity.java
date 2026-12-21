@@ -3,7 +3,6 @@ package cn.shiri.app;
 import android.Manifest;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
-import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
@@ -23,9 +22,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
-import android.webkit.JsResult;
 import android.webkit.MimeTypeMap;
-import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -100,15 +97,6 @@ public class MainActivity extends Activity {
         settings.setMinimumFontSize(1);
         settings.setMinimumLogicalFontSize(1);
         settings.setJavaScriptEnabled(true);
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
-                new AlertDialog.Builder(MainActivity.this).setMessage(message)
-                        .setPositiveButton(text(R.string.ok), (dialog, which) -> result.confirm())
-                        .setNegativeButton(text(R.string.cancel), (dialog, which) -> result.cancel())
-                        .setOnCancelListener(dialog -> result.cancel()).show();
-                return true;
-            }
-        });
         web.setWebViewClient(new Assets());
         web.addJavascriptInterface(new Bridge(), "Native");
         if (Build.VERSION.SDK_INT >= 33) {
@@ -272,6 +260,11 @@ public class MainActivity extends Activity {
         return "";
     }
 
+    void updateDialog(JSONObject dialog) {
+        if (ready && !isDestroyed() && !isFinishing())
+            web.evaluateJavascript("window.updateDialog(" + dialog + ")", null);
+    }
+
     private final class Bridge {
         @JavascriptInterface public boolean refreshRates() {
             if (!ready || widgetId != 0 || isFinishing() || !refreshingRates.compareAndSet(false, true)) return false;
@@ -318,9 +311,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void checkUpdates() {
             if (widgetId != 0) return;
             runOnUiThread(() -> {
-                if (isDestroyed() || isFinishing()) return;
+                if (!ready || isDestroyed() || isFinishing()) return;
                 if (updates == null) updates = new Updates(MainActivity.this);
                 updates.check();
+            });
+        }
+
+        @JavascriptInterface public void replyUpdate(int id, boolean accepted) {
+            runOnUiThread(() -> {
+                if (updates != null && !isDestroyed() && !isFinishing()) updates.reply(id, accepted);
             });
         }
 
@@ -577,6 +576,12 @@ public class MainActivity extends Activity {
     private String text(int id) { return AppText.get(this).text(id); }
 
     private void toast(String text) {
-        runOnUiThread(() -> Toast.makeText(getApplicationContext(), text, Toast.LENGTH_SHORT).show());
+        runOnUiThread(() -> {
+            if (ready && !isDestroyed() && !isFinishing() && hasWindowFocus()) {
+                web.evaluateJavascript("window.toast(" + JSONObject.quote(text) + ")", null);
+            } else {
+                Toast.makeText(getApplicationContext(), text, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

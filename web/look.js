@@ -86,6 +86,7 @@ let dragSheet
 document.addEventListener('pointerdown',ev=>{
   if(closing||!ev.isPrimary||ev.target.closest('button,input,textarea'))return
   const picker=$('picker').open
+  if(picker&&activeMenu?.busy)return
   if(!picker&&(!sheet||choice||widgetId))return
   const el=ev.target.closest(picker?'#picker .sheetTop':'#sheet .sheetTop')
   if(!el)return
@@ -151,11 +152,14 @@ function openMenu(id){
   current?.focus({preventScroll:true})
   current?.scrollIntoView({block:'center'})
 }
-function closeMenu(){
+function closeMenu(accept=false){
+  if(activeMenu?.busy)return
+  const reply=activeMenu?.reply
   if(dragSheet?.panel===$('picker')){dragSheet=null;$('picker').style.transform=''}
   $('picker').close()
   $('picker').innerHTML=''
   activeMenu=null
+  reply?.(accept)
 }
 function pickMenu(index){
   const {id,items,title,value}=activeMenu
@@ -185,4 +189,33 @@ function saveGroup(){
   if(!value){$('customGroup').focus();return}
   closeMenu()
   changeField({id:'group',value})
+}
+
+// Confirmations share the modal focus trap and dismissal gestures with the pickers.
+// Consume the reply only after closing, since the action may open another panel.
+function ask(title,message,action,callback,danger=false){
+  messagePanel({title,message,action,cancel:tr('取消'),danger},ok=>{if(ok)callback()})
+}
+function updateDialog(info){
+  if(!info){
+    if(activeMenu?.update){
+      activeMenu=null
+      closeMenu()
+    }
+    return
+  }
+  messagePanel(info,ok=>host.replyUpdate(info.id,ok))
+}
+function messagePanel({id,title,message,action,cancel,danger},reply){
+  const panel=$('picker')
+  activeMenu={reply,busy:!action,update:!!id}
+  const symbol=action?icon(id?'download':danger?'info':'ok',25):'<span class="progressRing"></span>'
+  const buttons=(cancel?btn('menuClose',esc(cancel),'dialogCancel'):'')+
+    (action?btn('dialogAccept',esc(action),'primary'):'')
+  panel.innerHTML=`<div class="menuBody messagePanel${danger?' caution':''}">
+    <div class="sheetTop"><i>${symbol}</i><h2 id="menuTitle">${esc(title)}</h2></div>
+    <p role="status">${esc(message)}</p>
+    ${buttons?'<div class="dialogButtons">'+buttons+'</div>':''}</div>`
+  if(!panel.open)panel.showModal()
+  else panel.querySelector('button')?.focus()
 }

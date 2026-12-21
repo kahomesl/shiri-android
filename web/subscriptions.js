@@ -132,14 +132,19 @@ function markRenewed(e){
   const renewed=Billing.renew(e)
   if(!renewed){toast(tr("下一期超出支持的日期范围"));return}
   const due=billDate(renewed)
-  if(!confirm(`${tr("确认已自行续费一期？")}\n${e.title} · ${chargeText(e.subscription)}\n${tr("下次续费")} · ${pretty(due)}\n${tr("仅更新日期，不会付款。")}`))return
-  if(update(renewed)){dismiss(true);render();toast(tr("下次续费")+' · '+pretty(due))}
+  const message=`${e.title} · ${chargeText(e.subscription)}\n${tr("下次续费")} · ${pretty(due)}\n${tr("仅更新日期，不会付款。")}`
+  ask(tr("确认已自行续费一期？"),message,tr("确认续费"),()=>{
+    if(find(e.id)===e&&update(renewed)){dismiss(true);render();toast(tr("下次续费")+' · '+pretty(due))}
+  })
 }
 function detachBill(e){
-  if(!e?.subscription||!confirm(tr("转回普通倒数日？保留当前续费日期和提醒，移除订阅信息和后续计费周期。")))return
-  const day={...e,date:billDate(e),repeat:'none'}
-  delete day.subscription
-  if(reminderPlan(e).once){day.lead=0;delete day.extraLeads}
-  delete day.onceOn
-  changeEvent(day,tr("已转为普通倒数日"))
+  if(!e?.subscription)return
+  ask(tr("转回普通倒数日？"),tr("保留当前续费日期和提醒，移除订阅信息和后续计费周期。"),tr("转为普通倒数日"),()=>{
+    if(find(e.id)!==e)return
+    const day={...e,date:billDate(e),repeat:'none'}
+    delete day.subscription
+    if(reminderPlan(e).once){day.lead=0;delete day.extraLeads}
+    delete day.onceOn
+    changeEvent(day,tr("已转为普通倒数日"))
+  },true)
 }

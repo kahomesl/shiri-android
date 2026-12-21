@@ -85,15 +85,20 @@ function onBackup(raw){
   }
 }
 function applyBackup(){
-  if(!backupCandidate)return
-  const {add,changed,templates,prefs}=backupCandidate
-  const replace=changed.length&&$('restoreChanges').checked, restore=$('restorePrefs').checked
-  if(replace&&!confirm(tr("确认用备份中的版本覆盖这些记录？")))return
+  const candidate=backupCandidate
+  if(!candidate)return
+  const replace=candidate.changed.length&&$('restoreChanges').checked, restore=$('restorePrefs').checked
+  if(replace)ask(tr("覆盖本机记录")+' · '+candidate.changed.length,tr("确认用备份中的版本覆盖这些记录？"),tr("确认覆盖"),()=>commitBackup(candidate,replace,restore),true)
+  else commitBackup(candidate,replace,restore)
+}
+function commitBackup(candidate,replace,restore){
+  if(candidate!==backupCandidate)return
+  const {add,changed,templates,prefs,stars}=candidate
   const swaps=new Map((replace?changed:[]).map(e=>[e.id,e]))
   const updates=restore?{...prefs}:{}
   updates.events=[...data.events.map(e=>swaps.get(e.id)||e),...add]
   if(templates.length)updates.widgetTemplates=templates
-  if(backupCandidate.stars.length)updates.historyStars=backupCandidate.stars
+  if(stars.length)updates.historyStars=stars
   if(!commit(updates))return
   holidays=localizedHolidays()
   appearance();go('days')

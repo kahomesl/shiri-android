@@ -16,7 +16,7 @@ const subscription={currency:'CNY',amount:999,url:'',index:0,auto:false}
 
 function app(initial=empty,widgetId=0){
   const nodes={},handlers={},noop=()=>{}
-  const state={saved:initial,writes:0,finished:0,accept:true,displayWrites:0,classes:{},style:{}}
+  const state={saved:initial,writes:0,finished:0,disabled:0,displayWrites:0,classes:{},style:{}}
   const queue=[],timers=new Map(), motion={matches:false,addEventListener:(_,fn)=>{motion.change=fn}}
   // Flush only input debounce timers. Never advance the daily clock or toast timers.
   const flush=()=>{
@@ -27,11 +27,11 @@ function app(initial=empty,widgetId=0){
   const Native={load:()=>JSON.stringify(initial),isDark:()=>false,appearance:noop,notificationsEnabled:()=>true,
     animationsEnabled:()=>state.animations!==false,
     saveDisplay:raw=>{if(state.fail)return false;state.displayWrites++;return Native.save(raw)},
-    configuring:()=>widgetId,
+    configuring:()=>widgetId,disableBackup:()=>state.disabled++,
     widgets:()=>JSON.stringify([{id:widgetId,kind:'ListSmall',multi:true,configured:false,style:{},picks:[]}]),
     saveWidget:(id,picks,style)=>{state.widget={id,picks:JSON.parse(picks),style:JSON.parse(style)};return true},
     save:raw=>{state.saved=JSON.parse(raw);state.writes++;return true},finishImport:()=>state.finished++}
-  const get=id=>nodes[id]??={id,value:'',focus:noop,scrollIntoView:noop,classList:{add:noop,remove:noop},
+  const get=id=>nodes[id]??={id,value:'',style:{},focus:noop,scrollIntoView:noop,classList:{add:noop,remove:noop},
     querySelector:get,querySelectorAll:()=>[],showModal(){this.open=true},close(){this.open=false}}
   get('widgetSample').parentElement={clientWidth:0}
   const document={getElementById:get,querySelector:get,addEventListener:(type,fn)=>{handlers[type]=fn},
@@ -40,8 +40,7 @@ function app(initial=empty,widgetId=0){
       style:{setProperty:(k,v)=>{state.style[k]=v}}}}
   const context=vm.createContext({document,URL,window:{Native,scrollTo:noop},crypto:webcrypto,
     setTimeout:(fn,ms)=>{timers.set(fn,ms);return fn},clearTimeout:fn=>timers.delete(fn),
-    requestAnimationFrame:noop,matchMedia:q=>q.includes('reduced-motion')?motion:{addEventListener:noop},
-    confirm:msg=>{state.prompt=msg;return state.accept}})
+    requestAnimationFrame:noop,matchMedia:q=>q.includes('reduced-motion')?motion:{addEventListener:noop}})
   const run=code=>vm.runInContext(code,context)
   run(`const Clock=Date
     Date=class extends Clock{
@@ -74,7 +73,13 @@ function app(initial=empty,widgetId=0){
     handlers.change({target})
   }
   const preview=d=>context.onBackup(JSON.stringify(d))
-  return {click,change,get,preview,state,run,queue,load,input,flush,motion}
+  const swipe=panel=>{
+    const target={closest:selector=>selector==='#'+panel+' .sheetTop'?{setPointerCapture:noop}:null}
+    handlers.pointerdown({target,isPrimary:true,pointerId:1,clientY:0})
+    handlers.pointermove({pointerId:1,clientY:120})
+    handlers.pointerup({type:'pointerup',pointerId:1,clientY:120})
+  }
+  return {click,change,get,preview,state,run,queue,load,input,flush,motion,swipe}
 }
 
 test('订阅从创建、改价到月底续费只更新同一条日子，取消及转回普通日子保留原记录',()=>{
@@ -96,22 +101,29 @@ test('订阅从创建、改价到月底续费只更新同一条日子，取消�
   change('billAuto',true)
   click('menu','billCurrency');click('menuPick',run("Billing.currencies.indexOf('JPY')"))
   assert.equal(run('draft.subscription.currency'),'JPY')
-  click('close')
+  click('close');click('dialogAccept')
   assert.equal(run('data.events[0].subscription.currency'),'USD')
   assert.equal(run('data.events[0].subscription.auto'),false)
   click('detail',id);click('edit')
   change('title',first.title);get('billCurrency').value='USD';change('billAmount','2.29');click('save')
   assert.equal(state.saved.events[0].subscription.amount,229)
   click('detail',id)
-  state.accept=false;click('paid')
+  click('paid')
+  assert.match(get('picker').innerHTML,/USD 2\.29.*下次续费.*仅更新日期，不会付款。/s)
+  click('menuClose');click('dialogAccept')
   assert.equal(state.saved.events[0].subscription.index,0)
-  state.accept=true;click('paid')
+  click('paid');click('dialogAccept');click('dialogAccept')
+  assert.equal(state.writes,3)
   assert.equal(state.saved.events[0].subscription.index,1)
   assert.equal(run('occurrence(data.events[0])'),'2027-02-28')
   click('goDays')
   assert.deepEqual(state.saved.events.map(e=>e.id),[id])
   assert.equal(get('results').innerHTML.split('data-value="'+id+'"').length,2)
   click('detail',id);click('detach')
+  assert.match(get('picker').innerHTML,/caution/)
+  click('menuClose')
+  assert.equal(state.saved.events[0].subscription.index,1)
+  click('detach');click('dialogAccept')
   const plain={...first,date:'2027-02-28',repeat:'none'}
   delete plain.subscription
   assert.deepEqual(state.saved.events,[plain])
@@ -125,12 +137,74 @@ test('试切自动续费不跳过逾期账单，转回普通日子保留当天�
   assert.equal(run('billDate(draft)'),'2027-01-31')
   change('billAuto',false)
   assert.equal(run('billDate(draft)'),example.date)
-  click('close')
+  click('close');click('dialogAccept')
   click('detail',due.id)
   const before=run('reminderPlan(find(current)).next')
   assert.ok(Number.isFinite(before))
-  click('detach')
+  click('detach');click('dialogAccept')
+  assert.equal(run('find(current).subscription'),undefined)
   assert.equal(run('reminderPlan(find(current)).next'),before)
+})
+
+test('未保存的表单下拉后先确认，下拉取消与系统返回均保留草稿，确认才关闭',()=>{
+  const {click,change,get,run,swipe,state}=app()
+  click('new');change('title','<保留草稿>')
+  swipe('sheet')
+  const picker=get('picker')
+  assert.equal(picker.open,true)
+  assert.match(picker.innerHTML,/caution.*&lt;保留草稿&gt;/s)
+  assert.equal(get('sheet').style.transform,'')
+  swipe('picker')
+  assert.equal(picker.open,false)
+  assert.equal(picker.style.transform,'')
+  assert.equal(run('onBack()'),true)
+  assert.equal(picker.open,true)
+  assert.equal(run('onBack()'),true)
+  assert.equal(picker.open,false)
+  assert.equal(run('sheet'),'edit')
+  assert.equal(run('dirty && draft.title'),'<保留草稿>')
+  click('close');click('dialogAccept')
+  assert.equal(run('sheet'),'')
+  assert.equal(run('dirty'),false)
+  assert.equal(state.writes,0)
+})
+
+test('过期提醒取消后保留全部提醒，确认后仅保存一次并清除提醒',()=>{
+  const {click,change,run,state,get}=app()
+  click('new');change('title',' 上周出行 ');change('date','2027-01-10')
+  click('lead',0);click('lead',3)
+  const draft=run('JSON.stringify(draft)')
+  click('save')
+  assert.match(get('picker').innerHTML,/关闭提醒并保存/)
+  click('menuClose')
+  assert.equal(state.writes,0)
+  assert.equal(run('sheet'),'edit')
+  assert.equal(run('JSON.stringify(draft)'),draft)
+  assert.equal(run('reminderDays(draft).join()'),'0,3')
+  click('save');click('dialogAccept');click('dialogAccept')
+  assert.equal(state.writes,1)
+  assert.equal(state.saved.events[0].title,'上周出行')
+  assert.equal(state.saved.events[0].lead,-1)
+  assert.equal(state.saved.events[0].extraLeads,undefined)
+})
+
+test('删除与关闭自动备份均需确认，返回或重复触发都不会多执行一次',()=>{
+  const {click,get,state,run}=app({...empty,events:[{...example,title:'工作<年费>'}]})
+  click('detail',example.id);click('trash')
+  assert.match(get('picker').innerHTML,/caution.*工作&lt;年费&gt;/s)
+  run('onBack()');click('dialogAccept')
+  assert.equal(run('sheet'),'detail')
+  assert.equal(state.writes,0)
+  click('trash');click('dialogAccept');click('dialogAccept')
+  assert.equal(state.writes,1)
+  assert.deepEqual(state.saved.events,[])
+  run('host.backupStatus=()=>JSON.stringify({enabled:true})')
+  click('backups');click('disableBackup')
+  assert.match(get('picker').innerHTML,/caution.*已保存的备份将保留/s)
+  click('menuClose')
+  assert.equal(state.disabled,0)
+  click('disableBackup');click('dialogAccept');click('dialogAccept')
+  assert.equal(state.disabled,1)
 })
 
 test('普通月末日子转订阅，保留提醒、原始日期和小组件引用，归档后停止统计',()=>{
@@ -139,9 +213,9 @@ test('普通月末日子转订阅，保留提醒、原始日期和小组件引�
   change('title',example.title);change('billCurrency','CNY');change('billAmount','12');click('save')
   assert.equal(state.saved.events.length,1)
   assert.deepEqual(state.saved.events[0],{...example,subscription:{...subscription,amount:1200,index:12}})
-  click('detail',example.id);click('paid')
+  click('detail',example.id);click('paid');click('dialogAccept')
   assert.equal(run('billDate(data.events[0])'),'2027-02-28')
-  click('detail',example.id);click('paid')
+  click('detail',example.id);click('paid');click('dialogAccept')
   assert.equal(run('billDate(data.events[0])'),'2027-03-31')
   click('detail',example.id);click('move')
   assert.equal(run('Billing.summary(data.events,today).rows.length'),0)
@@ -231,10 +305,13 @@ test('恢复预览不会直接写入，默认合并保留本机差异，覆盖�
   assert.deepEqual(state.saved.widgetTemplates,[template])
   preview({...incoming,widgetTemplates:[{...template,style:{lines:6,font:85,mode:'rowCover'}}]})
   get('restoreChanges').checked=true;get('restorePrefs').checked=true
-  state.accept=false;click('applyBackup')
+  click('applyBackup')
+  assert.match(get('picker').innerHTML,/caution.*覆盖本机记录 · 1/s)
+  click('menuClose')
   assert.equal(state.writes,1)
+  assert.equal(state.finished,2)
   assert.equal(run('sheet'),'restoreBackup')
-  state.accept=true;click('applyBackup')
+  click('applyBackup');click('dialogAccept')
   assert.equal(state.writes,2)
   assert.equal(state.finished,3)
   assert.equal(state.saved.theme,'dark')
@@ -806,4 +883,91 @@ test('离线汇率覆盖 23 种币种，手动更新仅写入完整且日期有�
   assert.equal(state.writes,0)
   run('stored="broken";activeTable=null')
   assert.equal(run('exchangeTable().date'),sample.date)
+})
+
+test('选择日期先预览再确认，月末来回切换保留 31 日，闰年和首尾年份受限',()=>{
+  const {get,click,run,state}=app()
+  run("editor({...blank(),date:'2028-01-31'})")
+  get('date').value='2028-01-31'
+  click('dateOpen','date')
+  click('dateMove',1)
+  assert.equal(run('activeMenu.date'),'2028-02-29')
+  assert.match(get('dateBody').innerHTML,/2028-02-29/)
+  click('dateMove',1)
+  assert.equal(run('activeMenu.date'),'2028-03-31')
+  click('dateView','month');click('dateView','year')
+  assert.equal((get('dateBody').innerHTML.match(/data-do="dateYear"/g)||[]).length,199)
+  click('dateYear',1901);click('dateMonth','1901-01');click('dateMove',-1)
+  assert.equal(run('activeMenu.date'),'1901-01-31')
+  run('onBack()')
+  assert.equal(run("!dirty&&sheet==='edit'&&draft.date==='2028-01-31'"),true)
+  click('dateOpen','date');click('dateDay','2028-01-10');click('dateDone')
+  assert.equal(run('draft.date'),'2028-01-10')
+  click('dateOpen','date');click('dateYear',2099);click('dateMonth','2099-12');click('dateMove',1)
+  click('dateDone')
+  assert.equal(run('draft.date'),'2099-12-10')
+  assert.equal(state.writes,0)
+})
+
+test('日历跳月、续费和日期计算器共用日期面板，各自只更新目标字段',()=>{
+  const {get,click,run}=app()
+  click('go','calendar')
+  get('month').value='2027-01'
+  click('dateOpen','month');click('dateYear',2028);click('dateMonth','2028-02')
+  assert.equal(run('month'),'2027-01')
+  click('dateDone')
+  assert.equal(run('month'),'2028-02')
+  assert.match(get('page').innerHTML,/2028-02-29/)
+  click('newBill')
+  get('date').value=run('draft.date')
+  click('dateOpen','date');click('dateToday');click('dateDone')
+  assert.equal(run('draft.date'),'2027-01-18')
+  run('dismiss(true)')
+  get('start').value='2027-01-18';get('end').value='2027-01-28'
+  click('calc');click('dateOpen','end');click('dateDay','2027-01-21');click('dateDone')
+  assert.equal(get('start').value,'2027-01-18')
+  assert.match(get('answer').innerHTML,/相差 3 天/)
+})
+
+test('24 小时时间滚轮以完成时的分钟为准，取消无改动，保存后再次打开保留数值',()=>{
+  const {get,click,run,state}=app()
+  for(const [i,count] of [24,60].entries()){
+    const row={offsetHeight:49,classList:{add(){},remove(){}}}
+    Object.assign(get('wheel'+i),{firstElementChild:row,children:Array(count*3).fill(row),setAttribute(){}})
+  }
+  click('new');click('lead',0)
+  get('title').value='提醒';get('time').value='09:00'
+  click('dateOpen','time')
+  assert.equal(run("wheelValue($('wheel0'))"),9)
+  get('wheel0').scrollTop=23*49;get('wheel1').scrollTop=59*49
+  click('menuClose')
+  assert.equal(run('draft.time'),'09:00')
+  click('dateOpen','time')
+  get('wheel0').scrollTop=23*49;get('wheel1').scrollTop=58.75*49
+  click('dateDone')
+  assert.equal(run('draft.time'),'23:59')
+  click('dateOpen','time')
+  assert.equal(run("wheelValue($('wheel1'))"),59)
+  run("setWheel($('wheel0'),0);setWheel($('wheel1'),0)")
+  assert.equal(run("wheelValue($('wheel0'))+wheelValue($('wheel1'))"),0)
+  click('menuClose');click('save')
+  assert.equal(state.saved.events[0].time,'23:59')
+})
+
+test('更新面板显示进度时不可误关，取消和确认只回传一次且不会误关后来打开的表单',()=>{
+  const {run,click,get,swipe}=app()
+  run("const replies=[];host.replyUpdate=(...args)=>replies.push(args)")
+  run("updateDialog({id:1,title:'检查更新',message:'正在检查',action:'',cancel:''})")
+  swipe('picker');run('onBack()')
+  assert.equal(get('picker').open,true)
+  assert.equal(run('replies.length'),0)
+  run("updateDialog({id:2,title:'新版本',message:'<测试>',action:'下载',cancel:'取消'})")
+  assert.match(get('picker').innerHTML,/&lt;测试&gt;/)
+  click('menuClose')
+  run("updateDialog({id:3,title:'检查更新',message:'已是最新版',action:'知道了',cancel:''})")
+  click('dialogAccept');run('updateDialog(null)')
+  assert.equal(run('JSON.stringify(replies)'),'[[2,false],[3,true]]')
+  click('new');get('date').value=run('today')
+  click('dateOpen','date');run('updateDialog(null)')
+  assert.equal(get('picker').open,true)
 })
