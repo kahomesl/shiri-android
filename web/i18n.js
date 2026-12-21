@@ -318,7 +318,6 @@ const phrases={
   "农历支持每年重复，已取消原重复周期":["Lunar dates can repeat yearly. Previous repeat interval removed.","農曆支持每年重複，已取消原重複週期"],
   "请在安卓应用中设置通知":["Manage notifications in the Android app.","請在Android應用中設定通知"],
   "请在安卓应用中检查更新":["Check for updates in the Android app.","請在Android應用中檢查更新"],
-  "拾日 2.4.0":["Shiri 2.4.0","拾日 2.4.0"],
   "桌面简称":["Widget title","桌面簡稱"],
   "选填，默认显示全名":["Optional, defaults to full title","選填，預設顯示全名"],
   "一体玻璃":["Glass panel","一體玻璃"],

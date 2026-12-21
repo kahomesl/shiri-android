@@ -669,3 +669,14 @@ test('UU加速器和UU远程在国内订阅中相邻，三种语言下切换名�
     assert.equal(app(state.saved).run('data.events[0].scene'),'svcUuRemote')
   }
 })
+
+test('设置和关于均显示安卓返回的实际版本号',()=>{
+  for(const [language,label] of [['zh-CN','拾日'],['zh-TW','拾日'],['en','Shiri']]){
+    const {click,get,run}=app({...empty,language})
+    run("window.Native.versionName=()=> '7.8.91'")
+    click('go','settings')
+    assert.ok(get('page').innerHTML.includes('>7.8.91<'))
+    click('info')
+    assert.ok(get('sheet').innerHTML.includes(label+' 7.8.91'))
+  }
+})

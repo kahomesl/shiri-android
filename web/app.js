@@ -522,6 +522,7 @@ function calculate(){
   $('answer').innerHTML=!D.valid(a)||!D.valid(b)?tr("请输入有效日期和天数（1901 至 2099 年）"):
     `<strong>${$('end')?`${tr("相差")} `+Math.abs(D.diff(a,b))+' '+dayUnit(D.diff(a,b)):pretty(b)}</strong><p>${$('end')?tr("按自然日计算，不含起始日"):weekday(b)+` ${tr("· 农历")}`+(english()?' ':'')+lunarLabel(D.lunar(b))}</p>`+btn('useDate',tr("用此日期添加日子"),'link','',b)
 }
+const appVersion=()=>esc(host?.versionName?.()||'')
 function settings(){
   const symbol=k=>`<i class="settingIcon glyph-${k}">${icon(k,19)}</i>`
   const tile=(k,title,side,action=k)=>btn(action,symbol(k)+'<span>'+title+'</span><small>'+side+'</small>'+icon('right',15),'line')
@@ -541,7 +542,7 @@ function settings(){
       ${tile('upload',tr("导出备份"),data.events.length+(english()&&data.events.length===1?' date':` ${tr("个日子")}`),'export')}
       ${tile('download',tr("导入备份"),tr("预览并合并"),'import')}</div>
       <p class="help">${tr("日子、订阅、照片、偏好和小组件模板一起备份。可直接导入 JSON 或 ZIP。文件未加密，请妥善保管。")}</p>
-      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),'2.4.0')}</div>
+      <div class="card">${tile('repeat',tr("检查更新"),'GitHub','updates')}${tile('info',tr("关于拾日"),appVersion())}</div>
       <p class="help">${tr("点「检查更新」从 GitHub 获取新版。更新前会校验安装包和签名，日子和照片保存在手机里。")}</p>`
 }
 async function poster(e){
@@ -684,7 +685,7 @@ document.addEventListener('click',ev=>{
     case 'cancelWidget':host.cancelWidget();break
     case 'saveWidget':saveWidget();break
     case 'updates':if(host)host.checkUpdates();else toast(tr("请在安卓应用中检查更新"));break
-    case 'info':textSheet(tr("拾日 2.4.0"),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p><details><summary>${tr("图标")} · Licenses</summary><pre class="credits">${esc(typeof brandNotices==='string'?brandNotices:'docs/brands')}</pre></details>`);break
+    case 'info':textSheet((tr("拾日")+" "+appVersion()).trim(),`<p>${tr("日常使用无需联网，无广告，无账号。仅在手动检查或下载更新时连接 GitHub。支持 1901 至 2099 年的公历日期。")}</p><p>${tr("按自然日计算，今天显示“今天”。每月或每年重复时，遇到短月取月末。农历闰月在没有对应闰月的年份按同名普通月计算。")}</p><p>${tr("农历换算使用 lunar-javascript 1.7.9")}<br>© 2018 6tail · MIT</p><details><summary>${tr("图标")} · Licenses</summary><pre class="credits">${esc(typeof brandNotices==='string'?brandNotices:'docs/brands')}</pre></details>`);break
     case 'backups':backupPanel();break
     case 'backupFolder':host?.chooseBackupFolder();break
     case 'backupNow':host?.backupNow();break

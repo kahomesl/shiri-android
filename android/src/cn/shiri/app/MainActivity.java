@@ -268,6 +268,14 @@ public class MainActivity extends Activity {
             } catch (java.net.URISyntaxException | RuntimeException invalid) { return false; }
         }
 
+        @JavascriptInterface public String versionName() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (PackageManager.NameNotFoundException unavailable) {
+                return "";
+            }
+        }
+
         @JavascriptInterface public void checkUpdates() {
             if (widgetId != 0) return;
             runOnUiThread(() -> {
