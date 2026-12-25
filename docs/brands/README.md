@@ -9,11 +9,12 @@ These offline icons help users identify services. Names, trademarks and marks be
 - [SVGLOGO](https://github.com/HeyHuazi/SVGLOGO) · [MIT](SVGLOGO-license.txt)
 - [HD-Icons](https://github.com/xushier/HD-Icons) · [MIT](HD-Icons-license.txt)
 - [SVGL](https://github.com/pheralb/svgl/tree/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2) · [MIT](svgl-LICENSE.txt)
+- [TheSVG](https://github.com/glincker/thesvg/tree/b309e042808e2ae08c4203f275361956e975316c) · [MIT](TheSVG-LICENSE.txt)
 - [Shiri covers](../../NOTICE.md) · BandwagonHost (BH monogram), RackNerd and VMISS
 
-导入时仅保留静态图形，按需提取独立标志、调整留白、居中并设置单色图形的填色。为便于小尺寸识别，Disney+、Prime Video 和 Zoom 使用简化图形。
+导入时仅保留静态图形，按需提取独立标志、调整留白、居中并设置单色图形的填色。为便于小尺寸识别，Disney+、Prime Video、Zoom 等使用简化图形，Apple One、Google Play Pass 等采用母品牌标志。
 
-Static SVG marks were isolated where applicable, centered and optically sized. Monochrome shapes received explicit colors. Disney+, Prime Video and Zoom use simplified marks at small sizes.
+Static SVG marks were isolated where applicable, centered and optically sized. Monochrome shapes received explicit colors. Some small marks are simplified, including Disney+, Prime Video and Zoom. Apple One and Google Play Pass use parent brand marks.
 
 | 服务 · Service | 本地图标 · Icon | 来源 · Source |
 | --- | --- | --- |
@@ -117,3 +118,88 @@ Static SVG marks were isolated where applicable, centered and optically sized. M
 | 搬瓦工 BandwagonHost | [bandwagon.svg](../../web/brands/bandwagon.svg) | [Shiri cover](../../web/art/bandwagon.svg) · 取自品牌字标的首字母组合 / BH monogram adapted from the wordmark |
 | RackNerd | [racknerd.svg](../../web/brands/racknerd.svg) | [Shiri cover](../../web/art/racknerd.svg) |
 | VMISS | [vmiss.svg](../../web/brands/vmiss.svg) | [Shiri cover](../../web/art/vmiss.svg) |
+| 115网盘 | [pan115.svg](../../web/brands/pan115.svg) | [115网盘 · 标志参考](https://115.com/favicon.ico) |
+| 天翼云盘 | [tianyi.svg](../../web/brands/tianyi.svg) | [天翼云盘 · 标志参考](https://cloud.dlife.cn/web/main/logo.ico) |
+| 中国移动云盘 | [cmcc.svg](../../web/brands/cmcc.svg) | [中国移动云盘 · 标志参考](https://yun.139.com/) |
+| 百度文库 | [wenku.svg](../../web/brands/wenku.svg) | [百度文库 · 标志参考](https://edu-wenku.bdimg.com/v1/pc/2026PC/favicon.svg) |
+| 腾讯会议 | [tencentmeeting.svg](../../web/brands/tencentmeeting.svg) | [腾讯会议 · 标志参考](https://cdn.meeting.tencent.com/assets/next-website/logo128.png) |
+| 酷狗音乐 | [kugou.svg](../../web/brands/kugou.svg) | [酷狗音乐 · 标志参考](https://www.kugou.com/) |
+| 酷我音乐 | [kuwo.svg](../../web/brands/kuwo.svg) | [酷我音乐 · 标志参考](https://www.kuwo.cn/) |
+| 网易云游戏 | [neteasegame.svg](../../web/brands/neteasegame.svg) | [网易云游戏 · 标志参考](https://cg.163.com/logo2.png) |
+| 起点读书 | [qidian.svg](../../web/brands/qidian.svg) | [起点读书 · 标志参考](https://www.qidian.com/) |
+| QQ阅读 | [qqreader.svg](../../web/brands/qqreader.svg) | [QQ阅读 · 标志参考](https://book.qq.com/) |
+| 番茄小说 | [fanqie.svg](../../web/brands/fanqie.svg) | [番茄小说 · 标志参考](https://fanqienovel.com/) |
+| 哔哩哔哩漫画 | [bilimanga.svg](../../web/brands/bilimanga.svg) | [哔哩哔哩漫画 · 标志参考](https://manga.bilibili.com/) |
+| 美团会员 | [meituan.svg](../../web/brands/meituan.svg) | [Simple Icons · CC0](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/meituan.svg) |
+| 盒马 | [hema.svg](../../web/brands/hema.svg) | [SVGLOGO · MIT](https://github.com/HeyHuazi/SVGLOGO/blob/824b482f898d07d83752547273b32b65532c694e/static/library/consumerBrands/hema.svg) |
+| 拼多多 | [pinduoduo.svg](../../web/brands/pinduoduo.svg) | [拼多多 · 标志参考](https://www.pinduoduo.com/favicon.png) |
+| 猫眼电影 | [maoyan.svg](../../web/brands/maoyan.svg) | [猫眼电影 · 标志参考](https://www.maoyan.com/) |
+| 美图秀秀 | [meitu.svg](../../web/brands/meitu.svg) | [美图秀秀 · 标志参考](https://xiuxiu.meitu.com/) |
+| 醒图 | [xingtu.svg](../../web/brands/xingtu.svg) | [醒图 · 标志参考](https://www.retouchpics.com/) |
+| Amazon Prime | [amazonprime.svg](../../web/brands/amazonprime.svg) | [TheSVG](https://github.com/glincker/thesvg/blob/b309e042808e2ae08c4203f275361956e975316c/public/icons/amazon-prime/default.svg) |
+| HBO Max | [hbomax.svg](../../web/brands/hbomax.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/hbomax.svg) · [HBO](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/hbo.svg) |
+| Hulu | [hulu.svg](../../web/brands/hulu.svg) | [SVGL](https://github.com/pheralb/svgl/blob/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2/static/library/hulu.svg) |
+| Paramount+ | [paramountplus.svg](../../web/brands/paramountplus.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/paramountplus.svg) |
+| Crunchyroll | [crunchyroll.svg](../../web/brands/crunchyroll.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/crunchyroll.svg) |
+| Deezer | [deezer.svg](../../web/brands/deezer.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/deezer.svg) |
+| SoundCloud | [soundcloud.svg](../../web/brands/soundcloud.svg) | [SVGL](https://github.com/pheralb/svgl/blob/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2/static/library/soundcloud-logo.svg) |
+| Kindle | [kindle.svg](../../web/brands/kindle.svg) | [TheSVG](https://github.com/glincker/thesvg/blob/b309e042808e2ae08c4203f275361956e975316c/public/icons/amazon-kindle/default.svg) |
+| Nintendo Switch Online | [nintendo.svg](../../web/brands/nintendo.svg) | [TheSVG](https://github.com/glincker/thesvg/blob/b309e042808e2ae08c4203f275361956e975316c/public/icons/nintendo-switch/default.svg) |
+| EA Play | [eaplay.svg](../../web/brands/eaplay.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/ea.svg) |
+| Ubisoft+ | [ubisoft.svg](../../web/brands/ubisoft.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/ubisoft.svg) |
+| NordVPN | [nordvpn.svg](../../web/brands/nordvpn.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/nordvpn.svg) |
+| Proton VPN | [protonvpn.svg](../../web/brands/protonvpn.svg) | [SVGL](https://github.com/pheralb/svgl/blob/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2/static/library/protonvpn.svg) |
+| Surfshark | [surfshark.svg](../../web/brands/surfshark.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/surfshark.svg) |
+| ExpressVPN | [expressvpn.svg](../../web/brands/expressvpn.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/expressvpn.svg) |
+| LastPass | [lastpass.svg](../../web/brands/lastpass.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/lastpass.svg) |
+| Dashlane | [dashlane.svg](../../web/brands/dashlane.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/dashlane.svg) |
+| Google Play Pass | [googleplay.svg](../../web/brands/googleplay.svg) | [SVGL](https://github.com/pheralb/svgl/blob/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2/static/library/googleplay.svg) |
+| Apple One | [appleone.svg](../../web/brands/appleone.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/apple.svg) |
+| Apple Arcade | [applearcade.svg](../../web/brands/applearcade.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/applearcade.svg) |
+| JetBrains | [jetbrains.svg](../../web/brands/jetbrains.svg) | [SVGL](https://github.com/pheralb/svgl/blob/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2/static/library/jetbrains.svg) |
+| Grammarly | [grammarly.svg](../../web/brands/grammarly.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/grammarly.svg) |
+| Todoist | [todoist.svg](../../web/brands/todoist.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/todoist.svg) |
+| Obsidian | [obsidian.svg](../../web/brands/obsidian.svg) | [SVGL](https://github.com/pheralb/svgl/blob/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2/static/library/obsidian.svg) |
+| Slack | [slack.svg](../../web/brands/slack.svg) | [SVGL](https://github.com/pheralb/svgl/blob/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2/static/library/slack.svg) |
+| Trello | [trello.svg](../../web/brands/trello.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/trello.svg) |
+| GitLab | [gitlab.svg](../../web/brands/gitlab.svg) | [SVGL](https://github.com/pheralb/svgl/blob/69f2cee92685f6e933ac7b1d9c9ba81c56568ca2/static/library/gitlab.svg) |
+| 腾讯元宝 | [yuanbao.svg](../../web/brands/yuanbao.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/yuanbao-color.svg) |
+| 文小言 | [wenxin.svg](../../web/brands/wenxin.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/wenxin-color.svg) |
+| 讯飞星火 | [spark.svg](../../web/brands/spark.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/spark-color.svg) |
+| 扣子 | [coze.svg](../../web/brands/coze.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/coze.svg) |
+| 可灵 AI | [kling.svg](../../web/brands/kling.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/kling-color.svg) |
+| 即梦 AI | [jimeng.svg](../../web/brands/jimeng.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/jimeng-color.svg) |
+| 硅基流动 | [siliconcloud.svg](../../web/brands/siliconcloud.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/siliconcloud-color.svg) |
+| TRAE | [trae.svg](../../web/brands/trae.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/trae-color.svg) |
+| Manus | [manus.svg](../../web/brands/manus.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/manus.svg) |
+| Microsoft Copilot | [microsoftcopilot.svg](../../web/brands/microsoftcopilot.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/copilot-color.svg) |
+| NotebookLM | [notebooklm.svg](../../web/brands/notebooklm.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/notebooklm.svg) |
+| Poe | [poe.svg](../../web/brands/poe.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/poe-color.svg) |
+| DeepL | [deepl.svg](../../web/brands/deepl.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/deepl-color.svg) |
+| OpenRouter | [openrouter.svg](../../web/brands/openrouter.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/openrouter-color.svg) |
+| Hugging Face | [huggingface.svg](../../web/brands/huggingface.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/huggingface-color.svg) |
+| ElevenLabs | [elevenlabs.svg](../../web/brands/elevenlabs.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/elevenlabs.svg) |
+| Runway | [runway.svg](../../web/brands/runway.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/runway.svg) |
+| Ideogram | [ideogram.svg](../../web/brands/ideogram.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/ideogram.svg) |
+| Lovable | [lovable.svg](../../web/brands/lovable.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/lovable-color.svg) |
+| Replit | [replit.svg](../../web/brands/replit.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/replit-color.svg) |
+| Windsurf | [windsurf.svg](../../web/brands/windsurf.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/windsurf.svg) |
+| 百度智能云 | [baiducloud.svg](../../web/brands/baiducloud.svg) | [Lobe Icons](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/baiducloud-color.svg) |
+| MEGA | [mega.svg](../../web/brands/mega.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/mega.svg) |
+| Backblaze | [backblaze.svg](../../web/brands/backblaze.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/backblaze.svg) |
+| Hostinger | [hostinger.svg](../../web/brands/hostinger.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/hostinger.svg) |
+| netcup | [netcup.svg](../../web/brands/netcup.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/netcup.svg) |
+| Contabo | [contabo.svg](../../web/brands/contabo.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/contabo.svg) |
+| OVHcloud | [ovh.svg](../../web/brands/ovh.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/ovh.svg) |
+| GoDaddy | [godaddy.svg](../../web/brands/godaddy.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/godaddy.svg) |
+| Porkbun | [porkbun.svg](../../web/brands/porkbun.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/porkbun.svg) |
+| Vercel | [vercel.svg](../../web/brands/vercel.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/vercel.svg) |
+| Netlify | [netlify.svg](../../web/brands/netlify.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/netlify.svg) |
+| Railway | [railway.svg](../../web/brands/railway.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/railway.svg) |
+| Supabase | [supabase.svg](../../web/brands/supabase.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/supabase.svg) |
+| AdGuard | [adguard.svg](../../web/brands/adguard.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/adguard.svg) |
+| NextDNS | [nextdns.svg](../../web/brands/nextdns.svg) | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/nextdns.svg) |
+| Linode | [linode.svg](../../web/brands/linode.svg) | [TheSVG](https://github.com/glincker/thesvg/blob/b309e042808e2ae08c4203f275361956e975316c/public/icons/linode/default.svg) |
+| DMIT | [dmit.svg](../../web/brands/dmit.svg) | [DMIT](https://www.dmit.io/) · [标志参考](https://github.com/Gx404/vip-manager/blob/main/frontend/public/brands/dmit.svg) |
+| CloudCone | [cloudcone.svg](../../web/brands/cloudcone.svg) | [CloudCone](https://cloudcone.com/) · [标志参考](https://cloudcone.com/wp-content/uploads/2017/06/cropped-logo-2-192x192.png) |
+| PikPak | [pikpak.svg](../../web/brands/pikpak.svg) | [HD-Icons](https://github.com/xushier/HD-Icons/blob/c6128583623e9db9f0eac2e1f38d8bf649564669/border-radius/pikpak-1.png) · 简化图案 |

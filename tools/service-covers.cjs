@@ -3,7 +3,7 @@
 // Keep SVGs self-contained so the browser, posters and the Android rasterizer agree.
 const fs=require('node:fs'),path=require('node:path')
 const {serviceIcons,serviceCovers}=require('../web/brands.js')
-const art={...require('./cover-media.cjs'),...require('./cover-studio.cjs'),...require('./cover-cloud.cjs')}
+const art={...require('./cover-media.cjs'),...require('./cover-studio.cjs'),...require('./cover-cloud.cjs'),...require('./cover-local.cjs')}
 const root=path.join(__dirname,'../web')
 const channels=h=>h.slice(1).match(/../g).map(s=>parseInt(s,16))
 function luminance(color){

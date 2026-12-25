@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" preserveAspectRatio="none">
+  <defs><linearGradient id="backdrop" x1=".32" y1="0" x2=".98" y2=".15"><stop stop-color="#101b20"/><stop offset=".32" stop-color="#142326"/><stop offset="1" stop-color="#305749"/></linearGradient></defs>
+  <path fill="url(#backdrop)" d="M0 0h720v440H0z"/>
+  <circle cx="550" cy="216" r="157" fill="#c2ff37" opacity="0.11"/><g transform="rotate(7 550 216)"><rect x="426" y="91" width="258" height="290" rx="6" fill="#142846" opacity="0.23"/><rect x="421" y="82" width="258" height="290" rx="6" fill="#fff" opacity="1"/><rect x="434" y="95" width="232" height="215" rx="4" fill="#264742" opacity="1"/><circle cx="608" cy="142" r="37" fill="#c2ff37" opacity="1"/><path d="M434 234L486 174L551 237L602 198L666 258V310H434Z" fill="#68bd80" opacity="1"/><path d="M434 282L490 260L534 288L626 237L666 275V310H434Z" fill="#1b795e" opacity="1"/><path d="M457 340H642" stroke="#142846" fill="none" stroke-width="4" opacity="1" stroke-linejoin="round" stroke-linecap="round"/><circle cx="559" cy="340" r="10" fill="#59973f" opacity="1"/></g><g transform="translate(466 86) scale(1.08)"><path d="M0-18Q1-2 17 0Q2 2 0 18Q-2 2-17 0Q-2-2 0-18" fill="#c2ff37" opacity="1"/></g><g transform="translate(550 216) rotate(7) scale(1.42) translate(-50 -50)">
+    <rect y="5" width="100" height="100" rx="25" fill="#061531" opacity=".18"/>
+    <rect width="100" height="100" rx="25" fill="#000000" stroke="white" stroke-opacity=".32" stroke-width="1.4"/>
+    <svg x="5.5" y="5.5" width="89" height="89" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="aura"><stop stop-color="#b8ff00"/><stop offset=".51" stop-color="#a9e400" stop-opacity=".65"/><stop offset="1" stop-color="#9cd800" stop-opacity="0"/></radialGradient>
+    <linearGradient id="orb"><stop stop-color="#c3ff00" stop-opacity="0"/><stop offset=".61" stop-color="#b8ff00"/><stop offset="1" stop-color="#b8ff00"/></linearGradient>
+  </defs>
+  <circle cx="44" cy="50" r="44" fill="url(#aura)"/>
+  <circle cx="50" cy="50" r="34" fill="url(#orb)"/>
+</svg>
+  </g><g transform="translate(401 115) scale(0.78)"><path d="M0-18Q1-2 17 0Q2 2 0 18Q-2 2-17 0Q-2-2 0-18" fill="#fff" opacity="1"/></g><g transform="translate(677 335) scale(0.82)"><path d="M0-18Q1-2 17 0Q2 2 0 18Q-2 2-17 0Q-2-2 0-18" fill="#fff" opacity="1"/></g><circle cx="684" cy="304" r="4" fill="#fff" opacity="1"/><circle cx="395" cy="137" r="3" fill="#fff" opacity="1"/>
+</svg>

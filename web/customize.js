@@ -77,13 +77,14 @@ function coverField(){
     btn('covers',tr("全部")+icon('right',14),'moreCovers',tr("全部封面"))
 }
 let choice='', candidate, returnScroll=0, crop, pickedIcon=false
-function openChoices(type,title,content,done=''){
+function openChoices(type,title,content,done='',header=''){
   if(!choice)returnScroll=$('sheet').scrollTop
   choice=type
+  $('choices').className=type==='icons'?'iconPicker':''
   $('sheet').hidden=true
   $('choices').hidden=false
   $('choices').innerHTML=`<div class="sheetTop">${tool('left',tr("返回编辑"),'cancelChoice')}<h2>${title}</h2>
-    ${done?btn(done,tr("使用"),'save'):'<span></span>'}</div>`+content
+    ${done?btn(done,tr("使用"),'save'):'<span></span>'}${header}</div>`+content
   $('choices').scrollTop=0
 }
 function closeChoices(){
@@ -92,17 +93,50 @@ function closeChoices(){
   $('choices').hidden=true;$('choices').innerHTML=''
   $('sheet').hidden=false;$('sheet').scrollTop=returnScroll
 }
+// Keep the input and grid nodes in place while the keyboard is open.
+const iconTerms=new Map()
+const compactIconName=s=>s.normalize('NFKC').toLowerCase().replace(/[\s._'’·/&-]+/g,'').replace(/\+/g,'plus')
+function matchesIcon(key,query){
+  if(!query)return true
+  if(!iconTerms.has(key)){
+    const [name,,,,short]=motifs[key]
+    const labels=[name,short,...(phrases[name]||[]),...(serviceAliases[key]||'').split(' ')]
+    iconTerms.set(key,labels.filter(Boolean).map(compactIconName))
+  }
+  const terms=iconTerms.get(key)
+  if(query==='ai'||query==='x')return terms.includes(query)
+  return terms.some(term=>term.includes(query))
+}
+function filterIcons(value){
+  const query=compactIconName(value)
+  let total=0
+  for(const group of $('choices').querySelectorAll('.iconGroup')){
+    let count=0
+    for(const b of group.querySelectorAll('[data-do="motif"]')){
+      b.hidden=!matchesIcon(b.dataset.value,query)
+      if(!b.hidden)count++
+    }
+    group.hidden=!count
+    total+=count
+  }
+  $('iconEmpty').hidden=total>0
+  $('choices').scrollTop=0
+}
 function iconPicker(){
   const groups=Object.entries(motifGroups)
   const services=draft.subscription||draft.motif.startsWith('svc')
   if(services)groups.sort(([a],[b])=>Number(Object.hasOwn(serviceGroups,b))-Number(Object.hasOwn(serviceGroups,a)))
+  const hint=tr("搜索图标名称或别名")
+  const search=`<div class="timeSearch iconSearch">${icon('search',18)}
+    <input id="iconQuery" type="search" maxlength="64" placeholder="${hint}" aria-label="${hint}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    ${btn('clearIconQuery',icon('close',14),'',tr("清空搜索"))}</div>`
   openChoices('icons',tr("选择图标"),groups.map(([title,keys])=>{
     const brand=Object.hasOwn(serviceGroups,title)
-    return `<h3>${tr(title)}</h3><div class="${brand?'brandGrid':'motifs'}">${keys.map(k=>{
+    return `<section class="iconGroup"><h3>${tr(title)}</h3><div class="${brand?'brandGrid':'motifs'}">${keys.map(k=>{
       const name=tr(motifs[k][0])
       return btn('motif',badge(k)+(brand?'<small>'+esc(name)+'</small>':''),draft.motif===k?'chosen':'',name,k)
-    }).join('')}</div>`
-  }).join(''))
+    }).join('')}</div></section>`
+  }).join('')+`<p id="iconEmpty" role="status" hidden>${tr("没有匹配的图标，试试其他名称")}</p>`,'',search)
   if(!draft.subscription||draft.motif.startsWith('svc'))$('choices').querySelector('.chosen')?.scrollIntoView({block:'center'})
 }
 function matchIconCover(key){

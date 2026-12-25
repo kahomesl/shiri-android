@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="aura"><stop stop-color="#b8ff00"/><stop offset=".51" stop-color="#a9e400" stop-opacity=".65"/><stop offset="1" stop-color="#9cd800" stop-opacity="0"/></radialGradient>
+    <linearGradient id="orb"><stop stop-color="#c3ff00" stop-opacity="0"/><stop offset=".61" stop-color="#b8ff00"/><stop offset="1" stop-color="#b8ff00"/></linearGradient>
+  </defs>
+  <circle cx="44" cy="50" r="44" fill="url(#aura)"/>
+  <circle cx="50" cy="50" r="34" fill="url(#orb)"/>
+</svg>

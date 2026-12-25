@@ -658,6 +658,7 @@ document.addEventListener('click',ev=>{
       if(draft.lunar&&['month','week'].includes(draft.repeat)){draft.repeat='none';toast(tr("农历支持每年重复，已取消原重复周期"))}
       dateFields();break
     case 'motifs':iconPicker();break
+    case 'clearIconQuery':$('iconQuery').value='';filterIcons('');$('iconQuery').focus();break
     case 'motif':pickedIcon=true;setMotif(v);break
     case 'covers':coverPicker();break
     case 'scene':selectScene(v);break
@@ -727,6 +728,7 @@ document.addEventListener('click',ev=>{
   }
 })
 document.addEventListener('input',({target:t})=>{
+  if(t.id==='iconQuery'){filterIcons(t.value);return}
   if(sheet==='chooseWidget'&&widget.appearance)widgetStyleInput(t)
   if(t.id==='q'){query=t.value;results()}
   if(t.id==='historyQuery')queryHistory(t.value)
@@ -735,7 +737,7 @@ document.addEventListener('input',({target:t})=>{
 })
 document.addEventListener('change',({target})=>changeField(target))
 function changeField(t){
-  if(t.id==='customGroup')return
+  if(t.id==='customGroup'||t.id==='iconQuery')return
   if(sheet==='edit'&&!choice){editInput(t);return}
   if(sheet==='calc'){if(t.id!=='offset')calculate();return}
   if(t.id==='month'){if(D.valid(t.value+'-01')){month=t.value;selected=''}calendar()}
@@ -780,6 +782,7 @@ function onResume(){
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();onBack()}
   if(e.target.classList?.contains('clockWheel'))wheelKey(e)
+  if(e.key==='Enter'&&!e.isComposing&&e.target.id==='iconQuery')e.target.blur()
   if(e.key==='Enter'&&!e.isComposing&&e.target.id==='customGroup'){e.preventDefault();saveGroup()}
 })
 $('picker').oncancel=e=>{e.preventDefault();onBack()}

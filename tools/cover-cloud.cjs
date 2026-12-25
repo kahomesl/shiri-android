@@ -131,7 +131,75 @@ const peaks=art(c=>[
   path('M102 -76L69 117L-12 101Z','#1c62d5')+glints(white),
   cloud(-75,107,.73,satin)
 ],124)
+const terminal=(angle,screen)=>art(c=>[
+  turn(angle,box(-142,-110,284,214,22,navy,.32)+box(-142,-119,284,213,22,satin)+
+    box(-134,-89,268,174,14,screen)+repeat(3,i=>dot(-118+i*16,-103,5,['#ff605a','#ffcf51','#39c68c'][i]))+
+    line('M-117 -28L-94 -5L-117 18M85 21H115',c,8)+line('M-87 117H87M-60 132H60',c,5,.68))+glints(c)
+],136)
+const journal=(angle,tab)=>art(c=>[
+  turn(angle,box(-105,-139,219,293,16,navy,.24)+box(-110,-149,218,292,16,c)+
+    box(-99,-149,201,283,10,'#fffbee')+repeat(10,i=>box(-79,24*i-115,151,4,2,c,.37))+
+    repeat(6,i=>box(-121,i*42-111,37,11,6,navy,.8))+path('M37 -150H71V-83L54 -99L37 -83Z',tab))+glints(white)
+],138)
+const viewfinder=(angle,sun)=>art(c=>[
+  turn(angle,box(-134,-124,268,246,24,navy,.25)+box(-134,-134,268,246,24,white)+
+    box(-123,-123,246,202,15,c)+dot(63,-76,32,sun)+path('M-123 42L-67 -71L19 47L80 -25L123 31V79H-123Z',navy,.58)+
+    line('M-113 -78V-112H-79M78 67H112V35',white,6)+box(-113,91,101,8,4,c,.5))+glints(white)
+],132)
+const shield=(metal,angle)=>art(c=>[
+  turn(angle,path('M0 -166Q60 -117 134 -113Q152 99 0 173Q-152 99 -134 -113Q-60 -117 0 -166Z',satin)+
+    path('M0 -144Q60 -101 115 -96Q124 74 0 151Q-124 74 -115 -96Q-60 -101 0 -144Z',metal)+
+    path('M0 -144Q60 -101 115 -96Q124 74 0 151Z',c,.29)+line('M-20 97L-6 111L24 85',white,9))+glints(c)
+],135)
+const archive=(angle,tab)=>art(c=>[
+  cloud(-77,-63,.9,white)+cloud(69,-82,1,satin)+turn(angle,
+    path('M-131 -88H-44L-23 -67H120V110H-131Z',tab)+box(-115,-53,219,145,9,white)+
+    path('M-128 -23H134L119 112H-114Z',satin)+box(-89,84,87,7,3,white,.82))+glints(c)
+],137)
 module.exports={
+  yuanbao:['#ddfff0','#61c8aa','#079970',planet(-25,'#43bb75')],
+  wenxin:['#e2f6ff','#8087f5','#2374d5',journal(-11,'#ff8249')],
+  spark:['#0a204f','#006cc6','#71e5ff',flare],
+  coze:['#222054','#766ce1','#c6baff',bubbles],
+  kling:['#072a2e','#087c7b','#60efd2',viewfinder(12,'#fff88c')],
+  jimeng:['#feebff','#bea0ea','#ad4dc2',petal(8,'M-52 -52Q-122 -110 21 -165Q71 -92 11 -53Z',-5)],
+  siliconcloud:['#20184b','#483abe','#bcb7ff',circuit('#231a6a',0)],
+  trae:['#0d2e2b','#14664b','#63f6b6',terminal(-6,'#12362c')],
+  manus:['#f8f1df','#b0afa8','#745733',journal(9,'#eb7842')],
+  microsoftcopilot:['#eef4ff','#958cf0','#485fe5',sky(-31,['#fa6955','#29c6ae','#ffd672','#549ef2'])],
+  notebooklm:['#1e203c','#464f97','#b8ccff',journal(-5,'#8478ec')],
+  poe:['#311845','#ab6ec2','#ffb0f8',art(c=>[
+    turn(-9,box(-142,-106,260,173,35,satin)+path('M-79 44V117L-8 60Z',c))+
+    box(10,32,127,90,26,white)+path('M58 115L111 149V114Z',white)+repeat(3,i=>dot(72+i*20,85,6,'#633a96'))+glints(c)
+  ],134)],
+  deepl:['#0a2340','#185ea5','#63dcff',globe(-12,'#f8bd6d')],
+  openrouter:['#e0f2ff','#83b8e2','#2063ad',circuit('#22476e',-9)],
+  huggingface:['#4d251d','#cc751e','#ffdd63',sunrise],
+  elevenlabs:['#1a1932','#706c9e','#b6baff',waves([83,42,107,189,143,251,81,134,173,226],0)],
+  runway:['#211b28','#975766','#ffb689',viewfinder(-8,'#ff6a55')],
+  ideogram:['#fff2db','#ffac97','#dd4e41',pixel],
+  lovable:['#431438','#cd5277','#ffa18e',petal(5,'M0 -56C-160 -46 -88 -204 0 -126C88 -204 160 -46 0 -56Z',5)],
+  replit:['#401b1b','#ad4220','#ffae62',terminal(7,'#55291e')],
+  windsurf:['#0c2a36','#167e92','#75e6dc',sail],
+  baiducloud:['#ecf3ff','#6b96fb','#1a74ee',sky(12,['#267af3','#f9494f','#6caaff','#0851be'])],
+  mega:['#fff0f1','#ef8076','#ce242c',archive(-7,'#b5153b')],
+  backblaze:['#490e1f','#b4382c','#ffb654',stack('#8c233a','#fff4a1')],
+  hostinger:['#241552','#6830c5','#ceafff',stack('#442680','#8cfff7')],
+  netcup:['#082b34','#126e79','#84f8dd',circuit('#003e4a',9)],
+  contabo:['#0a244b','#1678ba','#7de9ff',stack('#14386e','#54ffe9')],
+  ovh:['#e7f3ff','#668cda','#214e9e',globe(15,'#266de0')],
+  godaddy:['#072832','#057677','#43e4c7',globe(-35,'#ffd884')],
+  porkbun:['#fee6ee','#f892a7','#c64063',planet(22,'#d95173')],
+  vercel:['#13172b','#464d74','#e4e7ff',peaks],
+  netlify:['#0c3134','#00958e','#78f3dc',circuit('#0e465a',-18)],
+  railway:['#211633','#68488e','#d9b4ff',planet(-14,'#c399ee')],
+  supabase:['#092a25','#147755','#68eea5',stack('#14483f','#ffd776')],
+  adguard:['#103729','#51a560','#a7f6a1',shield('#226441',-7)],
+  nextdns:['#ebf5ff','#62aff7','#1657c2',shield('#1759b8',6)],
+  linode:['#e4fbe8','#60cf90','#078748',stack('#02644b','#befb71')],
+  dmit:['#0a1655','#1746b8','#90ccff',terminal(0,'#0a2252')],
+  cloudcone:['#173821','#539648','#c2f98e',planet(-32,'#a3d644')],
+  pikpak:['#e8efff','#79a4ff','#235ad6',archive(6,'#393fc1')],
   chatgpt:['#062e33','#137968','#66ffce',knots],
   claude:['#fff3e4','#f3ac75','#d8653d',art(c=>[
     repeat(24,i=>turn(i*15,box(-7,-156+i%3*9,14,106,7,i%3?c:white,.76)))+glints(white)

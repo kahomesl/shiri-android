@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs><linearGradient id="fold" x2="0" y2="1"><stop stop-color="#b8d5ff"/><stop offset="1" stop-color="#639aff"/></linearGradient></defs>
+  <path fill="#e6f0ff" d="M3 53L32 24V60L14 78L3 67Q-3 60 3 53Z"/>
+  <path fill="url(#fold)" d="M32 24L50 42L32 60Z"/>
+  <path fill="#fff" d="M32 60L68 24L97 53Q103 60 97 67L86 78L68 60L50 78Z"/>
+</svg>

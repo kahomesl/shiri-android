@@ -61,8 +61,8 @@ function app(initial=empty,widgetId=0){
     vm.runInContext(read(file),context,{filename:file})
     el.onload()
   }
-  const input=value=>{
-    const target=get('historyQuery')
+  const input=(value,id='historyQuery')=>{
+    const target=get(id)
     target.value=value
     handlers.input({target})
   }
@@ -661,13 +661,13 @@ test('从全年历史进入某日再返回时恢复查询、日期和滚动位�
   assert.equal(get('sheet').scrollTop,193)
 })
 
-test('100 个图标分别匹配 100 张封面，原有插画和 VPS 封面仍然可选',()=>{
+test('185 个图标分别匹配 185 张封面，原有插画和 VPS 封面仍然可选',()=>{
   const {run,click,get}=app()
   const covers=run('serviceCovers'), keys=Object.keys(run('serviceIcons'))
-  assert.equal(keys.length,100)
+  assert.equal(keys.length,185)
   assert.equal(new Set(Object.values(covers)).size,keys.length)
   const gallery=Object.values(run('sceneGroups')).flat()
-  assert.equal(gallery.length,186)
+  assert.equal(gallery.length,271)
   assert.equal(new Set(gallery).size,gallery.length)
   click('newBill')
   for(const key of keys){
@@ -686,6 +686,53 @@ test('100 个图标分别匹配 100 张封面，原有插画和 VPS 封面仍然
   click('motif','wallet')
   assert.equal(run('draft.scene'),'piggy')
   assert.ok(!run('draft.followCover'))
+})
+
+test('图标搜索跨语言匹配名称、缩写、别名、全角字符和带空格的套餐名',()=>{
+  const {run}=app()
+  const results=run('q=>Object.keys(serviceIcons).filter(k=>matchesIcon(k,compactIconName(q)))')
+  for(const [query,key] of [
+    ['金山办公','svcWps'],[' ＷＰＳ  Office ','svcWps'],['WPS 會員','svcWps'],['b 站','svcBilibili'],
+    ['BWH','svcBandwagon'],['banwagong','svcBandwagon'],['Bandwagon Host','svcBandwagon'],
+    ['QQ 音樂','svcQqMusic'],['微信讀書','svcWeRead'],['wangyiyun','svcNeteasecloudmusic'],
+    ['115','svcPanOne'],['tencent meeting','svcTencentmeeting'],['任天堂','svcNintendo'],
+    ['Kindle Unlimited','svcKindle'],['PS+','svcPlayStation'],['Disney Plus','svcDisneyPlus'],
+    ['DMIT','svcDmit'],['GitHub Copilot','svcCopilot'],['Microsoft Copilot','svcMicrosoftCopilot']
+  ])assert.ok(results(query).includes(key),query)
+  assert.deepEqual(Array.from(results('X')),['svcX'])
+  assert.ok(results('AI').includes('svcChatgpt')&&!results('AI').includes('svcIqiyi'))
+  assert.equal(results('   ').length,185)
+  assert.equal(results('<img onerror=1>').length,0)
+  assert.equal(run('Object.keys(serviceAliases).every(k=>Object.hasOwn(serviceIcons,k))'),true)
+  assert.ok(run('Object.keys(serviceIcons).every(k=>[motifs[k][0],...(phrases[motifs[k][0]]||[])].every(label=>matchesIcon(k,compactIconName(label))))'))
+})
+
+test('搜索时保留输入框和草稿，隐藏空组，清空或返回不会改动当前订阅',()=>{
+  const {run,click,input,get,state}=app()
+  click('newBill');click('motifs')
+  const before=run('JSON.stringify(draft)')
+  const groups=Object.values(run('motifGroups')).map(keys=>{
+    const buttons=keys.map(value=>({dataset:{value}}))
+    return {buttons,querySelectorAll:()=>buttons}
+  })
+  const choices=get('choices')
+  choices.querySelectorAll=()=>groups
+  const visible=()=>groups.flatMap(g=>g.buttons.filter(b=>!b.hidden).map(b=>b.dataset.value))
+  assert.match(choices.innerHTML,/id="iconQuery"/)
+  choices.scrollTop=770
+  input('不存在的品牌','iconQuery')
+  assert.equal(get('iconEmpty').hidden,false)
+  assert.ok(groups.every(g=>g.hidden))
+  input('WPS','iconQuery')
+  assert.deepEqual(visible(),['svcWps'])
+  assert.equal(get('iconEmpty').hidden,true)
+  assert.equal(choices.scrollTop,0)
+  click('clearIconQuery')
+  assert.equal(get('iconQuery').value,'')
+  assert.equal(visible().length,245)
+  click('cancelChoice')
+  assert.equal(run('JSON.stringify(draft)'),before)
+  assert.equal(state.writes,0)
 })
 
 test('WPS 在国内订阅中按语言填名，匹配封面并保留自定义名称和照片',()=>{
