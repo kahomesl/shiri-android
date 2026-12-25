@@ -661,14 +661,14 @@ test('从全年历史进入某日再返回时恢复查询、日期和滚动位�
   assert.equal(get('sheet').scrollTop,193)
 })
 
-test('85 个图标分别匹配 85 张封面，原有插画和 VPS 封面仍然可选',()=>{
+test('100 个图标分别匹配 100 张封面，原有插画和 VPS 封面仍然可选',()=>{
   const {run,click,get}=app()
   const covers=run('serviceCovers'), keys=Object.keys(run('serviceIcons'))
-  assert.equal(keys.length,85)
-  assert.equal(new Set(Object.values(covers)).size,85)
+  assert.equal(keys.length,100)
+  assert.equal(new Set(Object.values(covers)).size,keys.length)
   const gallery=Object.values(run('sceneGroups')).flat()
-  assert.equal(new Set(gallery).size,171)
-  assert.equal(gallery.length,171)
+  assert.equal(gallery.length,186)
+  assert.equal(new Set(gallery).size,gallery.length)
   click('newBill')
   for(const key of keys){
     const scene=covers[key]
@@ -686,6 +686,43 @@ test('85 个图标分别匹配 85 张封面，原有插画和 VPS 封面仍然�
   click('motif','wallet')
   assert.equal(run('draft.scene'),'piggy')
   assert.ok(!run('draft.followCover'))
+})
+
+test('WPS 在国内订阅中按语言填名，匹配封面并保留自定义名称和照片',()=>{
+  for(const [language,name] of [['zh-CN','WPS 会员'],['zh-TW','WPS 會員'],['en','WPS Office']]){
+    const {click,change,run,get,state}=app({...empty,language})
+    assert.ok(run("serviceGroups['国内订阅'].includes('svcWps')"))
+    click('newBill');click('motifs')
+    assert.ok(get('choices').innerHTML.includes('<small>'+name+'</small>'))
+    click('motif','svcWps')
+    assert.equal(get('title').value,name)
+    assert.match(get('coverField').innerHTML,/art\/svcWps\.svg/)
+    change('billAmount','10');change('billCurrency','CNY');click('save')
+    const row=state.saved.events[0]
+    assert.equal(row.motif,'svcWps')
+    assert.equal(row.followCover,true)
+    assert.equal(app(state.saved).run('data.events[0].scene'),'svcWps')
+    click('detail',row.id);click('edit')
+    change('title','WPS 365')
+    run("useCover('photo','ab'.repeat(32))")
+    click('motif','svcOneDrive');click('motif','svcWps')
+    assert.equal(get('title').value,'WPS 365')
+    assert.equal(run('draft.scene'),'photo')
+    assert.equal(run('draft.photo'),'ab'.repeat(32))
+  }
+})
+
+test('QQ 音乐和微信读书分别使用独立图标和封面，海外服务不与已有图标共用',()=>{
+  const {run}=app()
+  for(const [group,keys] of [
+    ['国内订阅','Wps QqMusic WeRead Mgtv Xunlei Jd SamsClub Jianying'],
+    ['海外订阅','DisneyPlus PrimeVideo OneDrive Zoom Adobe Xbox PlayStation']
+  ]){
+    const services=run("serviceGroups['"+group+"']")
+    for(const key of keys.split(' '))assert.ok(services.includes('svc'+key),key)
+  }
+  const icons=Object.values(run('serviceIcons'))
+  assert.equal(new Set(icons.map(i=>i[2])).size,icons.length)
 })
 
 test('手选插画、相册封面不会随图标改变，预览后取消保留原图，能改回自动匹配',()=>{

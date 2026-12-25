@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs><linearGradient id="ear"><stop stop-color="#fff"/><stop offset="1" stop-color="#dedede"/></linearGradient></defs>
+  <path fill="#fff" d="M66 26Q77 15 83 26L95 49C100 60 89 65 75 59Z"/>
+  <path fill="#fff" d="M9 45C10 22 33 16 54 19C73 21 84 33 83 52C82 72 63 81 44 80C22 79 7 67 9 45Z"/>
+  <path fill="url(#ear)" d="M24 29Q15 12 7 23C2 32 0 52 4 60Q6 64 11 58Q11 37 24 29Z"/>
+  <g fill="#191919">
+    <ellipse cx="34" cy="37" rx="3.3" ry="5.1" transform="rotate(13 34 37)"/>
+    <ellipse cx="70" cy="37" rx="3.3" ry="5.1" transform="rotate(-14 70 37)"/>
+    <ellipse cx="53" cy="42" rx="8.3" ry="4.1"/>
+  </g>
+  <path d="M34 49C41 65 68 65 74 49" fill="none" stroke="#191919" stroke-linecap="round" stroke-width="3.2"/>
+  <path d="M31 81Q48 86 64 81L65 85Q48 90 31 85Z" fill="#fff"/>
+</svg>
