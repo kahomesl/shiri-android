@@ -204,6 +204,11 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request == NOTIFICATIONS && ready) web.evaluateJavascript("onResume()", null);
+    }
+
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.onBack && window.onBack()", consumed -> {
             if (!"true".equals(consumed) && !isDestroyed()) {
@@ -226,6 +231,18 @@ public class MainActivity extends Activity {
         NotificationChannel channel = getSystemService(NotificationManager.class)
                 .getNotificationChannel(DayReceiver.CHANNEL);
         return channel != null && channel.getImportance() == NotificationManager.IMPORTANCE_NONE;
+    }
+
+    private void openNotificationSettings(boolean channel) {
+        Intent intent = new Intent(channel ? Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS
+                : Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+        intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        if (channel) intent.putExtra(Settings.EXTRA_CHANNEL_ID, DayReceiver.CHANNEL);
+        try {
+            startActivity(intent);
+        } catch (android.content.ActivityNotFoundException | SecurityException missing) {
+            startActivity(new Intent(Settings.ACTION_SETTINGS));
+        }
     }
 
     // Both endpoints return the same public CNY table. No personal data or URL comes from the bridge.
@@ -386,6 +403,34 @@ public class MainActivity extends Activity {
             return getSystemService(NotificationManager.class).areNotificationsEnabled() && !channelBlocked();
         }
 
+        @JavascriptInterface public String notificationStatus() {
+            NotificationChannel channel = DayReceiver.ensureChannel(getApplicationContext());
+            // A channel can allow badges even if the launcher hides them globally.
+            java.util.Map<String,Object> status = new java.util.HashMap<>();
+            status.put("allowed", getSystemService(NotificationManager.class).areNotificationsEnabled());
+            status.put("importance", channel == null ? NotificationManager.IMPORTANCE_NONE : channel.getImportance());
+            status.put("badges", channel != null && channel.canShowBadge());
+            return new JSONObject(status).toString();
+        }
+
+        @JavascriptInterface public boolean testNotification() {
+            if (!notificationsEnabled()) return false;
+            try {
+                DayReceiver.testNotification(getApplicationContext(), text(R.string.test_title), text(R.string.test_body));
+                return true;
+            } catch (SecurityException denied) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface public void reminderSettings() {
+            runOnUiThread(() -> openNotificationSettings(true));
+        }
+
+        @JavascriptInterface public void systemSettings() {
+            runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_SETTINGS)));
+        }
+
         @JavascriptInterface public void requestNotifications() {
             runOnUiThread(() -> {
                 String permission = Manifest.permission.POST_NOTIFICATIONS;
@@ -398,11 +443,7 @@ public class MainActivity extends Activity {
                 }
                 boolean channel = getSystemService(NotificationManager.class).areNotificationsEnabled()
                         && channelBlocked();
-                Intent settings = new Intent(channel ? Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS
-                        : Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                settings.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-                if (channel) settings.putExtra(Settings.EXTRA_CHANNEL_ID, DayReceiver.CHANNEL);
-                startActivity(settings);
+                openNotificationSettings(channel);
             });
         }
 

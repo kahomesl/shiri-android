@@ -123,6 +123,14 @@ final class DayEvent {
         return latest;
     }
 
+    // A late delivery can stay visible until its delivery day's midnight, even
+    // when the original alarm is now outside the 24-hour catch-up window.
+    boolean matchesNotification(String token, CharSequence shownTitle, LocalDate shownDay,
+                                LocalDate today, ZoneId zone) {
+        return leads.length > 0 && today.equals(shownDay) && shownTitle != null
+                && title.contentEquals(shownTitle) && recordedAlert(token, today, zone) != null;
+    }
+
     private Alert recordedAlert(String pending, LocalDate today, ZoneId zone) {
         if (pending.length() < 10) return null;
         LocalDate target;

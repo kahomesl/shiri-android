@@ -76,6 +76,25 @@ header p{margin-top:4px;font-size:13px;letter-spacing:.1px}
 .count b{font-size:29px;line-height:1;letter-spacing:-.8px;font-family:Roboto,'Helvetica Neue',sans-serif;font-weight:650;font-variant-numeric:tabular-nums}
 .count span{font-size:12px;font-weight:500}
 .past{color:var(--sub)}.count.today{font-size:18px;color:#ed7748;font-weight:650}
+.dueSummary{width:100%;padding:11px 15px;margin-bottom:13px;gap:13px;text-align:left;border-radius:21px;background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 1px var(--rim);color:var(--blue)}
+.dueSummary>span{min-width:0;flex:1}
+.dueSummary small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:1px}
+.dueSummary>svg{color:var(--sub)}
+.dueSummary i,.guideHead i{display:grid;place-items:center;width:37px;height:37px;color:white;border-radius:13px;background:linear-gradient(150deg,var(--shine),var(--dayInk));flex:none}
+.dueSummary.urgent{color:var(--red)}
+.dueSummary.urgent i{background:linear-gradient(150deg,#ff8869,#e62649)}
+.badgeGuide{border-radius:23px;padding:19px 18px 6px;background:linear-gradient(125deg,var(--soft),var(--track))}
+.guideHead{display:flex;align-items:center;gap:16px;font-size:17px}
+.guideHead i{position:relative;width:42px;height:42px}
+.guideHead i:after{content:"1";position:absolute;right:-6px;top:-6px;width:20px;color:white;background:#e5213f;border-radius:50%;text-align:center;font:600 13px/20px Roboto,sans-serif;box-shadow:0 0 0 2px var(--panel)}
+.badgeGuide p{color:var(--ink);font-size:14px;line-height:1.65;margin-top:13px}
+.badgeGuide .link{font-size:14px;min-height:44px}
+.alertChecks{margin:10px 6px 0}
+.alertChecks small{white-space:nowrap;color:var(--blue)}
+.alertChecks small.late{color:var(--red)}
+.alertChecks+.help{padding:5px 6px 17px}
+.alertChecks~.primary{width:100%;min-height:48px}
+.testHint{margin-top:9px;text-align:center}
 
 /* Only compact controls need live blur. The list scrolls beneath this floating dock. */
 body:after{content:'';position:fixed;left:0;right:0;bottom:0;height:94px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:2}
@@ -454,7 +473,8 @@ textarea{border-top:1px solid var(--line);padding:14px 0;width:100%;resize:none}
 .sampleStrip.perDay span{font-size:.78em}
 
 /* Keep rounded surfaces on independent layers when the WebView repaints scrolling tiles. */
-.card,.formBox,.historyCard,.widgetList,.widgetGroup,.widgetAdjust{transform:translateZ(0)}
+.card,.formBox,.historyCard,.widgetList,.widgetGroup,.widgetAdjust,
+.chargeDetails,.dueSummary,#sheet>.hero{transform:translateZ(0)}
 .list{padding:0;background:transparent}
 .list .item:first-child{border-top-left-radius:inherit;border-top-right-radius:inherit}
 .list .item:last-child{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}

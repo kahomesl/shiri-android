@@ -59,4 +59,6 @@
     <plurals name="day_past">
         <item quantity="other">已過%1$d天</item>
     </plurals>
+    <string name="test_title">拾日 · 測試提醒</string>
+    <string name="test_body">現在可回到主畫面查看標記。這則通知將在 90 秒後消失。</string>
 </resources>

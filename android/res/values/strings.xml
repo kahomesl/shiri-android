@@ -34,6 +34,8 @@
     <string name="update_canceled">已取消更新</string>
     <string name="update_failed">更新未完成，请检查系统安装设置并重试</string>
     <string name="reminders">日子提醒</string>
+    <string name="test_title">拾日 · 测试提醒</string>
+    <string name="test_body">现在可以回桌面查看角标。这条通知将在 90 秒后消失。</string>
     <string name="widget_mini">迷你 1×1</string>
     <string name="widget_day">轻巧 2×1</string>
     <string name="widget_square">方卡 2×2</string>

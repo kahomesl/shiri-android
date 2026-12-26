@@ -1055,3 +1055,69 @@ test('更新面板显示进度时不可误关，取消和确认只回传一次�
   click('dateOpen','date');run('updateDialog(null)')
   assert.equal(get('picker').open,true)
 })
+
+test('首页只汇集今天的个人日子和未归档的手动欠期，保留置顶与筛选顺序',()=>{
+  const events=[
+    {...example,title:'云盘<会员>',date:'2027-01-16',subscription},
+    {...example,id:'b'.repeat(24),title:'出行',date:'2027-05-01',repeat:'none',pinned:true},
+    {...example,id:'c'.repeat(24),title:'生日',date:'2027-01-18',lead:-1},
+    {...example,id:'d'.repeat(24),title:'回忆',date:'2027-01-15',repeat:'none'},
+    {...example,id:'e'.repeat(24),title:'已归档会员',date:'2027-01-10',subscription,archived:true},
+    {...example,id:'f'.repeat(24),title:'自动续费会员',date:'2027-01-16',subscription:{...subscription,auto:true}}
+  ]
+  const {click,get,run,state}=app({...empty,events})
+  const main=()=>get('results').innerHTML
+  assert.match(main(),/已逾期 1.*今天 1.*云盘&lt;会员&gt;、生日/)
+  assert.match(main(),/heroTitle.*出行.*count late.*已逾期.*2.*生日.*回忆/s)
+  assert.equal(run('dueRows([{e:{festival:true},n:0}]).length'),0)
+  click('due')
+  assert.match(get('sheet').innerHTML,/已逾期 · 1.*云盘&lt;会员&gt;.*今天 · 1.*生日/s)
+  assert.doesNotMatch(get('sheet').innerHTML,/已归档会员|自动续费会员|回忆|出行/)
+  click('detail',events[0].id);click('paid');click('dialogAccept')
+  assert.equal(state.saved.events[0].subscription.index,1)
+  assert.doesNotMatch(main(),/已逾期/)
+  assert.match(main(),/今天 1/)
+  click('tab','past')
+  assert.doesNotMatch(main(),/dueSummary/)
+  click('go','archive')
+  assert.doesNotMatch(main(),/dueSummary|已逾期/)
+  click('go','days');click('due')
+  run("D.today=()=> '2027-01-19';onResume()")
+  assert.equal(run('sheet'),'')
+  assert.doesNotMatch(main(),/dueSummary/)
+})
+
+test('逾期优先于未来事项，三种语言对应正确，普通旧日子不显示欠期',()=>{
+  for(const [language,late] of [['zh-CN','已逾期'],['zh-TW','已逾期'],['en','Overdue']]){
+    const {get,click}=app({...empty,language,events:[
+      {...example,id:'b'.repeat(24),title:'Later',date:'2027-01-23'},
+      {...example,title:'Rent',date:'2027-01-16',subscription}
+    ]})
+    assert.match(get('results').innerHTML,new RegExp('heroTitle.*Rent.*'+late+'.*Later','s'))
+    click('due')
+    assert.ok(get('sheet').innerHTML.includes(late))
+    assert.doesNotMatch(get('sheet').innerHTML,/ago|天前/)
+  }
+})
+
+test('通知自检区分权限、静默、渠道角标，允许关掉角标后正常测试通知且不写日子',()=>{
+  const {run,get,click,state}=app()
+  run(`let checks={allowed:false,importance:3,badges:true},sentTests=0
+    window.Native.notificationStatus=()=>JSON.stringify(checks)
+    window.Native.testNotification=()=>++sentTests`)
+  click('go','settings');click('alerts')
+  assert.match(get('sheet').innerHTML,/开启通知/)
+  assert.doesNotMatch(get('sheet').innerHTML,/data-do="testAlert"/)
+  run('checks.allowed=true;checks.importance=0;onResume()')
+  assert.match(get('sheet').innerHTML,/日子提醒.*未开启/s)
+  assert.doesNotMatch(get('sheet').innerHTML,/data-do="testAlert"/)
+  run('checks.importance=2;checks.badges=false;onResume()')
+  assert.match(get('sheet').innerHTML,/静默.*提醒渠道角标.*已关闭.*发送测试提醒/s)
+  click('testAlert')
+  assert.equal(run('sentTests'),1)
+  assert.equal(state.writes,0)
+  for(const language of ['zh-TW','en']){
+    run("data.language='"+language+"';onResume()")
+    assert.doesNotMatch(get('sheet').innerHTML,/提醒与角标|发送测试提醒|提醒渠道角标|通知权限/)
+  }
+})

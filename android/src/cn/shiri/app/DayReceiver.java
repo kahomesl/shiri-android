@@ -10,11 +10,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.service.notification.StatusBarNotification;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.time.DateTimeException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -27,6 +29,8 @@ import java.util.Map;
 
 public final class DayReceiver extends BroadcastReceiver {
     static final String CHANNEL = "reminders";
+    private static final int REMINDER_ID = 1;
+    private static final String SHOWN_DAY = "cn.shiri.app.shownDay";
 
     @Override public void onReceive(Context context, Intent intent) {
         refresh(context);
@@ -69,6 +73,41 @@ public final class DayReceiver extends BroadcastReceiver {
         return result;
     }
 
+    static NotificationChannel ensureChannel(Context context) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        NotificationChannel channel = new NotificationChannel(
+                CHANNEL, AppText.get(context).text(R.string.reminders), NotificationManager.IMPORTANCE_DEFAULT);
+        // Android preserves the user's badge and importance choices on an existing channel.
+        channel.setShowBadge(true);
+        manager.createNotificationChannel(channel);
+        return manager.getNotificationChannel(CHANNEL);
+    }
+
+    // A sent token prevents replay, including after a swipe. Only notifications
+    // still posted by this app can contribute to the launcher's badge.
+    private static void removeStale(NotificationManager manager, List<DayEvent> events,
+                                    SharedPreferences state, LocalDate today, ZoneId zone) {
+        StatusBarNotification[] active = manager.getActiveNotifications();
+        if (active.length == 0) return;
+        Map<String,DayEvent> byId = new HashMap<>();
+        for (DayEvent e : events) byId.put(e.id, e);
+        for (StatusBarNotification item : active) {
+            Notification notification = item.getNotification();
+            String tag = item.getTag();
+            if (item.getId() != REMINDER_ID || tag == null || !CHANNEL.equals(notification.getChannelId())
+                    || (notification.flags & Notification.FLAG_GROUP_SUMMARY) != 0) continue;
+            DayEvent e = byId.get(tag);
+            // Relative labels belong to the local day at posting, even after a time-zone change.
+            LocalDate shownDay = notification.extras.containsKey(SHOWN_DAY)
+                    ? LocalDate.ofEpochDay(notification.extras.getLong(SHOWN_DAY))
+                    : Instant.ofEpochMilli(item.getPostTime()).atZone(zone).toLocalDate();
+            if (e == null || !e.matchesNotification(state.getString("sent:" + tag, ""),
+                    notification.extras.getCharSequence(Notification.EXTRA_TITLE), shownDay, today, zone)) {
+                manager.cancel(tag, REMINDER_ID);
+            }
+        }
+    }
+
     public static synchronized void refresh(Context context) {
         ZonedDateTime clock = ZonedDateTime.now();
         ZoneId zone = clock.getZone();
@@ -77,13 +116,13 @@ public final class DayReceiver extends BroadcastReceiver {
         long tomorrow = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
         List<DayEvent> events = read(context);
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
-        notifications.createNotificationChannel(new NotificationChannel(
-                CHANNEL, AppText.get(context).text(R.string.reminders), NotificationManager.IMPORTANCE_DEFAULT));
-        NotificationChannel channel = notifications.getNotificationChannel(CHANNEL);
+        NotificationChannel channel = ensureChannel(context);
         boolean enabled = notifications.areNotificationsEnabled() && channel != null
                 && channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
 
         SharedPreferences state = context.getSharedPreferences("day_alerts", 0);
+        // Check even on title-only edits, before replacing any notification for the same ID.
+        removeStale(notifications, events, state, today, zone);
         Map<String,?> previous = state.getAll();
         Map<String,String> pending = new HashMap<>();
         long first = Long.MAX_VALUE;
@@ -117,11 +156,6 @@ public final class DayReceiver extends BroadcastReceiver {
             SharedPreferences.Editor update = state.edit().clear();
             pending.forEach(update::putString);
             update.apply();
-            for (String key : previous.keySet()) {
-                if (key.startsWith("sent:") && !pending.containsKey(key)) {
-                    notifications.cancel(key.substring(5), 1);
-                }
-            }
         }
 
         // Use a single wake-up for all reminders. Widget rollover never wakes a sleeping phone.
@@ -153,17 +187,30 @@ public final class DayReceiver extends BroadcastReceiver {
         AppText strings = AppText.get(context);
         String when = days == 0 ? strings.text(R.string.today_alert) : strings.relative(days);
         String text = when + "  ·  " + strings.date(day,false);
-        Notification notification = new Notification.Builder(context, CHANNEL)
+        Notification alert = notification(context, event.id, event.title, text, timeout);
+        alert.extras.putLong(SHOWN_DAY, today.toEpochDay());
+        manager.notify(event.id, REMINDER_ID, alert);
+    }
+
+    static void testNotification(Context context, String title, String text) {
+        ensureChannel(context);
+        context.getSystemService(NotificationManager.class).notify(
+                "badge-test", 2, notification(context, null, title, text, 90_000L));
+    }
+
+    private static Notification notification(Context context, String eventId, String title,
+                                             String text, long timeout) {
+        return new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(0xff3069e6)
-                .setContentTitle(event.title)
+                .setContentTitle(title)
                 .setContentText(text)
+                .setNumber(1)
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setContentIntent(open(context, event.id))
+                .setContentIntent(open(context, eventId))
                 .setTimeoutAfter(timeout)
                 .setAutoCancel(true)
                 .build();
-        manager.notify(event.id, 1, notification);
     }
 }

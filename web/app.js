@@ -182,21 +182,45 @@ function render(){
   if(section==='settings') settings()
   if(section==='subscriptions')subscriptions()
 }
+// Past personal dates never become overdue. A manual bill stays due until confirmed.
+const overdue=({e,n})=>n<0&&!e.archived&&!!e.subscription&&!e.subscription.auto
+function dueRows(rows){
+  return rows.filter(r=>!r.e.archived&&!r.e.festival&&(r.n===0||overdue(r))).sort((a,b)=>a.n-b.n)
+}
+function dueSummary(rows){
+  if(!rows.length)return ''
+  const late=rows.filter(overdue).length,now=rows.length-late
+  const count=(label,n)=>n&&tr(label)+' '+n+tr(" 项")
+  const line=[count("已逾期",late),count("今天",now)].filter(Boolean).join('　·　')
+  const titles=rows.slice(0,3).map(r=>esc(r.e.title)).join(english()?', ':'、')+(rows.length>3?'…':'')
+  return btn('due',`<i>${icon('bell',20)}</i><span><strong>${line}</strong><small>${titles}</small></span>${icon('right',16)}`,
+    'dueSummary'+(late?' urgent':''))
+}
+function showDue(){
+  const rows=dueRows(data.events.map(e=>row(e)))
+  if(!rows.length){dismiss();return}
+  const sectionFor=(title,items)=>items.length?`<h3 class="caption">${title} · ${items.length}</h3>`+list(items):''
+  show('due',sheetTop(tr("到期提醒"))+sectionFor(tr("已逾期"),rows.filter(overdue))+
+    sectionFor(tr("今天"),rows.filter(r=>r.n===0)))
+}
 function hero(r,detail=false){
+  const late=overdue(r)
   const {e,n,date}=r
   const daySize=String(Math.abs(n)).length
   const title=esc(e.title)
   const content=`<img src="${coverSrc(e)}" alt=""><div class="heroBody" style="color:${textColor(e.scene)}">
-    <div class="heroTitle">${e.pinned?icon('pin',17):''}<strong>${title}</strong><span>${english()?'':n>0?tr('还有'):n<0?tr('已经'):''}</span></div>
-    <div class="number" style="--scale:${daySize>4?0.64:daySize>3?0.8:1}">${n===0?`<b class="now">${tr("今天")}</b>`:'<b>'+Math.abs(n)+'</b><span>'+(english()?dayUnit(n)+(n<0?' ago':' left'):'天')+'</span>'}</div>
+    <div class="heroTitle">${e.pinned?icon('pin',17):''}<strong>${title}</strong><span>${late?tr("已逾期"):english()?'':n>0?tr('还有'):n<0?tr('已经'):''}</span></div>
+    <div class="number" style="--scale:${daySize>4?0.64:daySize>3?0.8:1}">${n===0?`<b class="now">${tr("今天")}</b>`:'<b>'+Math.abs(n)+'</b><span>'+(english()?dayUnit(n)+(late?'':n<0?' ago':' left'):'天')+'</span>'}</div>
     <div class="heroDate">${dayline(date)}</div></div>`
   return detail?`<div class="hero ${e.scene}">${content}</div>`:btn('detail',content,'hero '+e.scene,tr("查看")+e.title,e.id)
 }
 function item(r){
   const {e,n,date}=r
+  const late=overdue(r)
+  const unit=english()?dayUnit(n)+(n<0&&!late?' ago':''):n<0&&!late?'天前':'天'
   const extra=e.subscription?icon('membership',15):e.pinned?icon('pin',14):e.lead>=0?icon('bell',14):e.repeat!=='none'&&!e.festival?icon('repeat',14):''
   return btn('detail',badge(e.motif)+`<span class="itemText"><strong>${esc(e.title)}</strong><small>${date.replaceAll('-','.')} · ${weekday(date)} ${extra}</small></span>
-  <span class="count ${n<0?'past':n===0?'today':''}">${n===0?tr("今天"):`<b>${Math.abs(n)}</b><span>${english()?dayUnit(n)+(n<0?' ago':''):n<0?'天前':'天'}</span>`}</span>`,'item','',section==='calendar'?e.id+'@'+date:e.id)
+  <span class="count ${late?'late':n<0?'past':n===0?'today':''}">${n===0?tr("今天"):`${late?'<span>'+tr("已逾期")+'</span>':''}<b>${Math.abs(n)}</b><span>${unit}</span>`}</span>`,'item','',section==='calendar'?e.id+'@'+date:e.id)
 }
 const list=rows=>`<div class="card list">${rows.map(item).join('')}</div>`
 const empty=(title,desc,act='')=>`<div class="empty">${icon('days',38)}<h3>${title}</h3><p>${desc}</p>${act}</div>`
@@ -218,10 +242,12 @@ function results(){
   let rows=homeCache.rows.filter(({e,date,n})=>(!group||e.group===group)&&
     (tab==='all'||(tab==='soon'?n>=0:n<0))&&(!key||[e.title,e.group,e.note,e.date,date,pretty(date)].join(' ').toLowerCase().includes(key)))
   const compare=(a,b)=>data.order==='name'?a.e.title.localeCompare(b.e.title,data.language||'zh-CN'):data.order==='new'?0:
+    overdue(a)!==overdue(b)?(overdue(a)?-1:1):
     (a.n<0)!==(b.n<0)?(a.n<0?1:-1):Math.abs(a.n)-Math.abs(b.n)
   rows.sort((a,b)=>Number(b.e.pinned)-Number(a.e.pinned)||Number(!!a.e.festival)-Number(!!b.e.festival)||compare(a,b))
   let html=''
   if(!searching&&!arch&&rows.length){
+    if(tab==='all'&&!group)html+=dueSummary(dueRows(rows))
     const first=rows.shift()
     html+=hero(first)
   }
@@ -526,6 +552,27 @@ function calculate(){
     `<strong>${$('end')?`${tr("相差")} `+Math.abs(D.diff(a,b))+' '+dayUnit(D.diff(a,b)):pretty(b)}</strong><p>${$('end')?tr("按自然日计算，不含起始日"):weekday(b)+` ${tr("· 农历")}`+(english()?' ':'')+lunarLabel(D.lunar(b))}</p>`+btn('useDate',tr("用此日期添加日子"),'link','',b)
 }
 const appVersion=()=>esc(host?.versionName?.()||'')
+function alertPanel(){
+  if(!host?.notificationStatus){toast(tr("请在安卓应用中设置通知"));return}
+  const {allowed,importance,badges}=JSON.parse(host.notificationStatus())
+  const enabled=allowed&&importance>0
+  const check=(label,state,action,warn)=>btn(action,`<span>${tr(label)}</span><small class="${warn?'late':''}">${tr(state)}</small>`+icon('right',15),'line')
+  const channel=importance===0?"未开启":importance<3?"静默":"已开启"
+  show('alerts',sheetTop(tr("提醒与角标"))+`
+    <div class="badgeGuide">
+      <div class="guideHead"><i aria-hidden="true">${icon('bell',25)}</i><strong>${tr("三星数字角标")}</strong></div>
+      <p>${tr("系统设置 → 通知 → 高级设置 → 应用程序图标标记，开启后选择「数字」。")}</p>
+      ${btn('systemSettings',tr("打开系统设置")+icon('right',14),'link')}
+    </div>
+    <div class="alertChecks">
+      ${check("通知权限",allowed?"已开启":"未开启",'bell',!allowed)}
+      ${check("日子提醒",channel,'channel',importance<3)}
+      ${check("提醒渠道角标",badges?"允许":"已关闭",'channel',!badges)}
+    </div>
+    <p class="help">${tr("每个日子最多保留一条通知。划掉通知或过了午夜，对应角标会消失。桌面可能只显示圆点。")}</p>
+    ${enabled?btn('testAlert',icon('bell',18)+tr("发送测试提醒"),'primary'):btn('bell',tr("开启通知"),'primary')}
+    <p class="testHint">${enabled?tr("测试通知会在 90 秒后自动消失。"):tr("请先允许通知并开启日子提醒。")}</p>`)
+}
 function settings(){
   const symbol=k=>`<i class="settingIcon glyph-${k}">${icon(k,19)}</i>`
   const tile=(k,title,side,action=k)=>btn(action,symbol(k)+'<span>'+title+'</span><small>'+side+'</small>'+icon('right',15),'line')
@@ -537,7 +584,7 @@ function settings(){
       <label class="line">${symbol('globe')}<span>${tr("语言")}</span>${menuField('language',tr("语言"),Object.entries(languageNames),data.language||'zh-CN')}</label>
       ${english()?tile('calendar','Holidays',holidayCalendars[data.festivalSet||'cn'][0],'chooseCalendar'):''}
       <label class="line">${symbol('sparkle')}<span>${tr("显示常用节日")}</span><input id="holidays" type="checkbox" ${data.holidays?'checked':''}></label>
-      ${tile('bell',tr("通知权限"),host?.notificationsEnabled()?tr("已开启"):tr("未开启"))}
+      ${tile('bell',tr("提醒与角标"),host?.notificationsEnabled()?tr("通知已开"):tr("通知已关"),'alerts')}
       ${tile('widget',tr("桌面小组件"),tr("日子与外观"))}</div>
       <p class="help">${tr("提醒按手机本地时间发送，系统省电时可能延迟。")}</p>
       <h3 class="caption">${tr("本机数据")}</h3><div class="card">
@@ -627,6 +674,7 @@ document.addEventListener('click',ev=>{
     case 'group':group=v;dismiss();results();break
     case 'order':if(commit({order:v})){dismiss();results()}break
     case 'reset':group='';tab='all';results();break
+    case 'due':showDue();break
     case 'detail':openEvent(...v.split('@'));break
     case 'edit':editor(e);break
     case 'adopt':editor(e,true);break
@@ -686,6 +734,13 @@ document.addEventListener('click',ev=>{
     case 'calc':calculator();break
     case 'addDays':calculator('offset');break
     case 'useDate':editor();draft.date=v;dateFields();break
+    case 'alerts':alertPanel();break
+    case 'channel':host.reminderSettings();break
+    case 'systemSettings':host.systemSettings();break
+    case 'testAlert':
+      if(host.testNotification())toast(tr("已发送测试提醒，请回桌面查看"))
+      else{alertPanel();toast(tr("发送失败，请检查通知设置"))}
+      break
     case 'bell':if(host)host.requestNotifications();else toast(tr("请在安卓应用中设置通知"));break
     case 'widget':widgetSettings();break
     case 'chooseWidget':chooseWidget(v);break
@@ -770,10 +825,12 @@ function onResume(){
   const now=D.today()
   if(sheet==='edit'&&draft.lead>=0&&!choice)notifyFields()
   if(sheet==='backups')backupPanel()
+  if(sheet==='alerts')alertPanel()
   if(now!==today){
     const previousDate=historyDate()
     if(!selected&&month===today.slice(0,7))month=now.slice(0,7)
     today=now;render()
+    if(sheet==='due')showDue()
     if((sheet==='history'||sheet==='historyLoading')&&previousDate!==historyDate())showHistory(historyDate())
     if(sheet==='detail')openEvent(current,viewedDate)
   }else if(section==='settings')settings()

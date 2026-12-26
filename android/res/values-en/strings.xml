@@ -34,6 +34,8 @@
     <string name="update_canceled">Update canceled</string>
     <string name="update_failed">Update incomplete. Check your installation settings and try again.</string>
     <string name="reminders">Event reminders</string>
+    <string name="test_title">Shiri · Test reminder</string>
+    <string name="test_body">Check your home screen for a badge. This notification expires in 90 seconds.</string>
     <string name="widget_mini">Mini 1×1</string>
     <string name="widget_day">Compact 2×1</string>
     <string name="widget_square">Square 2×2</string>

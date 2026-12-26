@@ -8,6 +8,20 @@
 
 **Shiri** is an open-source, ad-free Android countdown app for birthdays, anniversaries and subscription renewals. See six dates on one 2×2 home screen widget. Works offline without an account.
 
+## 2.4.8 · 到期提醒和桌面角标
+
+<p align="center">
+  <img src="docs/due-home.png" width="31%" alt="拾日首页显示今日事项和逾期订阅，不影响置顶的旅行封面">
+  <img src="docs/due-list.png" width="31%" alt="到期提醒按逾期和今天分组，点开手动订阅可确认已续费">
+  <img src="docs/alert-checks.png" width="31%" alt="提醒与角标自检和三星 One UI 数字角标开启指引">
+</p>
+
+- **还有哪些事没办**　在「日子 → 全部」顶部查看今天的个人日子和逾期未确认的手动订阅。点卡片查看分组，点订阅可确认已续费。清除系统通知后，这些记录仍然可见。
+- **三星手机显示数字**　在系统「设置 → 通知 → 高级设置 → 应用程序图标标记」中选择「数字」。打开拾日「设置 → 提醒与角标」，检查通知权限、日子提醒和渠道角标，发一条 90 秒后消失的测试提醒。菜单名称可能因 One UI 版本而异。
+- **数字怎么算**　桌面角标跟随通知栏，同一日子的多次提醒最多占一条。提前提醒也算。点开或划掉对应通知、确认续费或等到午夜，失效的提醒会移除。今天没有设置提醒的日子只出现在应用内。部分桌面只显示圆点。
+
+**Shiri 2.4.8** brings today's personal dates and overdue manual renewals together on the home screen. Clearing a notification leaves the date in this list. Open **Settings → Alerts & badges** to check notification access and send a 90-second test. For Samsung One UI, open **Settings → Notifications → Advanced settings → App icon badges** and select **Number**. The launcher counts active notifications, including advance alerts, once per date. Some launchers only show a dot.
+
 ## 2.4.7 · 搜索订阅图标
 
 <p align="center">
@@ -173,7 +187,7 @@ Shiri counts down to a date or shows how many days have passed. Pin a trip, set 
 
 ## Build
 
-源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.7 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
+源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.8 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
 
 Use JDK 21, Node.js 20.9+ with npm, Bash, zip, OpenSSL and the Android SDK. Set `ANDROID_HOME` to the SDK location. The script looks for Platform 37.0 or 37 and Build Tools 37.0.0, with a fallback to 36 and 36.0.0. Override `ANDROID_JAR` or `BUILD_TOOLS` for other paths.
 
