@@ -14,7 +14,7 @@ const example={id:'a'.repeat(24),title:'云盘',group:'工作',note:'',date:'202
   repeat:'month',lunar:false,lead:1,time:'09:00',pinned:false,archived:false}
 const subscription={currency:'CNY',amount:999,url:'',index:0,auto:false}
 
-function app(initial=empty,widgetId=0){
+function app(initial=empty,widgetId=0,legacy=false){
   const nodes={},handlers={},noop=()=>{}
   const state={saved:initial,writes:0,finished:0,disabled:0,displayWrites:0,classes:{},style:{}}
   const queue=[],timers=new Map(), motion={matches:false,addEventListener:(_,fn)=>{motion.change=fn}}
@@ -47,6 +47,7 @@ function app(initial=empty,widgetId=0){
       static now(){return new Clock('2027-01-18T08:30').getTime()}
       constructor(...args){super(...(args.length?args:[Date.now()]))}
     }`)
+  if(legacy)run('Object.hasOwn=undefined; String.prototype.replaceAll=undefined')
   for(const script of scripts)script.runInContext(context)
   assert.equal(run('readError'),false)
   const click=(action,value='')=>{
@@ -81,6 +82,13 @@ function app(initial=empty,widgetId=0){
   }
   return {click,change,get,preview,state,run,queue,load,input,flush,motion,swipe}
 }
+
+test('旧版 WebView 缺少 hasOwn 和 replaceAll 时仍可显示日子和订阅',()=>{
+  const {click,get}=app({...empty,events:[{...example,subscription}]},0,true)
+  assert.match(get('results').innerHTML,/云盘/)
+  click('go','subscriptions')
+  assert.match(get('page').innerHTML,/云盘/)
+})
 
 test('订阅从创建、改价到月底续费只更新同一条日子，取消及转回普通日子保留原记录',()=>{
   const {click,change,run,state,get}=app()
@@ -1120,4 +1128,24 @@ test('通知自检区分权限、静默、渠道角标，允许关掉角标后�
     run("data.language='"+language+"';onResume()")
     assert.doesNotMatch(get('sheet').innerHTML,/提醒与角标|发送测试提醒|提醒渠道角标|通知权限/)
   }
+})
+
+test('华为开关仅更新本机组件，其他品牌没有入口，三语引导可读',()=>{
+  const {click,get,change,run,state}=app()
+  click('go','settings')
+  click('widget')
+  assert.doesNotMatch(get('sheet').innerHTML,/huaweiMode/)
+  run('let deviceMode=1;host.huaweiMode=()=>deviceMode;host.setHuaweiMode=value=>{deviceMode=Number(value);return true}')
+  for(const [language,label] of [['zh-CN','华为桌面适配'],['zh-TW','華為桌面適配'],['en','Huawei home screen']]){
+    run("data.language='"+language+"';widgetSettings()")
+    assert.ok(get('sheet').innerHTML.includes(label))
+    assert.match(get('sheet').innerHTML,/id="huaweiMode" type="checkbox" checked/)
+    change('huaweiMode',false)
+    assert.equal(run('deviceMode'),0)
+    change('huaweiMode',true)
+    assert.equal(run('deviceMode'),1)
+  }
+  run('deviceMode=-1;widgetSettings()')
+  assert.doesNotMatch(get('sheet').innerHTML,/huaweiMode/)
+  assert.equal(state.writes,0)
 })

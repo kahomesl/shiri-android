@@ -220,10 +220,12 @@ function fitTitle(normal,width,column,em){
 }
 
 // Use the outer mask and the full viewport, including partially scrolled rows.
-function listInsets(height,radius=48,width=130,lines=6,margin=0){
-  const top=Math.min(22,Math.round(height*.14))
+function listInsets(height,radius=48,width=130,lines=6,margin=0,sixInsets){
+  // Only a Huawei 2×2 list gets native six-row insets. Other sizes retain their original geometry.
+  const compact=lines===6&&sixInsets
+  const top=compact?compact[1]:Math.min(22,Math.round(height*.14))
   const dy=Math.max(0,radius-top)
-  const side=Math.max(3,Math.ceil(radius-Math.sqrt(Math.max(0,(radius-1)**2-dy**2))))
+  const side=compact?compact[0]:Math.max(3,Math.ceil(radius-Math.sqrt(Math.max(0,(radius-1)**2-dy**2))))
   const extra=Math.min(margin,Math.max(0,Math.floor(Math.min((width-2*side-76)/2,(height-2*top-12*lines)/2))))
   return {top:top+extra,side:side+extra}
 }
@@ -274,8 +276,9 @@ function drawWidgetPreview(){
   const radius=widget.outerRadius??Math.min(48,Math.floor(Math.min(outerW,outerH)/2))
   const edge=Math.min(outerW,outerH)
   const cardRadius=Math.min(edge/2,radius*edge/Math.max(1,edge-hostTrim))
-  const {top,side}=widget.multi?listInsets(outerH,radius,outerW,listLines(),s.margin):{top:0,side:0}
-  const w=Math.max(24,outerW-2*side),h=Math.max(12,outerH-2*top)
+  const {top,side}=widget.multi?listInsets(outerH,radius,outerW,listLines(),s.margin,widget.sixInsets):{top:0,side:0}
+  const scrolling=widget.multi&&widget.sixInsets&&listLines()===6&&rows.length>6
+  const w=Math.max(24,outerW-2*side),h=Math.max(12,outerH-2*top-(scrolling?hostTrim:0))
   const mini=widget.kind==='Mini'||w<98
   const big=!mini&&h>=88&&(widget.kind!=='DayWidget'||w>=212)
   const wide=big&&(widget.kind==='Wide'||w>=212)
@@ -304,6 +307,7 @@ function drawWidgetPreview(){
     if(host?.listPreview){
       // Background photos can be unsaved drafts. Keep that layer local to this editor.
       const look={...s,mode,lines}
+      if(scrolling)look.scrolling=true
       delete look.photo
       delete look.scene
       const png=host.listPreview(widget.id,JSON.stringify(page.map(r=>r.e.id)),JSON.stringify(look))
@@ -341,7 +345,7 @@ function drawWidgetPreview(){
   const space=Math.max(20,w-2*pad-hostTrim)
   const titleFit=Math.max(mini?8:10,space/Math.max(1,pen.measureText(e.title).width*.0105))
   pen.font='100px sans-serif'
-  const dateText=data.language==='en'?pretty(date):date.replaceAll('-','.')
+  const dateText=data.language==='en'?pretty(date):date.replace(/-/g,'.')
   sample.innerHTML=`<div class="sampleSingle" style="padding:0 ${pad}px ${big?pad:0}px;text-align:${mini?'center':'left'}">
     <i style="background:${base}"><i style="background:${bg};left:${fade&&!mini?'30%':0}"></i></i>
     <b style="font-size:${Math.min(title*fit,titleFit)}px">${esc(e.title)}</b>

@@ -342,6 +342,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public int configuring() { return widgetId; }
 
+        @JavascriptInterface public int huaweiMode() {
+            return DayWidget.huaweiMode(getApplicationContext());
+        }
+
+        @JavascriptInterface public boolean setHuaweiMode(boolean enabled) {
+            return widgetId == 0 && DayWidget.setHuaweiMode(getApplicationContext(),enabled);
+        }
+
         @JavascriptInterface public String widgets() {
             return DayWidget.configs(getApplicationContext()).toString();
         }

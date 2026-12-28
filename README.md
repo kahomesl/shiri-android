@@ -8,6 +8,22 @@
 
 **Shiri** is an open-source, ad-free Android countdown app for birthdays, anniversaries and subscription renewals. See six dates on one 2×2 home screen widget. Works offline without an account.
 
+## 2.4.9 · 华为桌面的 2×2 六行清单
+
+<p align="center">
+  <img src="docs/huawei-six.png" width="36%" alt="固定六个日子，逐行显示封面、标题和天数">
+  <img src="docs/huawei-scroll.png" width="27%" alt="选择八个日子，桌面缩进后首屏仍显示完整六行">
+  <img src="docs/huawei-end.png" width="27%" alt="向上滑动后，末尾两条订阅进入视野">
+</p>
+
+三张图分别是固定六条、八条清单的首屏和滑到底部的效果。截图来自 Android 11 模拟器的测试桌面，使用模拟的华为版本信息和圆角，后两张额外缩减了 16 dp 的宽高。尚未在华为或三星真机上验证。
+
+- **适用机型**　支持安装 Android APK 的华为手机。识别到鸿蒙 2.x 至 4.2 时默认启用。如果系统沿用旧版本号，可在「设置 → 桌面小组件 → 华为桌面适配」手动开启。开关仅在本机生效。三星继续沿用原来的圆角留白和字号规则。
+- **添加清单**　在华为桌面双指捏合，进入「服务卡片」，滑到底部打开「窗口小工具」，找到「拾日」。部分版本可直接进入「窗口小工具」。选择「日子清单 2×2」，在「外观」里选「6 行」和「逐行封面」。[华为桌面操作说明](https://consumer.huawei.com/cn/support/content/zh-cn15978796/)
+- **阅读和滚动**　按可用尺寸调整清单留白。每行保留原来的插画或相册照片，可单独设置桌面简称。多选几个日子就能上下滑动，轻点一行查看详情。旧版 WebView 也能打开组件设置和预览。
+
+**Shiri 2.4.9** adjusts the six-row 2×2 list on Huawei phones running APK-compatible HarmonyOS 2.x through 4.2. If the version is unclear, turn on **Settings → Widgets → Huawei home screen**. Each row keeps its own cover. Scroll to see more than six dates. Samsung spacing stays the same. The images above show a simulated Android 11 widget host, including a smaller visible area in the two scrolling examples. Physical Huawei and Samsung devices have yet to be tested.
+
 ## 2.4.8 · 到期提醒和桌面角标
 
 <p align="center">
@@ -187,7 +203,7 @@ Shiri counts down to a date or shows how many days have passed. Pin a trip, set 
 
 ## Build
 
-源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.8 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
+源码包含 Java 原生组件和本地 WebView 界面。构建使用 JDK 21、Node.js 20.9+ 和 npm、Android SDK Platform 与 Build Tools、Bash、zip 和 OpenSSL。2.4.9 使用 SDK Platform 37.0 与 Build Tools 37.0.0 构建，目标 API 36，最低 API 26。
 
 Use JDK 21, Node.js 20.9+ with npm, Bash, zip, OpenSSL and the Android SDK. Set `ANDROID_HOME` to the SDK location. The script looks for Platform 37.0 or 37 and Build Tools 37.0.0, with a fallback to 36 and 36.0.0. Override `ANDROID_JAR` or `BUILD_TOOLS` for other paths.
 

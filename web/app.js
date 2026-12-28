@@ -219,7 +219,7 @@ function item(r){
   const late=overdue(r)
   const unit=english()?dayUnit(n)+(n<0&&!late?' ago':''):n<0&&!late?'天前':'天'
   const extra=e.subscription?icon('membership',15):e.pinned?icon('pin',14):e.lead>=0?icon('bell',14):e.repeat!=='none'&&!e.festival?icon('repeat',14):''
-  return btn('detail',badge(e.motif)+`<span class="itemText"><strong>${esc(e.title)}</strong><small>${date.replaceAll('-','.')} · ${weekday(date)} ${extra}</small></span>
+  return btn('detail',badge(e.motif)+`<span class="itemText"><strong>${esc(e.title)}</strong><small>${date.replace(/-/g,'.')} · ${weekday(date)} ${extra}</small></span>
   <span class="count ${late?'late':n<0?'past':n===0?'today':''}">${n===0?tr("今天"):`${late?'<span>'+tr("已逾期")+'</span>':''}<b>${Math.abs(n)}</b><span>${unit}</span>`}</span>`,'item','',section==='calendar'?e.id+'@'+date:e.id)
 }
 const list=rows=>`<div class="card list">${rows.map(item).join('')}</div>`
@@ -801,6 +801,11 @@ function changeField(t){
   if(t.id==='language'){
     if(t.value==='en'){ t.value=data.language||'zh-CN';chooseCalendar() }
     else useLanguage(t.value)
+    return
+  }
+  if(t.id==='huaweiMode'&&sheet==='widgets'){
+    if(host.setHuaweiMode(t.checked))toast(tr("小组件已更新"))
+    else{t.checked=!t.checked;toast(tr("保存失败，请检查桌面小组件是否还在"))}
     return
   }
   if(t.id==='reduceMotion'){commit({reduceMotion:t.checked});syncMotion();settings()}

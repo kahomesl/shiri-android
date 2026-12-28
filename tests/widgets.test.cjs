@@ -212,7 +212,7 @@ test('2×2 窄高网格按实宽限制字号，六字名称完整，特长标题
 })
 
 test('桌面裁切以唯一的最外层背景为准，预览和运行时都不能在内层声明边界',()=>{
-  for(const name of ['list','card','history','history_wide','preview_list','preview_six',
+  for(const name of ['list','scroll','card','card_mini','history','history_wide','preview_list','preview_six',
       'day','mini','square','wide','history_preview','history_preview_wide']){
     const xml=readFileSync(require.resolve('../android/res/layout/widget_'+name+'.xml'),'utf8')
     const root=xml.slice(0,xml.indexOf('>'))
@@ -223,6 +223,15 @@ test('桌面裁切以唯一的最外层背景为准，预览和运行时都不�
     assert.match(root,/android:layout_width="match_parent"/,name)
     assert.match(root,/android:layout_height="match_parent"/,name)
   }
+})
+
+test('旧桌面单日卡在布局中设对齐方式，不向 RemoteViews 发送 setGravity',()=>{
+  for(const [name,gravity] of [['card','start'],['card_mini','center']]){
+    const xml=readFileSync(require.resolve('../android/res/layout/widget_'+name+'.xml'),'utf8')
+    assert.equal(xml.split('android:gravity="'+gravity+'"').length-1,2)
+  }
+  const src=readFileSync(require.resolve('../android/src/cn/shiri/app/DayWidget.java'),'utf8')
+  assert.doesNotMatch(src,/"setGravity"/)
 })
 
 test('清单整块内容在圆角内，滚动到半行与设备像素取整时也不会裁四角',()=>{
@@ -396,4 +405,47 @@ test('原生预览按每屏行数传递手选顺序，只传日子编号和外�
   widget.style={mode:'rowCover',lines:6,photo:'data:image/jpeg;base64,YQ=='}
   draw()
   assert.deepEqual(calls[1],[5,['6','7'],{mode:'rowCover',lines:6}])
+  widget.sixInsets=[7,16]
+  draw()
+  assert.equal(calls[2][2].scrolling,true)
+  assert.match(sample.style.cssText,/height:110px/)
+  widget.samples.length=6
+  widget.page=0
+  draw()
+  assert.equal(calls[3][2].scrolling,undefined)
+  assert.match(sample.style.cssText,/height:126px/)
+})
+
+test('华为设备识别、鸿蒙版本边界与旧桌面的不完整尺寸',t=>{
+  const {execFileSync}=require('node:child_process')
+  const {mkdtempSync,rmSync}=require('node:fs')
+  const {join}=require('node:path')
+  const output=mkdtempSync(join(require('node:os').tmpdir(),'shiri-huawei-'))
+  t.after(()=>rmSync(output,{recursive:true,force:true}))
+  execFileSync('javac',['--release','11','-d',output,
+    join(__dirname,'../android/src/cn/shiri/app/HuaweiLayout.java'),join(__dirname,'HuaweiLayoutCheck.java')])
+  execFileSync('java',['-ea','-cp',output,'cn.shiri.app.HuaweiLayoutCheck'])
+})
+
+test('华为 2×2 只在六行时使用原生留白，三星保留 48dp 圆角基线和原有间距',()=>{
+  const inset=vm.runInNewContext(styleSource+';listInsets')
+  const pair=r=>[r.side,r.top]
+  assert.deepEqual(pair(inset(110,48,110,6,0)),[15,15])
+  for(const [w,h] of [[110,110],[124,150],[144,128],[154,180],[180,210]]){
+    const y=Math.max(11,Math.min(18,Math.round(h*.1)))
+    const x=Math.ceil(36-Math.sqrt(35**2-(36-y)**2))
+    for(const lines of [4,5,6]){
+      for(const margin of [0,2,4,8]){
+        const before=inset(h,48,w,lines,margin)
+        const after=inset(h,48,w,lines,margin,[x,y])
+        if(lines<6)assert.deepEqual(pair(after),pair(before))
+        else{
+          assert(Math.hypot(36-after.side,36-after.top)<36)
+          assert(after.side>=x && after.top>=y)
+          assert(h-2*after.top>=72 && w-2*after.side>=76)
+          if(!margin)assert((h-2*y)*(w-2*x)>(h-2*before.top)*(w-2*before.side))
+        }
+      }
+    }
+  }
 })

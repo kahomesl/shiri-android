@@ -1,5 +1,8 @@
 'use strict'
 
+// Older WebViews must be able to register covers before saved dates are loaded.
+if(!Object.hasOwn)Object.hasOwn=(object,key)=>Object.prototype.hasOwnProperty.call(object,key)
+
 const scenes={
   sea:'海风',dusk:'暮色',mint:'青山',ink:'墨江',sakura:'樱花列车',paper:'月满',
   garden:'柠檬花园',postcard:'阳光小镇',cake:'许愿时刻',aurora:'极光',orbit:'星际漫游',

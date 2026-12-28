@@ -35,14 +35,28 @@ import java.util.List;
 import static cn.shiri.app.DayWidget.Entry;
 
 public final class WidgetRows extends RemoteViewsService {
+    // 36dp is a conservative test envelope, not a fixed Huawei system radius.
+    static int[] sixInsets(Context c, int w, int h) {
+        float system = c.getResources().getDimension(R.dimen.widget_outline_radius)
+                / c.getResources().getDisplayMetrics().density;
+        int radius = Math.min(Math.min(w,h)/2, Math.max(36,(int)Math.ceil(system)));
+        int top = HuaweiLayout.sixTop(h);
+        return new int[]{WidgetArt.safeSide(radius,top),top};
+    }
+
     // The outer mask stays fixed. Additional user padding can only move content inwards.
     private static final class Grid {
         final int side, top, width, height;
-        Grid(Context c, WidgetStyle style, int w, int h) {
+        Grid(Context c, WidgetStyle style, int w, int h, boolean compact, boolean scrolling) {
             int y = Math.min(22, Math.round(h * .14f));
             int x = WidgetArt.safeSide(WidgetArt.outerRadius(c,w,h),y);
+            if (compact && style.lines == 6) {
+                int[] insets = sixInsets(c,w,h);
+                x = insets[0];
+                y = insets[1];
+            }
             int extra = Math.min(style.margin, Math.max(0, Math.min((w-2*x-76)/2, (h-2*y-12*style.lines)/2)));
-            top = y + extra;
+            top = y + extra + (scrolling ? WidgetArt.HOST_TRIM / 2 : 0);
             side = x + extra;
             width = Math.max(24,w-2*side);
             height = Math.max(12,h-2*top);
@@ -51,18 +65,19 @@ public final class WidgetRows extends RemoteViewsService {
 
     // The editor draws detached Android rows with the same layout, font metrics, and
     // image processing as the home screen. No preview configuration is persisted.
-    static String preview(Context c, int w, int h, String ids, String json) {
+    static String preview(Context c, int w, int h, String ids, String json, boolean compact) {
         if (w < 60 || h < 60 || w > 1000 || h > 1000 || ids == null || ids.length()>512
                 || json == null || json.length()>512) return "";
         try {
             JSONObject raw = new JSONObject(json);
             if (!WidgetStyle.valid(raw,true)) return "";
             WidgetStyle style = new WidgetStyle(c, raw, true, "sea", 6);
-            Grid grid = new Grid(c,style,w,h);
+            boolean scrolling = compact && style.lines == 6 && raw.optBoolean("scrolling");
+            Grid grid = new Grid(c,style,w,h,compact,scrolling);
             JSONArray selected = new JSONArray(ids);
             if (selected.length() < 1 || selected.length() > style.lines) return "";
             DayWidget.Catalog catalog = new DayWidget.Catalog(c, DayReceiver.read(c), LocalDate.now());
-            Strips strips = new Strips(c,style,grid.width,grid.height);
+            Strips strips = new Strips(c,style,grid.width,grid.height,scrolling);
             LinearLayout body = new LinearLayout(c);
             body.setOrientation(LinearLayout.VERTICAL);
             for (int i=0;i<style.lines;i++) {
@@ -94,7 +109,7 @@ public final class WidgetRows extends RemoteViewsService {
         }
     }
 
-    static void update(Context c, AppWidgetManager manager, int id, List<Entry> rows, int w, int h) {
+    static void update(Context c, AppWidgetManager manager, int id, List<Entry> rows, int w, int h, boolean compact) {
         WidgetStyle style = WidgetStyle.read(c, id, true);
         boolean fixed = !rows.isEmpty() && rows.size() <= style.lines;
         boolean stream = !fixed && (Build.VERSION.SDK_INT < 31 || rows.size() > 64);
@@ -110,11 +125,11 @@ public final class WidgetRows extends RemoteViewsService {
                 for (SizeF size : sizes) {
                     int sw = (int)size.getWidth(), sh = (int)size.getHeight();
                     if (sw < 60 || sh < 60) continue;
-                    layouts.put(size,layout(c,id,rows,style,sw,sh,fixed,false));
+                    layouts.put(size,layout(c,id,rows,style,sw,sh,fixed,false,compact));
                     int trim = WidgetArt.HOST_TRIM;
-                    if (!fixed && sw >= 90 && sh >= 90) {
+                    if (!fixed && !(compact && style.lines == 6) && sw >= 90 && sh >= 90) {
                         SizeF small = new SizeF(sw-trim,sh-trim);
-                        layouts.computeIfAbsent(small,k -> layout(c,id,rows,style,sw,sh-trim,false,false));
+                        layouts.computeIfAbsent(small,k -> layout(c,id,rows,style,sw,sh-trim,false,false,compact));
                     }
                 }
                 if (layouts.size() > 1) {
@@ -123,24 +138,29 @@ public final class WidgetRows extends RemoteViewsService {
                 }
             }
         }
-        manager.updateAppWidget(id,layout(c,id,rows,style,w,h,fixed,stream));
+        manager.updateAppWidget(id,layout(c,id,rows,style,w,h,fixed,stream,compact));
         // Android 15+ converts service adapters during update. A second refresh
         // here can race that conversion and reapply the previous collection.
         if (stream && Build.VERSION.SDK_INT < 35) manager.notifyAppWidgetViewDataChanged(id, R.id.widget_rows);
     }
 
     private static RemoteViews layout(Context c, int id, List<Entry> rows, WidgetStyle style,
-                                      int w, int h, boolean fixed, boolean stream) {
-        RemoteViews list = new RemoteViews(c.getPackageName(), R.layout.widget_list);
+                                      int w, int h, boolean fixed, boolean stream, boolean compact) {
+        boolean scrolling = compact && style.lines == 6 && rows.size() > style.lines;
+        RemoteViews list = new RemoteViews(c.getPackageName(), scrolling ? R.layout.widget_scroll : R.layout.widget_list);
         boolean image = "image".equals(style.mode) || "panel".equals(style.mode);
         // A scrolling row can meet the mask halfway through its height, so
         // protect the entire viewport rectangle, not just the rounded row tips.
-        Grid grid = new Grid(c,style,w,h);
+        Grid grid = new Grid(c,style,w,h,compact,scrolling);
         float density = c.getResources().getDisplayMetrics().density;
         int x = Math.round(grid.side * density), y = Math.round(grid.top * density);
         // Leave the list/slots themselves full-size. Otherwise a launcher that
         // skips the transparent frame can apply its mask *inside* our padding.
-        list.setViewPadding(R.id.widget_slots, x, y, x, y);
+        if (scrolling) {
+            // Use the same integer pixel total as Strips, including fractional densities.
+            list.setInt(R.id.widget_window,"setHeight",(int)(grid.height*density));
+            y = 0;
+        } else list.setViewPadding(R.id.widget_slots, x, y, x, y);
         list.setViewPadding(R.id.widget_rows, x, y, x, y);
         list.setViewPadding(R.id.widget_list_bg, x, y, x, y);
         w = grid.width;
@@ -152,18 +172,20 @@ public final class WidgetRows extends RemoteViewsService {
         } else if (rows.isEmpty()) list.setImageViewResource(R.id.widget_list_bg, R.drawable.widget_background);
         else list.setImageViewBitmap(R.id.widget_list_bg, null);
         list.setViewVisibility(R.id.widget_list_bg, image || rows.isEmpty() ? View.VISIBLE : View.GONE);
-        list.setTextColor(R.id.widget_empty, image ? style.ink : 0xff225bbf);
-        list.setTextViewText(R.id.widget_empty,AppText.get(c).text(R.string.choose_day));
-        list.setViewVisibility(R.id.widget_empty, rows.isEmpty() ? View.VISIBLE : View.GONE);
-        list.setViewVisibility(R.id.widget_rows, rows.isEmpty() ? View.GONE : View.VISIBLE);
-        list.setOnClickPendingIntent(R.id.widget_empty, DayWidget.configure(c, id));
-        // Some launchers reapply their own padding during an upgrade. For a single page,
-        // let the host split its actual content height instead of trusting the reported dp.
-        list.setViewVisibility(R.id.widget_slots, fixed ? View.VISIBLE : View.GONE);
-        list.removeAllViews(R.id.widget_slots);
+        if (!scrolling) {
+            list.setTextColor(R.id.widget_empty, image ? style.ink : 0xff225bbf);
+            list.setTextViewText(R.id.widget_empty,AppText.get(c).text(R.string.choose_day));
+            list.setViewVisibility(R.id.widget_empty, rows.isEmpty() ? View.VISIBLE : View.GONE);
+            list.setViewVisibility(R.id.widget_rows, rows.isEmpty() ? View.GONE : View.VISIBLE);
+            list.setOnClickPendingIntent(R.id.widget_empty, DayWidget.configure(c, id));
+            // Some launchers reapply their own padding during an upgrade. For a single page,
+            // let the host split its actual content height instead of trusting the reported dp.
+            list.setViewVisibility(R.id.widget_slots, fixed ? View.VISIBLE : View.GONE);
+            list.removeAllViews(R.id.widget_slots);
+        }
         if (fixed) {
             list.setViewVisibility(R.id.widget_rows, View.GONE);
-            Strips strips = new Strips(c, style, w, h);
+            Strips strips = new Strips(c, style, w, h, false);
             for (int i = 0; i < style.lines; i++) {
                 if (i < rows.size()) list.addView(R.id.widget_slots, strips.row(c, rows.get(i), i, true));
                 else {
@@ -185,14 +207,14 @@ public final class WidgetRows extends RemoteViewsService {
         if (!stream) {
             RemoteViews.RemoteCollectionItems.Builder items = new RemoteViews.RemoteCollectionItems.Builder()
                     .setViewTypeCount(1);
-            Strips strips = new Strips(c, style, w, h);
+            Strips strips = new Strips(c, style, w, h, scrolling);
             strips.coverPixels = Math.min(16800,160000/Math.max(1,rows.size()));
             for (int i = 0; i < rows.size(); i++) items.addItem(i, strips.row(c, rows.get(i), i, false));
             list.setRemoteAdapter(R.id.widget_rows, items.build());
         } else {
             Intent intent = new Intent(c, WidgetRows.class)
-                    .setData(Uri.parse("shiri://list/dp/" + id + "/" + w + "/" + h))
-                    .putExtra("id", id).putExtra("width", w).putExtra("heightDp", h);
+                    .setData(Uri.parse((scrolling ? "shiri://list/six/" : "shiri://list/dp/") + id + "/" + w + "/" + h))
+                    .putExtra("id", id).putExtra("width", w).putExtra("heightDp", h).putExtra("bounded",scrolling);
             list.setRemoteAdapter(R.id.widget_rows, intent);
         }
         return list;
@@ -209,7 +231,7 @@ public final class WidgetRows extends RemoteViewsService {
         final LruCache<String, Bitmap> covers;
         int coverPixels = 16800;
 
-        Strips(Context c, WidgetStyle style, int w, int h) {
+        Strips(Context c, WidgetStyle style, int w, int h, boolean bounded) {
             this.style = style;
             strings = AppText.get(c);
             boolean image = "image".equals(style.mode);
@@ -235,7 +257,7 @@ public final class WidgetRows extends RemoteViewsService {
             float bodyDp = height / density;
             // With wide spacing a CJK fallback font can need a taller line than
             // Latin digits. Reserve the launcher trim and one pixel of rounding.
-            maxFont = Math.max(3f,(bodyDp-WidgetArt.HOST_TRIM/(float)style.lines-1/density)/1.46f);
+            maxFont = Math.max(3f,(bodyDp-(bounded ? 0 : WidgetArt.HOST_TRIM)/(float)style.lines-1/density)/1.46f);
             // A tall, narrow 2x2 must not get larger text just because its rows are taller.
             float normal = Math.min(16, Math.min(rowDp * .48f, w / 12.6f));
             font = Math.min(maxFont, normal * style.scale);
@@ -330,6 +352,7 @@ public final class WidgetRows extends RemoteViewsService {
         int id = intent.getIntExtra("id", 0);
         int width = intent.getIntExtra("width", 130);
         int height = intent.getIntExtra("heightDp", 130);
+        boolean bounded = intent.getBooleanExtra("bounded",false);
         Context c = getApplicationContext();
         return new RemoteViewsFactory() {
             private List<Entry> rows = Collections.emptyList();
@@ -337,7 +360,7 @@ public final class WidgetRows extends RemoteViewsService {
             @Override public void onCreate() {}
             @Override public void onDataSetChanged() {
                 List<Entry> selected = new DayWidget.Catalog(c, DayReceiver.read(c), LocalDate.now()).selected(c, id);
-                strips = new Strips(c, WidgetStyle.read(c, id, true), width, height);
+                strips = new Strips(c, WidgetStyle.read(c, id, true), width, height, bounded);
                 rows = selected;
             }
             @Override public int getCount() { return rows.size(); }

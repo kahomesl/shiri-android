@@ -166,8 +166,11 @@ public final class DayReceiver extends BroadcastReceiver {
         else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, first, reminder);
 
         PendingIntent midnight = PendingIntent.getBroadcast(context, 2, intent, PendingIntent.FLAG_IMMUTABLE);
-        if (DayWidget.render(context, events, today)) alarms.set(AlarmManager.RTC, tomorrow, midnight);
-        else alarms.cancel(midnight);
+        if (!DayWidget.render(context, events, today)) alarms.cancel(midnight);
+        else if (DayWidget.huaweiMode(context) == 1) {
+            // Narrow the rollover window without waking the phone or requesting exact-alarm access.
+            alarms.setWindow(AlarmManager.RTC, tomorrow, 10 * 60_000L, midnight);
+        } else alarms.set(AlarmManager.RTC, tomorrow, midnight);
     }
 
     static PendingIntent open(Context context, String id) {

@@ -17,7 +17,6 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.RemoteViews;
 import org.json.JSONArray;
@@ -81,6 +80,28 @@ public class DayWidget extends AppWidgetProvider {
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("widgets", 0); }
 
+    private static final int HUAWEI = HuaweiLayout.detect(Build.MANUFACTURER, Build.BRAND,
+            Build.DISPLAY, Build.VERSION.INCREMENTAL);
+
+    static int huaweiMode(Context c) {
+        if (HUAWEI == HuaweiLayout.EXCLUDED) return HuaweiLayout.EXCLUDED;
+        SharedPreferences p = prefs(c);
+        if (!Build.FINGERPRINT.equals(p.getString("layoutBuild", ""))) return HUAWEI;
+        return p.getBoolean("huaweiLayout", false) ? 1 : 0;
+    }
+
+    static boolean setHuaweiMode(Context c, boolean enabled) {
+        if (HUAWEI == HuaweiLayout.EXCLUDED || !prefs(c).edit()
+                .putString("layoutBuild", Build.FINGERPRINT).putBoolean("huaweiLayout",enabled).commit())
+            return false;
+        DayReceiver.refresh(c);
+        return true;
+    }
+
+    private static boolean compactList(Context c, Class<?> type) {
+        return type == ListSmall.class && huaweiMode(c) == 1;
+    }
+
     private static Map<Integer, Class<?>> installed(Context c) {
         AppWidgetManager manager = AppWidgetManager.getInstance(c);
         Map<Integer, Class<?>> all = new LinkedHashMap<>();
@@ -112,7 +133,7 @@ public class DayWidget extends AppWidgetProvider {
         Class<?> type = provider(c,id);
         if (!multiple(type)) return "";
         int[] bounds = dimensions(c,id,type);
-        return WidgetRows.preview(c,bounds[0],bounds[1],ids,style);
+        return WidgetRows.preview(c,bounds[0],bounds[1],ids,style,compactList(c,type));
     }
 
     static String historyText(Context c, int id, String style) {
@@ -138,12 +159,15 @@ public class DayWidget extends AppWidgetProvider {
             int[] bounds = dimensions(c, id, item.getValue());
             try {
                 int label = LABELS[java.util.Arrays.asList(TYPES).indexOf(item.getValue())];
-                result.put(new JSONObject().put("id", id).put("title", strings.text(label))
+                JSONObject config = new JSONObject().put("id", id).put("title", strings.text(label))
                         .put("width", bounds[0]).put("height", bounds[1])
                         .put("outerRadius", WidgetArt.outerRadius(c,bounds[0],bounds[1]))
                         .put("style", WidgetStyle.raw(c, id)).put("kind", item.getValue().getSimpleName())
                         .put("configured", prefs(c).contains(String.valueOf(id)))
-                        .put("multi", multiple(item.getValue())).put("picks", selection(c, id)));
+                        .put("multi", multiple(item.getValue())).put("picks", selection(c, id));
+                if (compactList(c,item.getValue()))
+                    config.put("sixInsets", new JSONArray(WidgetRows.sixInsets(c,bounds[0],bounds[1])));
+                result.put(config);
             } catch (JSONException ignored) { /* All fields are local primitives. */ }
         }
         return result;
@@ -245,6 +269,10 @@ public class DayWidget extends AppWidgetProvider {
         Bundle size = AppWidgetManager.getInstance(c).getAppWidgetOptions(id);
         int w = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
         int h = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        if (huaweiMode(c) == 1) {
+            w = HuaweiLayout.dimension(w,size.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH),0);
+            h = HuaweiLayout.dimension(h,size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),0);
+        }
         if ((multiple(type) || history(type)) && Build.VERSION.SDK_INT >= 31) {
             ArrayList<SizeF> sizes = size.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
             if (sizes != null) {
@@ -288,7 +316,7 @@ public class DayWidget extends AppWidgetProvider {
             if (catalog == null) catalog = new Catalog(c, events, today);
             List<Entry> selected = catalog.selected(c, id);
             if (multiple(type)) {
-                WidgetRows.update(c, manager, id, selected, w, h);
+                WidgetRows.update(c, manager, id, selected, w, h, compactList(c,type));
             } else {
                 manager.updateAppWidget(id, card(c, id, type, selected.isEmpty() ? null : selected.get(0), w, h));
             }
@@ -308,14 +336,12 @@ public class DayWidget extends AppWidgetProvider {
         boolean wide = big && (type == Wide.class || w >= 212);
         DayEvent event = e == null ? null : e.event;
         WidgetStyle style = new WidgetStyle(c, WidgetStyle.raw(c, id), false, event == null ? "sea" : event.scene, 0);
-        RemoteViews view = new RemoteViews(c.getPackageName(), R.layout.widget_card);
+        // Android 11's widget host rejects TextView.setGravity via RemoteViews.
+        RemoteViews view = new RemoteViews(c.getPackageName(), mini ? R.layout.widget_card_mini : R.layout.widget_card);
         view.setImageViewBitmap(R.id.widget_art, WidgetArt.render(c, style, event, w, h, mini));
         view.setTextColor(R.id.widget_title, style.ink);
         view.setTextColor(R.id.widget_count, style.digits);
         view.setTextColor(R.id.widget_date, style.ink);
-        int gravity = mini ? Gravity.CENTER : Gravity.START;
-        view.setInt(R.id.widget_title, "setGravity", gravity);
-        view.setInt(R.id.widget_count, "setGravity", gravity);
         AppText strings = AppText.get(c);
         String title = e == null ? strings.text(R.string.app_name) : e.event.widgetTitle;
         long days = e == null ? 0 : e.days;

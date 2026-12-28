@@ -13,7 +13,7 @@ function billRow({e,date,n}){
   const span=Math.abs(n)+(english()?' ':'')+dayUnit(n)
   const timing=n===0?tr("今天"):late?tr("已逾期")+' '+span:span+tr('后')
   return btn('detail',`${e.motif.startsWith('svc')?badge(e.motif):art}
-    <span class="billName"><strong>${esc(e.title)}</strong><small>${date.replaceAll('-','.')} · ${tr(billingNames[e.repeat])}</small></span>
+    <span class="billName"><strong>${esc(e.title)}</strong><small>${date.replace(/-/g,'.')} · ${tr(billingNames[e.repeat])}</small></span>
     <span class="billMoney"><strong>${chargeText(s)}</strong><small class="${late?'late':n<=7?'near':''}">${timing}</small></span>`,
     'billRow','',e.id+'@'+date)
 }

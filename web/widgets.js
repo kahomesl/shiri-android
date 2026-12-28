@@ -8,6 +8,9 @@ const historyWidget=w=>w.kind==='HistorySmall'||w.kind==='HistoryWide'
 
 function widgetSettings(){
   const all=widgets()
+  const hw=host?.huaweiMode?.()??-1
+  const guide=hw<0?tr("长按桌面空白处，打开「小组件」，搜索「拾日」，长按拖到桌面。"):
+    tr("在桌面双指捏合，点「服务卡片」，滑到底部打开「窗口小工具」，找到「拾日」并长按添加。部分版本可直接点「窗口小工具」。")
   const rows=all.map((w,i)=>{
     const names=w.picks.filter(available).map(id=>find(id).alias||find(id).title)
     const desc=historyWidget(w)?tr("每日自动更新 · 点桌面组件打开日历"):
@@ -16,9 +19,10 @@ function widgetSettings(){
       '</strong><small>'+esc(desc)+'</small></span>'+icon('right',17),'line',tr("编辑")+w.title+' '+(i+1),w.id)
   }).join('')
   show('widgets',sheetTop(tr("桌面小组件"))+
+    (hw<0?'':`<div class="widgetList"><label class="line"><span><strong>${tr("华为桌面适配")}</strong><small>${tr("鸿蒙 4.2 及以下 · 仅此设备")}</small></span><input id="huaweiMode" type="checkbox" ${hw?'checked':''}></label></div>`)+
     (typeof data!=='undefined'&&data.widgetTemplates?.length?'<p class="help">'+tr("添加同尺寸小组件时选择「备份模板」，可恢复原来的日子、顺序和外观。")+'</p>':'')+
     (all.length?`<h3>${tr("已添加")}</h3><div class="widgetList">`+rows+'</div>':'')+
-    `<h3>${tr("添加方法")}</h3><div class="prose"><p>${tr("长按桌面空白处，打开「小组件」，搜索「拾日」，长按拖到桌面。")}</p>`+
+    `<h3>${tr("添加方法")}</h3><div class="prose"><p>${guide}</p>`+
     `<p>${tr("单日卡有 1×1、2×1、2×2 和 4×2 四种。想同时看多个日子，选 2×2「日子清单」或 4×2「宽幅清单」。上下滑动清单能看更多，点一行就能查看详情。")}</p>`+
     `<p>${tr("「历史上的今天」每天自动更新。2×2 展示每日精选，4×2 可上下滑动浏览当天全部往事。轻点条目在日历里查看。")}</p>`+
     `<p>${tr("每个组件可以单独设置。点已添加的组件就能换日子、改外观。清单能选每屏 4、5 或 6 行。选「逐行封面」可让每行显示日子自己的插画或相册照片。")}</p></div>`)
@@ -51,7 +55,7 @@ function widgetChoice(){
     const pos=picks.indexOf(e.id), {n,date}=row(e)
     const suffix=english()?dayUnit(n)+(n<0?' ago':' left'):tr(n<0?'天前':'天后')
     return btn('widgetPick',badge(e.motif)+'<span class="itemText"><strong>'+esc(e.title)+
-      '</strong><small>'+(e.alias?esc(e.alias)+' · ':'')+date.replaceAll('-','.')+' · '+(n===0?tr("今天"):Math.abs(n)+' '+suffix)+
+      '</strong><small>'+(e.alias?esc(e.alias)+' · ':'')+date.replace(/-/g,'.')+' · '+(n===0?tr("今天"):Math.abs(n)+' '+suffix)+
       '</small></span>'+check(pos<0?false:widget.multi?pos+1:true),'item',e.title,e.id)
   }
   const selected=ordering&&picks.map((id,i)=>'<div class="orderRow"><span>'+ (i+1) +'</span><strong>'+esc(find(id).title)+'</strong>'+

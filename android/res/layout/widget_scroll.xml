@@ -1,0 +1,15 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:background="@drawable/widget_outline" android:clipToOutline="true"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- Center exactly six measured strips even if the host adds extra padding. -->
+    <TextView android:id="@+id/widget_window" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_centerVertical="true"
+        android:visibility="invisible" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/widget_list_bg" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_alignTop="@id/widget_window" android:layout_alignBottom="@id/widget_window"
+        android:scaleType="fitXY" android:importantForAccessibility="no" android:visibility="gone"/>
+    <ListView android:id="@+id/widget_rows" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_alignTop="@id/widget_window" android:layout_alignBottom="@id/widget_window"
+        android:scrollbars="none" android:divider="@null" android:dividerHeight="0dp"
+        android:listSelector="@android:color/transparent" android:overScrollMode="never"/>
+</RelativeLayout>
